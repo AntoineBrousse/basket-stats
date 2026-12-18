@@ -1,0 +1,17 @@
+---
+import cartes from '../data/cartes.json';
+const { an, saison, part } = Astro.props;
+---
+<figure>
+  <figcaption><b>{saison}</b><span><strong>{part}</strong> à mi-distance</span></figcaption>
+  <svg viewBox="0 0 500 352" role="img" aria-label={`Carte des tirs NBA en ${saison} : ${part} des tirs pris à mi-distance`}>
+    <g fill="none" stroke="#7C86AE" stroke-width="2"><path d="M30 2V139.5A237.5 237.5 0 0 0 470 139.5V2M170 2V192H330V2" /><circle cx="250" cy="192" r="60" /><circle cx="250" cy="50" r="8" /></g>
+    <path d={cartes[an as keyof typeof cartes]} fill="#2340E0" />
+  </svg>
+</figure>
+<style>
+  figure { margin: 0; }
+  figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  b { font: 700 30px var(--titre); }
+  svg { display: block; width: 100%; background: #fff; border-radius: 6px; }
+</style>

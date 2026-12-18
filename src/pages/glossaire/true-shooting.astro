@@ -1,0 +1,74 @@
+---
+import Page from '../../layouts/Page.astro';
+import { lien } from '../../site';
+const description = 'Le True Shooting (TS%) mesure l’efficacité au tir en comptant les 2 points, les 3 points et les lancers francs. Formule, exemple et calculateur.';
+---
+<Page titre="True Shooting (TS%) : définition, formule et calcul" description={description}
+  donnees={{ '@type': 'DefinedTerm', name: 'True Shooting', termCode: 'TS%', description }}>
+  <div class="fiche">
+    <div class="haut">
+      <h1>True Shooting (TS%)</h1>
+      <p class="chapo">Le True Shooting mesure l’efficacité d’un joueur au tir en comptant tout : tirs à 2 points, à 3 points et lancers francs.</p>
+      <h2>La formule</h2>
+      <p class="formule">points ÷ (2 × (tirs tentés + 0,44 × lancers tentés))</p>
+    </div>
+    <section aria-labelledby="calc">
+      <form class="calcul" id="ts">
+        <h2 id="calc">Calcule le tien</h2>
+        <p>Sur un match ou sur toute une saison.</p>
+        <div class="champs">
+          <label>Points<input name="pts" type="number" min="0" step="any" inputmode="decimal" value="18" /></label>
+          <label>Tirs tentés<input name="fga" type="number" min="0" step="any" inputmode="decimal" value="14" /></label>
+          <label>Lancers tentés<input name="fta" type="number" min="0" step="any" inputmode="decimal" value="5" /></label>
+        </div>
+        <output for="pts fga fta"><strong>55,6 %</strong><span>Proche de la moyenne NBA récente.</span></output>
+      </form>
+      <p>À lire ensuite : <a href={lien('analyses/tir-mi-distance/')}>la disparition du tir à mi-distance</a></p>
+    </section>
+    <div class="suite">
+      <h2>Un exemple</h2>
+      <p>En 2016-17, Russell Westbrook marque 2 558 points en 1 941 tirs et 840 lancers francs. Son True Shooting est de 55,4 % : beaucoup de volume, mais une efficacité proche de la moyenne de la ligue cette année-là.</p>
+      <h2>Pourquoi pas le simple pourcentage au tir ?</h2>
+      <p>Parce qu’il met tous les paniers au même niveau. Un joueur à 4 sur 10, uniquement à 3 points, marque 12 points. Un joueur à 5 sur 10, uniquement à 2 points, en marque 10. Le second a un meilleur pourcentage, mais le premier est plus efficace : 60 % de True Shooting contre 50 %.</p>
+      <h2>Pourquoi 0,44 ?</h2>
+      <p>Tous les lancers francs ne consomment pas une possession : celui d’un « panier plus la faute » ou d’une faute technique vient en plus. Le coefficient 0,44 est une estimation qui corrige cet écart.</p>
+      <h2>Ce qu’il ne dit pas</h2>
+      <p>Le True Shooting ignore la difficulté des tirs, la création pour les autres et les pertes de balle. Un pivot qui ne fait que dunker aura souvent un meilleur chiffre que le meneur qui lui donne le ballon.</p>
+    </div>
+  </div>
+</Page>
+<script>
+  const f = document.querySelector<HTMLFormElement>('#ts')!;
+  const n = (nom: string) => Math.max(0, Number((f.elements.namedItem(nom) as HTMLInputElement).value) || 0);
+  const calcul = () => {
+    const possessions = 2 * (n('fga') + 0.44 * n('fta'));
+    const ts = possessions ? (100 * n('pts')) / possessions : null;
+    f.querySelector('strong')!.textContent = ts === null ? '–' : ts.toFixed(1).replace('.', ',') + ' %';
+    f.querySelector('span')!.textContent =
+      ts === null ? 'Entre au moins un tir ou un lancer tenté.'
+      : ts > 150 ? 'Vérifie tes chiffres : il est impossible de dépasser 150 %.'
+      : ts < 50 ? 'Faible au regard de la NBA récente.'
+      : ts < 55 ? 'Un peu sous la moyenne NBA récente.'
+      : ts < 60 ? 'Proche de la moyenne NBA récente.'
+      : 'Très efficace.';
+  };
+  f.addEventListener('input', calcul);
+  f.addEventListener('submit', (e) => { e.preventDefault(); calcul(); });
+  calcul();
+</script>
+<style>
+  .fiche { display: grid; gap: 0 56px; }
+  .fiche > * { min-width: 0; }
+  section { margin-top: 24px; }
+  h2 { font-size: 28px; margin-top: 32px; }
+  @media (min-width: 820px) { .fiche { grid-template: auto 1fr / 1fr 1fr; } section { grid-area: 1 / 2 / 3 / 3; margin-top: 0; } .haut, .suite { grid-column: 1; } }
+  .formule { background: #fff; border-radius: 6px; padding: 16px 20px; font-weight: 600; }
+  .calcul { background: var(--bleu); color: #fff; border-radius: 10px; padding: 28px; margin-bottom: 20px; }
+  .calcul h2 { margin: 0 0 4px; font-size: 32px; }
+  .champs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }
+  label { flex: 1 1 110px; font-weight: 600; }
+  input { display: block; width: 100%; height: 52px; margin-top: 6px; padding: 0 12px; border: 2px solid var(--encre); border-radius: 6px; background: #fff; color: var(--encre); font: 700 26px var(--titre); }
+  output { display: block; margin-top: 28px; }
+  strong { display: block; font: 800 clamp(80px, 10vw, 112px)/0.9 var(--titre); color: var(--jaune); }
+  output span { display: block; margin-top: 12px; min-height: 3em; font-weight: 600; font-size: 19px; }
+</style>

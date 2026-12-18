@@ -1,0 +1,6 @@
+---
+import { PAGES, lien } from '../site';
+const { rubrique } = Astro.props;
+const pages = PAGES.filter((p) => !rubrique || p.rubrique === rubrique);
+---
+<ul class="liste">{pages.map((p) => <li><a href={lien(p.url)}>{p.titre}</a><p>{p.resume}</p></li>)}</ul>

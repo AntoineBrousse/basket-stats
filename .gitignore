@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+# données brutes NBA : jamais dans le dépôt public
+donnees-brutes/
+*.parquet
+*.duckdb
+.venv/
