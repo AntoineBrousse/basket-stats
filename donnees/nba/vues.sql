@@ -52,7 +52,9 @@ SELECT joueur_id, any_value(j.nom) AS nom, saison, phase,
        round(100 * sum(tirs_reussis) / nullif(sum(tirs_tentes), 0), 1) AS pct_tirs,
        round(100 * sum(trois_reussis) / nullif(sum(trois_tentes), 0), 1) AS pct_trois,
        round(100 * sum(lf_reussis) / nullif(sum(lf_tentes), 0), 1) AS pct_lf,
-       round(100 * sum(points) / nullif(2 * (sum(tirs_tentes) + 0.44 * sum(lf_tentes)), 0), 1) AS true_shooting
+       round(100 * sum(points) / nullif(2 * (sum(tirs_tentes) + 0.44 * sum(lf_tentes)), 0), 1) AS true_shooting,
+       -- Faux si un match au moins n'a pas ses rebonds, ses passes ou ses tirs tentés (box scores anciens).
+       bool_and(rebonds IS NOT NULL AND passes IS NOT NULL AND tirs_tentes IS NOT NULL) AS stats_completes
 FROM s LEFT JOIN joueurs j USING (joueur_id)
 GROUP BY joueur_id, saison, phase;
 
@@ -68,7 +70,8 @@ SELECT joueur_id, any_value(j.nom) AS nom, phase,
        round(sum(points) / count(*), 1) AS points_par_match,
        round(sum(rebonds) / count(*), 1) AS rebonds_par_match,
        round(sum(passes) / count(*), 1) AS passes_par_match,
-       round(100 * sum(points) / nullif(2 * (sum(tirs_tentes) + 0.44 * sum(lf_tentes)), 0), 1) AS true_shooting
+       round(100 * sum(points) / nullif(2 * (sum(tirs_tentes) + 0.44 * sum(lf_tentes)), 0), 1) AS true_shooting,
+       bool_and(rebonds IS NOT NULL AND passes IS NOT NULL AND tirs_tentes IS NOT NULL) AS stats_completes
 FROM stats_match LEFT JOIN joueurs j USING (joueur_id)
 GROUP BY joueur_id, phase;
 

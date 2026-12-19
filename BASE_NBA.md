@@ -81,7 +81,7 @@ Vues prêtes à l'emploi : `stats_saison`, `stats_carriere`, `tirs_zones`, `parc
 6. **Ligne à 3 points.** Plus proche du cercle en 1996-97.
 7. **Saisons raccourcies.** 1998-99, 2011-12, 2019-20 et 2020-21 : comparer des moyennes, pas des totaux.
 8. **Stats non comptées à l'époque.** Elles restent vides, jamais 0 (voir le dictionnaire).
-8 bis. **Box scores anciens incomplets.** Avant 1975 environ, les rebonds, les passes et les tirs tentés manquent pour une partie des matchs (la moitié des lignes dans les années 1950). Les points sont complets, mais les totaux de saison de ces années peuvent être sous-estimés. Pour corriger, il faudrait reprendre les totaux de saison officiels (`LeagueDashPlayerStats`).
+8 bis. **Box scores anciens incomplets.** Avant 1975 environ, les rebonds, les passes et les tirs tentés manquent pour une partie des matchs (la moitié des lignes dans les années 1950). Les points sont complets, mais les totaux de saison de ces années peuvent être sous-estimés. La colonne `stats_completes` de `stats_saison` et `stats_carriere` les signale. Pour corriger, il faudrait reprendre les totaux de saison officiels (`LeagueDashPlayerStats`).
 9. **Finale de Coupe.** Elle ne compte pas en saison régulière (phase `finale coupe`).
 10. **Terrain neutre.** Les deux équipes y sont notées « @ » : l'équipe « à domicile » est celle de NBA.com (colonne `terrain_neutre`).
 11. **Équipes.** Un joueur transféré a plusieurs équipes sur une saison : l'équipe se lit match par match.
@@ -107,6 +107,7 @@ Et aussi :
 - exactement 5 joueurs par équipe sur chaque action reconstruite ;
 - minutes reconstruites à moins d'une minute des officielles pour au moins 98 % des lignes joueur-match ;
 - stats non comptées vides avant 1973-74, 3 points vides avant 1979-80 ;
+- `stats_completes` à faux pour Bill Russell 1961-62, à vrai pour Michael Jordan 1997-98 ;
 - Jordan dans `stats_carriere` dès 1984-85.
 
 ## Commandes

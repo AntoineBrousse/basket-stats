@@ -122,6 +122,11 @@ def lancer() -> bool:
              FROM stats_match WHERE saison < '1973-74'""", 0)
     _test("3 points vides avant 1979-80",
           "SELECT count(*) FILTER (trois_tentes IS NOT NULL) FROM stats_match WHERE saison < '1979-80'", 0)
+    _test("stats_completes : Bill Russell 1961-62 à faux, Michael Jordan 1997-98 à vrai",
+          """SELECT nom, stats_completes FROM stats_saison WHERE phase = 'saison'
+             AND ((nom = 'Bill Russell' AND saison = '1961-62') OR (nom = 'Michael Jordan' AND saison = '1997-98'))
+             ORDER BY nom""",
+          [("Bill Russell", False), ("Michael Jordan", True)])
     _test("Jordan dans stats_carriere dès 1984-85",
           "SELECT premiere_saison FROM stats_carriere WHERE nom = 'Michael Jordan' AND phase = 'saison'",
           "1984-85")

@@ -222,14 +222,16 @@ Données de suivi par joueur, saison et phase (saison régulière et playoffs), 
 
 | Vue | Une ligne = | Contenu |
 |---|---|---|
-| `stats_saison` | un joueur, une saison, une phase | Totaux, moyennes par match, pourcentages, True Shooting (`points / (2 × (tirs + 0,44 × lancers))`), `equipes` (sigles séparés par /) |
-| `stats_carriere` | un joueur, une phase | La même chose sur toute la carrière, depuis 1946-47 |
+| `stats_saison` | un joueur, une saison, une phase | Totaux, moyennes par match, pourcentages, True Shooting (`points / (2 × (tirs + 0,44 × lancers))`), `equipes` (sigles séparés par /), `stats_completes` |
+| `stats_carriere` | un joueur, une phase | La même chose sur toute la carrière, depuis 1946-47, avec `stats_completes` |
+
+`stats_completes` vaut faux quand au moins un match n'a pas ses rebonds, ses passes ou ses tirs tentés : les totaux de ces lignes sont alors sous-estimés (voir le piège 1). Part des saisons complètes : 0 % dans les années 1940, 54 % dans les années 1960, 99,5 % dans les années 1980, 100 % depuis 1990.
 | `tirs_zones` | un joueur, une saison, une phase, une zone | Tirs, réussite, points par tir, avec la moyenne de la ligue à côté |
 | `parcours` | un passage d'un joueur dans une équipe | `etape` (1, 2, 3…), équipe, premières et dernières saisons et dates, matchs. Un joueur qui revient dans une équipe a une nouvelle étape. |
 
 ## Pièges
 
-1. **Box scores incomplets avant 1975 environ.** Les points sont complets depuis 1946-47. Mais pour une partie des matchs anciens, NBA.com n'a ni les rebonds, ni les passes, ni les tirs tentés : environ la moitié des lignes joueur-match dans les années 1950, 80 % au début des années 1960, plus de 95 % à partir de 1967-68. Les totaux de saison de ces années peuvent donc être sous-estimés : Bill Russell a 233 passes en 1961-62 dans la base, contre 341 officiellement. Les grandes stars sont souvent complètes (Chamberlain 1961-62 : 4 029 points, 2 052 rebonds).
+1. **Box scores incomplets avant 1975 environ.** Les points sont complets depuis 1946-47. Mais pour une partie des matchs anciens, NBA.com n'a ni les rebonds, ni les passes, ni les tirs tentés : environ la moitié des lignes joueur-match dans les années 1950, 80 % au début des années 1960, plus de 95 % à partir de 1967-68. Les totaux de saison de ces années peuvent donc être sous-estimés : Bill Russell a 233 passes en 1961-62 dans la base, contre 341 officiellement. Les grandes stars sont souvent complètes (Chamberlain 1961-62 : 4 029 points, 2 052 rebonds). Filtrer sur `stats_completes` dans `stats_saison` et `stats_carriere`.
 2. **Saisons raccourcies.** 1998-99, 2011-12, 2019-20 et 2020-21 ont moins de matchs : comparer des moyennes, pas des totaux.
 3. **Positions sous le cercle.** Les tirs proches des premières saisons sont souvent enregistrés au même point (voir `tirs`).
 4. **Ligne à 3 points.** Plus proche du cercle de 1994-95 à 1996-97.
