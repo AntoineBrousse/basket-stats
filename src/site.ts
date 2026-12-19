@@ -1,5 +1,5 @@
 // Les réglages du site : tout se change ici.
-export const NOM = 'Le basket par les stats'; // nom provisoire
+export const NOM = 'Extra Pass';
 export const GOOGLE = ''; // code de validation Search Console (la valeur de « content »)
 
 // Ajoute une ligne ici pour qu'une page apparaisse dans l'accueil et les rubriques.

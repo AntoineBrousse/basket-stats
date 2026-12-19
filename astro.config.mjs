@@ -1,8 +1,8 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// Quand tu auras un nom de domaine, écris-le ici, ex. 'https://monsite.fr'.
-const DOMAINE = '';
+// Nom de domaine du site (vide = adresse github.io déduite du nom du dépôt).
+const DOMAINE = 'https://extrapass.app';
 
 // Sinon, l'adresse github.io est déduite toute seule du nom du dépôt.
 const [compte, depot] = (process.env.GITHUB_REPOSITORY ?? '').split('/');
