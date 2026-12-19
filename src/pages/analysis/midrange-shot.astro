@@ -1,0 +1,50 @@
+---
+import Page from '../../layouts/Page.astro';
+import Carte from '../../components/Carte.astro';
+import CourbeMiDistance from '../../components/CourbeMiDistance.astro';
+import TableauZones from '../../components/TableauZones.astro';
+import { NOM, adresse } from '../../site';
+import { nombre, pct } from '../../format';
+import saisons from '../../data/saisons.json';
+import analyse from '../../data/mi-distance.json';
+const p = (v: number, d = 1) => pct('en', v, d);
+const n = (v: number, d = 0) => nombre('en', v, d);
+const saison = (an: number) => saisons.find((s) => s.an === an)!;
+const avant = saison(analyse.an_avant), apres = saisons.at(-1)!;
+const bascule = saisons.find((s) => s.trois > s.mi)!; // first season with more threes than midrange shots
+const debut = saison(analyse.acceleration.debut), fin = saison(analyse.acceleration.fin);
+const ppt = analyse.points_par_tir;
+const { plus_gros_volume_apres: volume, plus_gros_volume_avant: jordan, plus_efficace_apres: efficace } = analyse;
+const total = saisons.reduce((t, s) => t + s.tirs, 0);
+const titre = 'The Midrange Shot Has Nearly Vanished from the NBA';
+const description = `From ${p(avant.mi)} of NBA shots in ${avant.saison} to ${p(apres.mi)} in ${apres.saison}: the decline of the midrange shot, told through shot charts, a trend line and points per shot.`;
+---
+<Page lang="en" page="mi-distance" titre={titre} description={description} article
+  donnees={{ '@type': 'Article', headline: titre, description, datePublished: '2026-12-19', publisher: { '@type': 'Organization', name: NOM } }}>
+  <article>
+    <h1>The <span style="white-space: nowrap">Midrange Shot</span> Has Nearly Vanished from the NBA</h1>
+    <p class="chapo">More than one in three shots in {avant.saison}. One in ten in {apres.saison}. Here’s what every regular-season field goal attempt shows.</p>
+    <div class="deux cartes">
+      <Carte lang="en" an={String(avant.an)} saison={avant.saison} part={p(avant.mi)} />
+      <Carte lang="en" an={String(apres.an)} saison={apres.saison} part={p(apres.mi)} />
+    </div>
+    <p class="note">The bigger the square, the more shots from that spot. Source: NBA.com.</p>
+
+    <h2>Threes overtook the midrange in {bascule.saison}</h2>
+    <p>The decline started long before that, with barely a pause since the late ’90s. Then it picked up speed: between {debut.saison} and {fin.saison}, the midrange share fell from {p(debut.mi)} to {p(fin.mi)} of all shots.</p>
+    <CourbeMiDistance lang="en" />
+    <p class="note">Share of field goal attempts. In {saisons[0].saison}, the 3-point line was shorter. Source: NBA.com.</p>
+
+    <h2>Why: it’s the least efficient shot on the floor</h2>
+    <p>Multiply the make rate by what the shot is worth. In {apres.saison}, midrange jumpers went in more often than threes ({p(analyse.reussite_apres.mi)} vs. {p(analyse.reussite_apres.trois)}), but they were worth {n(ppt.mi.apres, 2)} points per attempt, compared with {n(ppt.trois.apres, 2)}.</p>
+    <TableauZones lang="en" />
+    <p>The gap was already there in {avant.saison}: {n(ppt.mi.avant, 2)} vs. {n(ppt.trois.avant, 2)}. So the math didn’t change. What changed is how teams use it.</p>
+
+    <h2>The holdouts</h2>
+    <p>In {apres.saison}, {volume.joueur} led the league in midrange attempts with {n(volume.tirs)}. In {avant.saison}, {jordan.joueur} took {n(jordan.tirs)} of them. But the shot still pays off in the right hands: {efficace.joueur} made {p(efficace.reussite)} of his, good for {n(efficace.points_par_tir, 2)} points per shot, better than the average three.</p>
+
+    <h2>How we crunched the numbers</h2>
+    <p>The analysis covers {n(total / 1e6, 1)} million regular-season shots from {saisons[0].saison} to {apres.saison}. Midrange follows NBA.com’s definition: two-point attempts taken outside the paint. Points per shot don’t include free throws drawn, which mostly undersells shots at the rim.</p>
+    <p>To measure a player’s efficiency with free throws included, you need a different stat: <a href={adresse('true-shooting', 'en')}>True Shooting</a>.</p>
+  </article>
+</Page>

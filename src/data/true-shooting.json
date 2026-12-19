@@ -1,0 +1,5 @@
+{
+  "source": "Base NBA locale (box scores officiels NBA.com), vérifié le 19 décembre 2026",
+  "exemple": { "joueur": "Russell Westbrook", "saison": "2016-17", "points": 2558, "tirs": 1941, "lancers": 840 },
+  "calculateur": { "points": 18, "tirs": 14, "lancers": 5 }
+}

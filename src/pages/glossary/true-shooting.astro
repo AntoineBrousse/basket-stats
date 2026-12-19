@@ -1,0 +1,36 @@
+---
+import Page from '../../layouts/Page.astro';
+import CalculTS from '../../components/CalculTS.astro';
+import donnees from '../../data/true-shooting.json';
+import { trueShooting } from '../../true-shooting';
+import { nombre, pct } from '../../format';
+import { adresse } from '../../site';
+const n = (v: number, d = 0) => nombre('en', v, d);
+const e = donnees.exemple;
+const description = 'True Shooting percentage (TS%) measures scoring efficiency by accounting for twos, threes and free throws. Formula, example and calculator.';
+---
+<Page lang="en" page="true-shooting" titre="True Shooting (TS%): Definition, Formula and Calculator" description={description}
+  donnees={{ '@type': 'DefinedTerm', name: 'True Shooting', termCode: 'TS%', description }}>
+  <div class="fiche">
+    <div class="haut">
+      <h1>True Shooting (TS%)</h1>
+      <p class="chapo">True Shooting measures how efficiently a player scores by counting everything: twos, threes and free throws.</p>
+      <h2>The formula</h2>
+      <p class="formule">PTS ÷ (2 × (FGA + {n(0.44, 2)} × FTA))</p>
+    </div>
+    <section aria-labelledby="calc">
+      <CalculTS lang="en" />
+      <p>Up next: <a href={adresse('mi-distance', 'en')}>why the midrange shot disappeared</a></p>
+    </section>
+    <div class="suite">
+      <h2>An example</h2>
+      <p>In {e.saison}, {e.joueur} scored {n(e.points)} points on {n(e.tirs)} FGA and {n(e.lancers)} FTA. That works out to a {pct('en', trueShooting(e.points, e.tirs, e.lancers)!)} True Shooting: massive volume, but efficiency close to the league average that season.</p>
+      <h2>Why not just use FG%?</h2>
+      <p>Because it treats every make the same. A player who goes 4-for-10, all from three, scores 12 points. A player who goes 5-for-10, all twos, scores 10. The second player has the better FG%, but the first one is more efficient: {pct('en', trueShooting(12, 10, 0)!, 0)} True Shooting vs. {pct('en', trueShooting(10, 10, 0)!, 0)}.</p>
+      <h2>Why {n(0.44, 2)}?</h2>
+      <p>Not every free throw uses up a possession: the free throw on an and-one, or after a technical, comes as a bonus. The {n(0.44, 2)} multiplier is an estimate that adjusts for that.</p>
+      <h2>What it doesn’t tell you</h2>
+      <p>True Shooting ignores shot difficulty, playmaking and turnovers. A center who only dunks will often post a better number than the point guard setting him up.</p>
+    </div>
+  </div>
+</Page>

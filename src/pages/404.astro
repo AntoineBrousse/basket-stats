@@ -1,9 +1,12 @@
 ---
+// GitHub Pages sert cette page pour toute adresse inconnue, en anglais comme en français.
 import Page from '../layouts/Page.astro';
 import Liste from '../components/Liste.astro';
+import { adresse } from '../site';
 ---
-<Page titre="Page introuvable" description="Cette page n’existe pas." noindex>
-  <h1>Tir manqué</h1>
-  <p class="chapo">Cette page n’existe pas ou a changé d’adresse. Voici ce que tu peux lire :</p>
-  <Liste />
+<Page lang="en" titre="Page Not Found" description="This page doesn’t exist." noindex>
+  <h1>Air ball</h1>
+  <p class="chapo">This page doesn’t exist or has moved. Here’s what you can read instead:</p>
+  <Liste lang="en" />
+  <p lang="fr">Page introuvable. <a href={adresse('accueil', 'fr')}>Accueil en français</a></p>
 </Page>

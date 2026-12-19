@@ -16,10 +16,15 @@ main.large { padding-top: 40px; padding-bottom: 24px; }
 .saut { position: absolute; left: -999px; } .saut:focus { left: 24px; top: 8px; background: #fff; padding: 8px; }
 header.site { background: #fff; }
 header.site .large { max-width: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; padding: 8px 24px; }
-.marque { font: 800 26px var(--titre); color: var(--encre); text-decoration: none; }
+.marque { font: 800 26px var(--titre); color: var(--encre); text-decoration: none; margin-right: auto; }
 nav { display: flex; margin-left: -12px; }
 nav a { min-height: 44px; display: flex; align-items: center; padding: 0 12px; font-weight: 600; color: var(--encre); text-decoration: none; border-bottom: 3px solid transparent; }
 nav a[aria-current], nav a:hover { border-color: var(--bleu); }
+.langues { margin-left: 0; align-items: center; gap: 2px; font-weight: 600; color: var(--gris); }
+.langues a, .langues .active { min-height: 44px; min-width: 36px; display: flex; align-items: center; justify-content: center; padding: 0 6px; }
+.langues a { border-bottom-color: transparent; color: var(--bleu); }
+.langues .active { color: var(--encre); font-weight: 700; }
+@media (max-width: 600px) { .langues { order: 2; } .rubriques { order: 3; flex-basis: 100%; } }
 footer { padding: 24px 0 40px; font-size: 14px; color: var(--gris); }
 footer a { color: inherit; }
 .liste { list-style: none; margin: 24px 0 0; padding: 0; }
@@ -29,3 +34,12 @@ footer a { color: inherit; }
 .deux { display: flex; flex-wrap: wrap; gap: 32px 56px; }
 .deux > * { flex: 1 1 320px; min-width: 0; }
 .deux h2 { margin-top: 32px; font-size: 28px; }
+h1.accueil { font-size: clamp(34px, 4vw, 48px); }
+.cartes { margin: 32px 0 12px; gap: 32px; }
+/* Fiches du glossaire : texte à gauche, calculateur à droite sur grand écran. */
+.fiche { display: grid; gap: 0 56px; }
+.fiche > * { min-width: 0; }
+.fiche section { margin-top: 24px; }
+.fiche h2 { font-size: 28px; margin-top: 32px; }
+@media (min-width: 820px) { .fiche { grid-template: auto 1fr / 1fr 1fr; } .fiche section { grid-area: 1 / 2 / 3 / 3; margin-top: 0; } .haut, .suite { grid-column: 1; } }
+.formule { background: #fff; border-radius: 6px; padding: 16px 20px; font-weight: 600; }

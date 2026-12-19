@@ -1,0 +1,14 @@
+---
+import Page from '../layouts/Page.astro';
+import Liste from '../components/Liste.astro';
+import BandeauAccueil from '../components/BandeauAccueil.astro';
+import { NOM } from '../site';
+import saisons from '../data/saisons.json';
+---
+<Page lang="en" page="accueil" titre={NOM} description={`Understand the NBA through the numbers: advanced stats explained simply, calculators and analysis built on ${saisons.length} seasons of shot data.`}
+  donnees={{ '@type': 'WebSite', name: NOM }}>
+  <BandeauAccueil slot="bandeau" lang="en" />
+  <h1 class="accueil">The NBA, explained by the numbers</h1>
+  <p class="chapo">Advanced stats in plain English, calculators for your own games and analysis built on real NBA data.</p>
+  <Liste lang="en" />
+</Page>

@@ -1,0 +1,32 @@
+---
+// Bandeau de l'accueil : la chute du tir à mi-distance (src/data/saisons.json).
+import saisons from '../data/saisons.json';
+import analyse from '../data/mi-distance.json';
+import { pct } from '../format';
+import { adresse, type Lang } from '../site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const avant = saisons.find((s) => s.an === analyse.an_avant)!, apres = saisons.at(-1)!;
+const t = {
+  fr: { titre: 'Le tir à mi-distance disparaît', legende: 'des tirs en', bouton: 'Lire l’analyse' },
+  en: { titre: 'The midrange shot is disappearing', legende: 'of shots in', bouton: 'Read the analysis' },
+}[lang];
+---
+<section class="bandeau"><div class="large">
+  <h2>{t.titre}</h2>
+  <dl>
+    <div><dt>{t.legende} {avant.saison}</dt><dd>{pct(lang, avant.mi)}</dd></div>
+    <div><dt>{t.legende} {apres.saison}</dt><dd>{pct(lang, apres.mi)}</dd></div>
+  </dl>
+  <a class="bouton" href={adresse('mi-distance', lang)}>{t.bouton}</a>
+</div></section>
+<style>
+  .bandeau { background: var(--bleu); color: #fff; padding: 40px 0 44px; }
+  .bandeau h2 { margin: 0; font-size: clamp(32px, 4.5vw, 48px); }
+  dl { display: flex; flex-wrap: wrap; gap: 20px 72px; margin: 24px 0 28px; }
+  dl div { display: flex; flex-direction: column-reverse; }
+  dd { margin: 0; font: 800 clamp(76px, 12vw, 136px)/0.9 var(--titre); color: var(--jaune); }
+  dt { font-weight: 600; margin-top: 10px; }
+  .bouton { display: inline-flex; align-items: center; min-height: 50px; padding: 0 22px; border-radius: 6px; background: #fff; color: var(--encre); font-weight: 700; text-decoration: none; }
+  .bouton:hover { background: var(--jaune); }
+</style>

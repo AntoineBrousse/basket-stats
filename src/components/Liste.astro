@@ -1,6 +1,7 @@
 ---
-import { PAGES, lien } from '../site';
-const { rubrique } = Astro.props;
+import { PAGES, adresse, type Lang } from '../site';
+interface Props { lang: Lang; rubrique?: 'glossaire' | 'analyses' }
+const { lang, rubrique } = Astro.props;
 const pages = PAGES.filter((p) => !rubrique || p.rubrique === rubrique);
 ---
-<ul class="liste">{pages.map((p) => <li><a href={lien(p.url)}>{p.titre}</a><p>{p.resume}</p></li>)}</ul>
+<ul class="liste">{pages.map((p) => <li><a href={adresse(p.page, lang)}>{p.titre[lang]}</a><p>{p.resume[lang]}</p></li>)}</ul>

@@ -5,46 +5,73 @@ import '@fontsource/barlow/latin-700.css';
 import '@fontsource/barlow-condensed/latin-700.css';
 import '@fontsource/barlow-condensed/latin-800.css';
 import '../styles/site.css';
-import { NOM, GOOGLE, lien } from '../site';
-interface Props { titre: string; description: string; donnees?: object; article?: boolean; noindex?: boolean }
-const { titre, description, donnees, article = false, noindex = false } = Astro.props;
-const url = new URL(Astro.url.pathname, Astro.site).href;
-const image = new URL(lien('partage.png'), Astro.site).href;
-const complet = titre === NOM ? `${NOM} : glossaire, calculateurs et analyses NBA` : `${titre} | ${NOM}`;
-const ici = (r: string) => Astro.url.pathname.startsWith(lien(r)) ? 'page' : undefined;
+import { NOM, GOOGLE, LANGUES, TEXTES, adresse, lien, type Lang, type Page } from '../site';
+interface Props {
+  lang: Lang;
+  page?: Page; // absente pour la page 404 (pas d'adresse propre)
+  titre: string;
+  description: string;
+  donnees?: object;
+  article?: boolean;
+  noindex?: boolean;
+}
+const { lang, page, titre, description, donnees, article = false, noindex = false } = Astro.props;
+const t = TEXTES[lang];
+const absolue = (chemin: string) => new URL(chemin, Astro.site).href;
+// Chaque page pointe vers elle-même (canonical) et vers sa version dans chaque langue (hreflang).
+const versions = Object.fromEntries(LANGUES.map((l) => [l, adresse(page ?? 'accueil', l)])) as Record<Lang, string>;
+const url = page ? absolue(versions[lang]) : absolue(Astro.url.pathname);
+const image = absolue(lien(t.image));
+const complet = page === 'accueil' ? `${NOM}${lang === 'fr' ? ' : ' : ': '}${t.sousTitre}` : `${titre} | ${NOM}`;
+const ici = (p: Page) => (Astro.url.pathname.startsWith(adresse(p, lang)) ? 'page' : undefined);
 ---
 <!doctype html>
-<html lang="fr">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{complet}</title>
     <meta name="description" content={description} />
-    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+    {noindex && <meta name="robots" content="noindex" />}
+    {page && <link rel="canonical" href={url} />}
+    {page && LANGUES.map((l) => <link rel="alternate" hreflang={l} href={absolue(versions[l])} />)}
+    {page && <link rel="alternate" hreflang="x-default" href={absolue(versions.en)} />}
     <link rel="icon" type="image/svg+xml" href={lien('favicon.svg')} />
     <link rel="sitemap" href={lien('sitemap-index.xml')} />
     <meta property="og:type" content={article ? 'article' : 'website'} />
-    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale" content={t.locale} />
+    {LANGUES.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={TEXTES[l].locale} />)}
     <meta property="og:site_name" content={NOM} />
     <meta property="og:title" content={titre} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={url} />
     <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t.imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     {GOOGLE && <meta name="google-site-verification" content={GOOGLE} />}
-    {donnees && <script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', inLanguage: 'fr', url, ...donnees }).replace(/</g, '\\u003c')} />}
+    {donnees && <script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', inLanguage: lang, url, ...donnees }).replace(/</g, '\\u003c')} />}
   </head>
   <body>
-    <a class="saut" href="#contenu">Aller au contenu</a>
+    <a class="saut" href="#contenu">{t.saut}</a>
     <header class="site"><div class="large">
-      <a class="marque" href={lien()}>{NOM}</a>
-      <nav aria-label="Rubriques">
-        <a href={lien('glossaire/')} aria-current={ici('glossaire/')}>Glossaire</a>
-        <a href={lien('analyses/')} aria-current={ici('analyses/')}>Analyses</a>
+      <a class="marque" href={adresse('accueil', lang)}>{NOM}</a>
+      <nav class="rubriques" aria-label={t.rubriques}>
+        <a href={adresse('glossaire', lang)} aria-current={ici('glossaire')}>{t.glossaire}</a>
+        <a href={adresse('analyses', lang)} aria-current={ici('analyses')}>{t.analyses}</a>
+      </nav>
+      <nav class="langues" aria-label={t.langue}>
+        {LANGUES.map((l, i) => <>
+          {i > 0 && <span aria-hidden="true">/</span>}
+          {l === lang
+            ? <span class="active" aria-current="true">{l.toUpperCase()}</span>
+            : <a href={versions[l]} hreflang={l} lang={l} title={TEXTES[l].nomLangue}>{l.toUpperCase()}</a>}
+        </>)}
       </nav>
     </div></header>
     <slot name="bandeau" />
     <main id="contenu" class="large"><slot /></main>
-    <footer><div class="large">Source des statistiques : <a href="https://www.nba.com/stats">NBA.com</a>. Site indépendant, sans lien avec la NBA. <a href={lien('mentions-legales/')}>Mentions légales</a></div></footer>
+    <footer><div class="large">{t.source} <a href="https://www.nba.com/stats">NBA.com</a>. {t.independant} <a href={adresse('legal', lang)}>{t.legal}</a></div></footer>
   </body>
 </html>

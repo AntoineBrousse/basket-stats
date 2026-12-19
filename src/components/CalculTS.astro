@@ -1,0 +1,51 @@
+---
+// Calculateur de True Shooting, le même dans les deux langues (seuls les textes changent).
+import donnees from '../data/true-shooting.json';
+import { affiche, trueShooting, verdict } from '../true-shooting';
+import type { Lang } from '../site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = donnees.calculateur;
+const ts = trueShooting(d.points, d.tirs, d.lancers);
+const textes = {
+  fr: { titre: 'Calcule le tien', sous: 'Sur un match ou sur toute une saison.', points: 'Points', tirs: 'Tirs tentés', lancers: 'Lancers tentés' },
+  en: { titre: 'Calculate yours', sous: 'For a single game or a full season.', points: 'Points', tirs: 'FGA', lancers: 'FTA' },
+}[lang];
+---
+<form class="calcul" id="ts" data-lang={lang}>
+  <h2 id="calc">{textes.titre}</h2>
+  <p>{textes.sous}</p>
+  <div class="champs">
+    <label>{textes.points}<input name="pts" type="number" min="0" step="any" inputmode="decimal" value={d.points} /></label>
+    <label>{textes.tirs}<input name="fga" type="number" min="0" step="any" inputmode="decimal" value={d.tirs} /></label>
+    <label>{textes.lancers}<input name="fta" type="number" min="0" step="any" inputmode="decimal" value={d.lancers} /></label>
+  </div>
+  <output for="pts fga fta" aria-live="polite"><strong>{affiche(lang, ts)}</strong><span>{verdict(lang, ts)}</span></output>
+</form>
+<script>
+  import { affiche, trueShooting, verdict } from '../true-shooting';
+  import type { Lang } from '../format';
+  const f = document.querySelector<HTMLFormElement>('#ts');
+  if (f) {
+    const lang = (f.dataset.lang === 'fr' ? 'fr' : 'en') as Lang;
+    const n = (nom: string) => Math.max(0, Number((f.elements.namedItem(nom) as HTMLInputElement).value) || 0);
+    const calcul = () => {
+      const ts = trueShooting(n('pts'), n('fga'), n('fta'));
+      f.querySelector('strong')!.textContent = affiche(lang, ts);
+      f.querySelector('output span')!.textContent = verdict(lang, ts);
+    };
+    f.addEventListener('input', calcul);
+    f.addEventListener('submit', (e) => { e.preventDefault(); calcul(); });
+    calcul();
+  }
+</script>
+<style>
+  .calcul { background: var(--bleu); color: #fff; border-radius: 10px; padding: 28px; margin-bottom: 20px; }
+  .calcul h2 { margin: 0 0 4px; font-size: 32px; }
+  .champs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }
+  label { flex: 1 1 110px; font-weight: 600; }
+  input { display: block; width: 100%; height: 52px; margin-top: 6px; padding: 0 12px; border: 2px solid var(--encre); border-radius: 6px; background: #fff; color: var(--encre); font: 700 26px var(--titre); }
+  output { display: block; margin-top: 28px; }
+  strong { display: block; font: 800 clamp(80px, 10vw, 112px)/0.9 var(--titre); color: var(--jaune); }
+  output span { display: block; margin-top: 12px; min-height: 3em; font-weight: 600; font-size: 19px; }
+</style>

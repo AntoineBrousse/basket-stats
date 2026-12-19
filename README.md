@@ -38,13 +38,19 @@ npm run dev
 
 ## Où changer quoi
 
+Le site est bilingue : l'anglais à la racine (`src/pages/`), le français sous `/fr/` (`src/pages/fr/`).
+
 | Besoin | Fichier |
 |---|---|
-| Nom du site | `src/site.ts` (et l'image `public/partage.png`) |
-| Nom de domaine | `DOMAINE` dans `astro.config.mjs`, puis Settings > Pages > Custom domain |
-| Ajouter une page | Copier une page de `src/pages/glossaire/` ou `src/pages/analyses/`, puis l'ajouter à `PAGES` dans `src/site.ts` |
+| Nom du site, textes communs (en-tête, pied de page) | `src/site.ts` |
+| Adresse d'une page dans chaque langue | `ROUTES` dans `src/site.ts` |
+| Nom de domaine, anciennes adresses redirigées | `astro.config.mjs` (domaine : aussi Settings > Pages > Custom domain) |
+| Ajouter une page | L'écrire dans les deux langues (`src/pages/…` et `src/pages/fr/…`), puis l'ajouter à `ROUTES` et `PAGES` dans `src/site.ts` |
 | Couleurs et polices | `src/styles/site.css` |
-| Chiffres de l'analyse | `src/data/` |
+| Chiffres des pages (les mêmes dans les deux langues) | `src/data/` |
+| Images de partage | `uv run outils/images_partage.py` (après `npm install`) : `public/share.png` en anglais, `public/partage.png` en français |
+
+Avant de mettre en ligne, après `npm run build` : `python3 outils/verifier_site.py` contrôle les liens, le sitemap, les langues, les canonical et les hreflang.
 
 ## Données
 

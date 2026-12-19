@@ -1,74 +1,50 @@
 ---
-import Page from '../../layouts/Page.astro';
-import Carte from '../../components/Carte.astro';
-import { lien, NOM } from '../../site';
-import saisons from '../../data/saisons.json';
-const titre = 'Le tir à mi-distance a presque disparu de la NBA';
-const description = 'De 36,8 % des tirs NBA en 1997-98 à 10 % en 2025-26 : la chute du tir à mi-distance en cartes, en courbe et en points par tir.';
-const pc = (v: number) => v.toFixed(1).replace('.', ',') + ' %';
-const x = (an: number) => 56 + ((an - 1996) * 1000) / (saisons.at(-1)!.an - 1996);
-const y = (v: number) => 480 - v * 10;
-const courbe = (cle: 'mi' | 'trois') => 'M' + saisons.map((s) => `${x(s.an).toFixed(1)} ${y(s[cle]).toFixed(1)}`).join('L');
-const reperes = saisons.filter((s) => [1996, 2005, 2015].includes(s.an) || s === saisons.at(-1));
-const avant = saisons.find((s) => s.an === 1997)!, apres = saisons.at(-1)!;
+import Page from '../../../layouts/Page.astro';
+import Carte from '../../../components/Carte.astro';
+import CourbeMiDistance from '../../../components/CourbeMiDistance.astro';
+import TableauZones from '../../../components/TableauZones.astro';
+import { NOM, adresse } from '../../../site';
+import { nombre, pct } from '../../../format';
+import saisons from '../../../data/saisons.json';
+import analyse from '../../../data/mi-distance.json';
+const p = (v: number, d = 1) => pct('fr', v, d);
+const n = (v: number, d = 0) => nombre('fr', v, d);
+const saison = (an: number) => saisons.find((s) => s.an === an)!;
+const avant = saison(analyse.an_avant), apres = saisons.at(-1)!;
+const bascule = saisons.find((s) => s.trois > s.mi)!; // première saison où le 3 points passe devant
+const debut = saison(analyse.acceleration.debut), fin = saison(analyse.acceleration.fin);
+const ppt = analyse.points_par_tir;
+const { plus_gros_volume_apres: volume, plus_gros_volume_avant: jordan, plus_efficace_apres: efficace } = analyse;
 const total = saisons.reduce((t, s) => t + s.tirs, 0);
-const zones = [
-  ['Sous le cercle', '1,20', '1,34'],
-  ['À 3 points', '1,04', '1,08'],
-  ['Raquette, hors cercle', '0,74', '0,89'],
-  ['Mi-distance', '0,78', '0,83'],
-];
+const titre = 'Le tir à mi-distance a presque disparu de la NBA';
+const description = `De ${p(avant.mi)} des tirs NBA en ${avant.saison} à ${p(apres.mi)} en ${apres.saison} : la chute du tir à mi-distance en cartes, en courbe et en points par tir.`;
 ---
-<Page titre={titre} description={description} article
+<Page lang="fr" page="mi-distance" titre={titre} description={description} article
   donnees={{ '@type': 'Article', headline: titre, description, datePublished: '2026-12-18', publisher: { '@type': 'Organization', name: NOM } }}>
   <article>
     <h1>Le tir à <span style="white-space: nowrap">mi-distance</span> a presque disparu de la NBA</h1>
-    <p class="chapo">Plus d’un tir sur trois en 1997-98, un sur dix en 2025-26. Voici ce que montrent tous les tirs tentés en saison régulière.</p>
+    <p class="chapo">Plus d’un tir sur trois en {avant.saison}, un sur dix en {apres.saison}. Voici ce que montrent tous les tirs tentés en saison régulière.</p>
     <div class="deux cartes">
-      <Carte an="1997" saison={avant.saison} part={pc(avant.mi)} />
-      <Carte an="2025" saison={apres.saison} part={pc(apres.mi)} />
+      <Carte lang="fr" an={String(avant.an)} saison={avant.saison} part={p(avant.mi)} />
+      <Carte lang="fr" an={String(apres.an)} saison={apres.saison} part={p(apres.mi)} />
     </div>
     <p class="note">Plus le carré est grand, plus la zone est utilisée. Source : NBA.com.</p>
 
-    <h2>Le tir à 3 points passe devant en 2014-15</h2>
-    <p>Le recul commence bien avant, presque sans interruption depuis la fin des années 1990. Puis tout s’accélère : entre 2014-15 et 2018-19, la mi-distance passe de 26,2 % à 15,2 % des tirs.</p>
-    <div class="courbe">
-      <svg viewBox="-30 0 1100 530" role="img" aria-label={`Part des tirs à mi-distance et à 3 points, de ${saisons[0].saison} à ${apres.saison}`}>
-        {[0, 10, 20, 30, 40].map((v) => <><path d={`M56 ${y(v)}H1056`} stroke="#D5DAEA" /><text x="46" y={y(v) + 5} text-anchor="end">{v} %</text></>)}
-        {reperes.map((s, i) => <text x={x(s.an)} y="518" text-anchor={i === 0 ? 'start' : i === reperes.length - 1 ? 'end' : 'middle'}>{s.saison}</text>)}
-        <path d={courbe('mi')} fill="none" stroke="#2340E0" stroke-width="5" stroke-linejoin="round" />
-        <path d={courbe('trois')} fill="none" stroke="#101426" stroke-width="5" stroke-dasharray="2 8" stroke-linecap="round" />
-        <text class="nom" x="300" y={y(42)} fill="#2340E0">Mi-distance</text>
-        <text class="nom" x="300" y={y(13)} fill="#101426">3 points</text>
-      </svg>
-    </div>
-    <p class="note">Part des tirs tentés. En 1996-97, la ligne à 3 points était plus proche du cercle. Source : NBA.com.</p>
+    <h2>Le tir à 3 points passe devant en {bascule.saison}</h2>
+    <p>Le recul commence bien avant, presque sans interruption depuis la fin des années 1990. Puis tout s’accélère : entre {debut.saison} et {fin.saison}, la mi-distance passe de {p(debut.mi)} à {p(fin.mi)} des tirs.</p>
+    <CourbeMiDistance lang="fr" />
+    <p class="note">Part des tirs tentés. En {saisons[0].saison}, la ligne à 3 points était plus proche du cercle. Source : NBA.com.</p>
 
     <h2>Pourquoi : c’est le tir qui rapporte le moins</h2>
-    <p>Il suffit de multiplier la réussite par la valeur du panier. En 2025-26, un tir à mi-distance rentre plus souvent qu’un 3 points (41,7 % contre 36,0 %), mais il rapporte 0,83 point en moyenne, contre 1,08.</p>
-    <table>
-      <caption>Points marqués par tir tenté</caption>
-      <thead><tr><th scope="col">Zone</th><th scope="col">{avant.saison}</th><th scope="col">{apres.saison}</th></tr></thead>
-      <tbody>{zones.map(([z, a, b]) => <tr><th scope="row">{z}</th><td>{a}</td><td>{b}</td></tr>)}</tbody>
-    </table>
-    <p>L’écart existait déjà en 1997-98 : 0,78 contre 1,04. Ce ne sont donc pas les chiffres qui ont changé, mais la façon dont les équipes s’en servent.</p>
+    <p>Il suffit de multiplier la réussite par la valeur du panier. En {apres.saison}, un tir à mi-distance rentre plus souvent qu’un 3 points ({p(analyse.reussite_apres.mi)} contre {p(analyse.reussite_apres.trois)}), mais il rapporte {n(ppt.mi.apres, 2)} point en moyenne, contre {n(ppt.trois.apres, 2)}.</p>
+    <TableauZones lang="fr" />
+    <p>L’écart existait déjà en {avant.saison} : {n(ppt.mi.avant, 2)} contre {n(ppt.trois.avant, 2)}. Ce ne sont donc pas les chiffres qui ont changé, mais la façon dont les équipes s’en servent.</p>
 
     <h2>Ceux qui résistent</h2>
-    <p>En 2025-26, DeMar DeRozan est le joueur qui en tente le plus, 487 sur la saison. En 1997-98, Michael Jordan en avait pris 1 101. Mais le tir garde sa valeur dans les bonnes mains : Shai Gilgeous-Alexander en rentre 54,9 %, soit 1,10 point par tir, mieux que le 3 points moyen.</p>
+    <p>En {apres.saison}, {volume.joueur} est le joueur qui en tente le plus, {n(volume.tirs)} sur la saison. En {avant.saison}, {jordan.joueur} en avait pris {n(jordan.tirs)}. Mais le tir garde sa valeur dans les bonnes mains : {efficace.joueur} en rentre {p(efficace.reussite)}, soit {n(efficace.points_par_tir, 2)} point par tir, mieux que le 3 points moyen.</p>
 
     <h2>Comment ces chiffres sont calculés</h2>
-    <p>L’analyse porte sur {(total / 1e6).toFixed(1).replace('.', ',')} millions de tirs de saison régulière, de {saisons[0].saison} à {apres.saison}. La mi-distance suit le découpage de NBA.com : les tirs à 2 points pris hors de la raquette. Les points par tir ne comptent pas les lancers francs obtenus, ce qui désavantage surtout les tirs près du cercle.</p>
-    <p>Pour mesurer l’efficacité d’un joueur avec ses lancers francs, il faut une autre stat : <a href={lien('glossaire/true-shooting/')}>le True Shooting</a>.</p>
+    <p>L’analyse porte sur {n(total / 1e6, 1)} millions de tirs de saison régulière, de {saisons[0].saison} à {apres.saison}. La mi-distance suit le découpage de NBA.com : les tirs à 2 points pris hors de la raquette. Les points par tir ne comptent pas les lancers francs obtenus, ce qui désavantage surtout les tirs près du cercle.</p>
+    <p>Pour mesurer l’efficacité d’un joueur avec ses lancers francs, il faut une autre stat : <a href={adresse('true-shooting', 'fr')}>le True Shooting</a>.</p>
   </article>
 </Page>
-<style>
-  .cartes { margin: 32px 0 12px; gap: 32px; }
-  .courbe svg { display: block; width: 100%; font: 600 15px Barlow, sans-serif; fill: var(--gris); }
-  .nom { font-size: 19px; font-weight: 700; }
-  @media (max-width: 700px) { .courbe text { font-size: 34px; } }
-  table { width: 100%; max-width: 720px; border-collapse: collapse; margin: 0 0 20px; }
-  caption { text-align: left; font-weight: 700; padding-bottom: 6px; }
-  th, td { padding: 10px 0; border-bottom: 1px solid var(--trait); text-align: right; font-variant-numeric: tabular-nums; }
-  th:first-child { text-align: left; } tbody th { font-weight: 400; } thead th { color: var(--gris); font-weight: 600; }
-  tbody tr:last-child > * { font-weight: 700; color: var(--bleu); }
-</style>

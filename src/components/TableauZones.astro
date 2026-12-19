@@ -1,0 +1,26 @@
+---
+// Points marqués par tir tenté, par zone (src/data/mi-distance.json).
+import saisons from '../data/saisons.json';
+import analyse from '../data/mi-distance.json';
+import { nombre, type Lang } from '../format';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const avant = saisons.find((s) => s.an === analyse.an_avant)!, apres = saisons.at(-1)!;
+const p = analyse.points_par_tir;
+const lignes = {
+  fr: [['Sous le cercle', p.cercle], ['À 3 points', p.trois], ['Raquette, hors cercle', p.raquette], ['Mi-distance', p.mi]],
+  en: [['At the rim', p.cercle], ['3-pointers', p.trois], ['Paint (non-restricted area)', p.raquette], ['Midrange', p.mi]],
+}[lang] as [string, { avant: number; apres: number }][];
+---
+<table>
+  <caption>{lang === 'fr' ? 'Points marqués par tir tenté' : 'Points per shot attempt'}</caption>
+  <thead><tr><th scope="col">Zone</th><th scope="col">{avant.saison}</th><th scope="col">{apres.saison}</th></tr></thead>
+  <tbody>{lignes.map(([zone, v]) => <tr><th scope="row">{zone}</th><td>{nombre(lang, v.avant, 2)}</td><td>{nombre(lang, v.apres, 2)}</td></tr>)}</tbody>
+</table>
+<style>
+  table { width: 100%; max-width: 720px; border-collapse: collapse; margin: 0 0 20px; }
+  caption { text-align: left; font-weight: 700; padding-bottom: 6px; }
+  th, td { padding: 10px 0; border-bottom: 1px solid var(--trait); text-align: right; font-variant-numeric: tabular-nums; }
+  th:first-child { text-align: left; } tbody th { font-weight: 400; } thead th { color: var(--gris); font-weight: 600; }
+  tbody tr:last-child > * { font-weight: 700; color: var(--bleu); }
+</style>

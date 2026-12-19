@@ -1,0 +1,15 @@
+{
+  "source": "Base NBA locale (tirs de saison régulière), vérifié le 19 décembre 2026",
+  "an_avant": 1997,
+  "acceleration": { "debut": 2014, "fin": 2018 },
+  "points_par_tir": {
+    "cercle": { "avant": 1.20, "apres": 1.34 },
+    "trois": { "avant": 1.04, "apres": 1.08 },
+    "raquette": { "avant": 0.74, "apres": 0.89 },
+    "mi": { "avant": 0.78, "apres": 0.83 }
+  },
+  "reussite_apres": { "mi": 41.7, "trois": 36.0 },
+  "plus_gros_volume_apres": { "joueur": "DeMar DeRozan", "tirs": 487 },
+  "plus_gros_volume_avant": { "joueur": "Michael Jordan", "tirs": 1101 },
+  "plus_efficace_apres": { "joueur": "Shai Gilgeous-Alexander", "reussite": 54.9, "points_par_tir": 1.10 }
+}
