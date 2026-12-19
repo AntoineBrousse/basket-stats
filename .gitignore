@@ -7,3 +7,5 @@ donnees-brutes/
 *.parquet
 *.duckdb
 .venv/
+base/
+__pycache__/

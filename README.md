@@ -48,5 +48,16 @@ npm run dev
 
 ## Données
 
-Seuls des chiffres agrégés sont publiés (`src/data/`). Les tirs bruts restent hors du dépôt : le dossier `donnees-brutes/` est ignoré par Git.
-Tirs : https://github.com/shufinskiy/nba_data (données d'origine : NBA.com).
+Seuls des chiffres agrégés sont publiés (`src/data/`). Les données brutes restent hors du dépôt : `donnees-brutes/` et `base/` sont ignorés par Git.
+
+La base NBA locale (`base/nba.duckdb`) se construit avec le code de `donnees/` (il faut [uv](https://docs.astral.sh/uv/)) :
+
+```
+cd donnees
+uv run python -m nba construire   # la première fois : tout télécharger et construire
+uv run python -m nba maj          # ensuite : ajouter les matchs de la saison en cours
+uv run python -m nba tests
+```
+
+Le cahier des charges est dans `BASE_NBA.md`, et la description des tables et des colonnes dans `donnees/DICTIONNAIRE.md`.
+Sources : NBA.com, directement et via https://github.com/shufinskiy/nba_data.
