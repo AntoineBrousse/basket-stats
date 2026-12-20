@@ -84,10 +84,10 @@ const alt = `Cartes des tirs NBA en ${avant.saison} et en ${apres.saison} : la m
     <p>Ces joueurs sont rares. Mais ils ont souvent le ballon au moment où le match se joue.</p>
 
     <h2>Oui, mais : quand ça compte, le ballon va à ceux qui l’ont gardé</h2>
-    <p>Dans les cinq dernières minutes d’un match serré, la mi-distance remonte : {p(mt.part)} des tirs en {saison(mt.an)}, contre {p(mt.reste)} le reste du match.</p>
-    <p>Ce n’est pas que tout le monde y revient. L’essentiel de l’écart vient de qui a le ballon. En fin de match, il va aux créateurs, et ce sont justement eux qui ont gardé ce tir. Depuis {saison(mt.depuis)}, à joueurs égaux, la part de mi-distance ne monte même pas en fin de match.</p>
-    <p>Et même là, ce tir rapporte moins qu’un 3 points : {n(mt.points_par_tir.mi, 2)} point par tir, contre {n(mt.points_par_tir.trois, 2)}. Ce qui le fait remonter, ce n’est donc pas ce qu’il rapporte, c’est qui le tente.</p>
-    <p>Même chose en playoffs, avec une nuance. Depuis {saison(analyse.playoffs.depuis)}, on y prend chaque saison plus de tirs à mi-distance qu’en saison régulière, alors qu’avant, c’était le plus souvent l’inverse. Le ballon confié aux créateurs explique environ la moitié de l’écart. Le reste tient aux équipes qualifiées, et à des joueurs qui ne coupent plus ce tir en playoffs comme ils le faisaient avant.</p>
+    <p>Dans les cinq dernières minutes d’un match serré, la mi-distance remonte un peu : {p(mt.part)} des tirs en {saison(mt.an)}, contre {p(mt.reste, 0)} le reste du match.</p>
+    <p>On pourrait croire que tout le monde revient au tir de Jordan quand la pression monte. En réalité, un même joueur n’en prend pas plus, en moyenne. C’est le ballon qui change de mains : il va aux créateurs, justement ceux qui ont gardé ce tir.</p>
+    <p>En playoffs aussi, la mi-distance remonte, et ce ballon confié aux créateurs explique environ la moitié de l’écart.</p>
+    <p>Le tir devient-il plus rentable pour autant ? Même pas. En fin de match aussi, le 3 points rapporte davantage.</p>
 
     <h2>Au prochain match</h2>
     <p>Regarde les cinq dernières minutes d’un match serré. Repère qui a le ballon, et où il s’arrête pour tirer. Avec DeRozan, Durant ou Gilgeous-Alexander, le tir part souvent de mi-distance : près d’un tir sur deux pour DeRozan. Avec presque tous les autres, il partira de derrière la ligne ou près du cercle.</p>
@@ -98,7 +98,6 @@ const alt = `Cartes des tirs NBA en ${avant.saison} et en ${apres.saison} : la m
       <li><b>Mi-distance</b> : la zone entre la raquette et la ligne à 3 points, selon NBA.com. On commence en {premiere.saison} : la saison précédente, la ligne à 3 points était plus proche du cercle.</li>
       <li><b>Points par tir</b> : la réussite multipliée par la valeur du tir, sans les lancers francs obtenus. Ce choix désavantage surtout les tirs près du cercle. Pour mesurer l’efficacité d’un joueur lancers francs compris, il faut une autre stat : le <a href={adresse('true-shooting', 'fr')}>True Shooting</a>.</li>
       <li><b>Fin de match serrée</b> : les cinq dernières minutes du 4e quart-temps ou d’une prolongation, avec 5 points d’écart ou moins avant le tir (la définition de la NBA).</li>
-      <li><b>À joueurs égaux</b> : on applique à chaque joueur sa part habituelle de mi-distance, pondérée par le nombre de tirs qu’il prend dans la situation.</li>
       <li><b>Changement de jeu</b> : on suit, d’une saison à l’autre, les joueurs présents les deux années.</li>
       <li><b>Limites</b> : les chiffres montrent qui a changé et quand, pas pourquoi. Avant 2010-11, la position des tirs près du cercle est imprécise, ce qui ne change rien pour la mi-distance.</li>
       <li><b>Source</b> : NBA.com.</li>

@@ -84,10 +84,10 @@ const alt = `NBA shot charts, ${avant.saison} and ${apres.saison}: the midrange 
     <p>Players like these are rare. But they often have the ball when the game is on the line.</p>
 
     <h2>Yes, but: in crunch time, the ball goes to the guys who kept it</h2>
-    <p>In the last five minutes of a close game, the midrange creeps back up: {p(mt.part)} of shots in {saison(mt.an)}, compared with {p(mt.reste)} the rest of the time.</p>
-    <p>It’s not that everyone goes back to it. Most of the gap comes down to who has the ball. Late in games, it goes to the shot creators, and they’re exactly the ones who kept this shot. Since {saison(mt.depuis)}, if you hold the players constant, the midrange share doesn’t even go up in crunch time.</p>
-    <p>And even then, it’s worth less than a three: {n(mt.points_par_tir.mi, 2)} points per shot, vs. {n(mt.points_par_tir.trois, 2)}. What brings it back isn’t what it’s worth. It’s who’s taking it.</p>
-    <p>Same story in the playoffs, with one twist. Since {saison(analyse.playoffs.depuis)}, teams have taken more midrange shots in the playoffs than in the regular season every year, when it used to be mostly the other way around. The ball going to shot creators explains about half of that gap. The rest comes from which teams make the playoffs, and from players who no longer cut the shot in the postseason the way they used to.</p>
+    <p>In the last five minutes of a close game, the midrange creeps back up a little: {p(mt.part)} of shots in {saison(mt.an)}, compared with {p(mt.reste, 0)} the rest of the game.</p>
+    <p>You’d think everyone goes back to Jordan’s shot when the pressure rises. In reality, the same player doesn’t take more of them, on average. What changes is whose hands the ball is in: it goes to the shot creators, the very players who kept this shot.</p>
+    <p>The midrange comes back up in the playoffs too, and the ball going to shot creators explains about half of that gap.</p>
+    <p>So does the shot become a better bet? Not even then. Late in close games, the three is still worth more.</p>
 
     <h2>Next time you watch</h2>
     <p>Watch the last five minutes of a close game. Look at who has the ball, and where he pulls up. With DeRozan, Durant or Gilgeous-Alexander, the shot often comes from midrange: nearly half of DeRozan’s shots do. With almost anyone else, it’ll come from deep or near the rim.</p>
@@ -98,7 +98,6 @@ const alt = `NBA shot charts, ${avant.saison} and ${apres.saison}: the midrange 
       <li><b>Midrange</b>: the zone between the paint and the 3-point line, as defined by NBA.com. We start in {premiere.saison} because the season before, the 3-point line was shorter.</li>
       <li><b>Points per shot</b>: make rate times shot value, not counting free throws drawn. That mostly undersells shots at the rim. To measure a player’s efficiency with free throws included, you need a different stat: <a href={adresse('true-shooting', 'en')}>True Shooting</a>.</li>
       <li><b>Close games</b>: the last five minutes of the fourth quarter or overtime, with the score within five points before the shot (the NBA’s definition of clutch).</li>
-      <li><b>Holding players constant</b>: each player’s usual midrange share, weighted by the number of shots he takes in that situation.</li>
       <li><b>Changing their game</b>: we track the players who were in the league in both seasons.</li>
       <li><b>Limits</b>: the numbers show who changed and when, not why. Before 2010-11, shot locations near the rim are imprecise, which doesn’t affect the midrange.</li>
       <li><b>Source</b>: NBA.com.</li>
