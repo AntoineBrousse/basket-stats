@@ -1,0 +1,36 @@
+---
+// Les dix plus gros volumes de tirs à mi-distance de la dernière saison complète (src/data/mi-distance.json).
+import saisons from '../data/saisons.json';
+import analyse from '../data/mi-distance.json';
+import { nombre, pct, type Lang } from '../format';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const apres = saisons.at(-1)!;
+const t = {
+  fr: { titre: `Les dix joueurs qui gardent la mi-distance en vie, ${apres.saison}`, joueur: 'Joueur', tentatives: 'Tentatives', reussite: 'Réussite', part: 'Part de ses tirs',
+        note: `Moyenne de la ligue à mi-distance : ${pct('fr', analyse.reussite_apres.mi)} de réussite. Source : NBA.com.` },
+  en: { titre: `The 10 players keeping the midrange alive, ${apres.saison}`, joueur: 'Player', tentatives: 'Attempts', reussite: 'FG%', part: 'Share of his shots',
+        note: `League average from midrange: ${pct('en', analyse.reussite_apres.mi)}. Source: NBA.com.` },
+}[lang];
+---
+<div class="volumes">
+  <table>
+    <caption>{t.titre}</caption>
+    <thead><tr><th scope="col">{t.joueur}</th><th scope="col">{t.tentatives}</th><th scope="col">{t.reussite}</th><th scope="col">{t.part}</th></tr></thead>
+    <tbody>{analyse.dix_plus_gros_volumes_apres.map((j) => (
+      <tr><th scope="row">{j.joueur} <span>{j.equipe}</span></th><td>{nombre(lang, j.tentatives)}</td><td>{pct(lang, j.reussite)}</td><td>{pct(lang, j.part)}</td></tr>
+    ))}</tbody>
+  </table>
+  <p class="note">{t.note}</p>
+</div>
+<style>
+  .volumes { margin: 28px 0 20px; }
+  table { width: 100%; max-width: 720px; border-collapse: collapse; }
+  caption { text-align: left; font: 700 24px/1.2 var(--titre); padding-bottom: 8px; }
+  th, td { padding: 9px 0 9px 12px; border-bottom: 1px solid var(--trait); text-align: right; font-variant-numeric: tabular-nums; }
+  th:first-child { text-align: left; padding-left: 0; }
+  tbody th { font-weight: 600; } tbody th span { font-weight: 400; color: var(--gris); font-size: 14px; margin-left: 4px; }
+  thead th { color: var(--gris); font-weight: 600; font-size: 15px; vertical-align: bottom; }
+  .note { margin-top: 8px; }
+  @media (max-width: 520px) { th, td { padding-left: 8px; font-size: 15px; } tbody th span { display: block; margin-left: 0; } }
+</style>

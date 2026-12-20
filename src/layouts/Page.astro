@@ -14,14 +14,16 @@ interface Props {
   donnees?: object;
   article?: boolean;
   noindex?: boolean;
+  image?: string; // image de partage propre à la page (chemin dans public/), sinon celle du site
+  imageAlt?: string;
 }
-const { lang, page, titre, description, donnees, article = false, noindex = false } = Astro.props;
+const { lang, page, titre, description, donnees, article = false, noindex = false, image: imagePage, imageAlt } = Astro.props;
 const t = TEXTES[lang];
 const absolue = (chemin: string) => new URL(chemin, Astro.site).href;
 // Chaque page pointe vers elle-même (canonical) et vers sa version dans chaque langue (hreflang).
 const versions = Object.fromEntries(LANGUES.map((l) => [l, adresse(page ?? 'accueil', l)])) as Record<Lang, string>;
 const url = page ? absolue(versions[lang]) : absolue(Astro.url.pathname);
-const image = absolue(lien(t.image));
+const image = absolue(lien(imagePage ?? t.image));
 const complet = page === 'accueil' ? `${NOM}${lang === 'fr' ? ' : ' : ': '}${t.sousTitre}` : `${titre} | ${NOM}`;
 const ici = (p: Page) => (Astro.url.pathname.startsWith(adresse(p, lang)) ? 'page' : undefined);
 ---
@@ -48,7 +50,7 @@ const ici = (p: Page) => (Astro.url.pathname.startsWith(adresse(p, lang)) ? 'pag
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={t.imageAlt} />
+    <meta property="og:image:alt" content={imageAlt ?? t.imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     {GOOGLE && <meta name="google-site-verification" content={GOOGLE} />}
     {donnees && <script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', inLanguage: lang, url, ...donnees }).replace(/</g, '\\u003c')} />}

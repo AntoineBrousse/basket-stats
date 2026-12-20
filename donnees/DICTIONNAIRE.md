@@ -99,7 +99,10 @@ Un tir du terrain par ligne, avec sa position, depuis 1996-97. Sources : `shotde
 | `distance_m` | (vue) distance en mètres |
 | `passeur_id` | (vue) passeur du tir réussi, lu dans `actions` |
 
-**À savoir.** Dans les premières saisons, beaucoup de tirs proches sont enregistrés au même point. En 1997-98, 28 % des tirs sont dans la case du cercle, contre 8 % en 2025-26 : ne pas comparer ces zones au mètre près. La ligne à 3 points était plus proche du cercle en 1996-97.
+**À savoir.**
+- Dans les premières saisons, beaucoup de tirs proches sont enregistrés au même point. En 1997-98, 28 % des tirs sont dans la case du cercle, contre 8 % en 2025-26 : ne pas comparer ces zones au mètre près.
+- **Cercle et raquette ne sont pas comparables séparément avant 2010-11.** Jusqu'en 2009-10, environ un tir sur quatre est noté pile sous le panier (`x = 0`, `y = 0`), et ce sont à 98-99 % des layups, des dunks et des claquettes. Un tir pris à 2 m peut donc être compté dans `cercle` au lieu de `raquette`. La part tombe à 0 % en 2010-11. Avant cette saison, ne comparer que le total `cercle` + `raquette`. La mi-distance n'est pas touchée.
+- **La zone `mi-distance` contient des tirs à 3 points, surtout en 1996-97.** Les zones de NBA.com suivent la ligne à 3 points actuelle. En 1996-97, la ligne était plus proche du cercle, et 19 165 tirs à 3 points sont rangés en `mi-distance` : 39,9 % des tirs en zone, mais 29,8 % si on ne garde que les tirs à 2 points. Ensuite, c'est marginal : 295 tirs en 1997-98 (36,85 % contre 36,69 %), puis de 0 à 195 par saison. Pour compter les tirs à 3 points, se fier à `valeur = 3`, pas à la zone. Le site commence ses séries de mi-distance en 1997-98.
 
 ### `actions`
 
@@ -233,8 +236,8 @@ Données de suivi par joueur, saison et phase (saison régulière et playoffs), 
 
 1. **Box scores incomplets avant 1975 environ.** Les points sont complets depuis 1946-47. Mais pour une partie des matchs anciens, NBA.com n'a ni les rebonds, ni les passes, ni les tirs tentés : environ la moitié des lignes joueur-match dans les années 1950, 80 % au début des années 1960, plus de 95 % à partir de 1967-68. Les totaux de saison de ces années peuvent donc être sous-estimés : Bill Russell a 233 passes en 1961-62 dans la base, contre 341 officiellement. Les grandes stars sont souvent complètes (Chamberlain 1961-62 : 4 029 points, 2 052 rebonds). Filtrer sur `stats_completes` dans `stats_saison` et `stats_carriere`.
 2. **Saisons raccourcies.** 1998-99, 2011-12, 2019-20 et 2020-21 ont moins de matchs : comparer des moyennes, pas des totaux.
-3. **Positions sous le cercle.** Les tirs proches des premières saisons sont souvent enregistrés au même point (voir `tirs`).
-4. **Ligne à 3 points.** Plus proche du cercle de 1994-95 à 1996-97.
+3. **Positions sous le cercle.** Les tirs proches des premières saisons sont souvent enregistrés au même point : `cercle` et `raquette` ne sont pas comparables séparément avant 2010-11, seulement leur total (voir `tirs`).
+4. **Ligne à 3 points.** Plus proche du cercle de 1994-95 à 1996-97. En 1996-97, la zone `mi-distance` contient 19 165 tirs à 3 points : commencer les séries de mi-distance en 1997-98, et compter les 3 points avec `valeur = 3` (voir `tirs`).
 5. **Équipes.** L'équipe d'un joueur se lit match par match dans `stats_match`.
 6. **Minutes.** Arrondies à la minute par NBA.com.
 7. **Données manquantes connues.** Une vingtaine de matchs depuis 2017-18 n'ont pas de duels, ni dans les fichiers GitHub ni sur NBA.com. Sur environ 37 000 matchs depuis 1996-97, 19 n'ont pas les cinq sur le terrain. Dans un match de play-in 2020-21, les deux Holiday des Pacers (Aaron et Justin) ne peuvent pas être départagés quand la source ne donne que leur nom : passeur ou joueur entrant restent vides.

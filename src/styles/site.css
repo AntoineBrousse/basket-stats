@@ -43,3 +43,7 @@ h1.accueil { font-size: clamp(34px, 4vw, 48px); }
 .fiche h2 { font-size: 28px; margin-top: 32px; }
 @media (min-width: 820px) { .fiche { grid-template: auto 1fr / 1fr 1fr; } .fiche section { grid-area: 1 / 2 / 3 / 3; margin-top: 0; } .haut, .suite { grid-column: 1; } }
 .formule { background: #fff; border-radius: 6px; padding: 16px 20px; font-weight: 600; }
+/* Articles : image de couverture en tête, méthode en liste. */
+.couverture { display: block; width: 100%; height: auto; border-radius: 10px; margin: 0 0 28px; }
+.methode { max-width: 720px; padding-left: 20px; margin: 0 0 16px; }
+.methode li { margin-bottom: 8px; }

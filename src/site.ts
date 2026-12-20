@@ -1,5 +1,6 @@
 // Les réglages du site : tout se change ici.
 import type { Lang } from './format';
+import saisons from './data/saisons.json';
 export type { Lang } from './format';
 
 export const NOM = 'Extra Pass';
@@ -70,10 +71,10 @@ export const PAGES: { page: Page; rubrique: 'glossaire' | 'analyses'; titre: Rec
   {
     page: 'mi-distance',
     rubrique: 'analyses',
-    titre: { fr: 'Le tir à mi-distance a presque disparu de la NBA', en: 'The Midrange Shot Has Nearly Vanished from the NBA' },
+    titre: { fr: 'Pourquoi le tir à mi-distance a presque disparu de la NBA', en: 'Why the Midrange Shot Has Nearly Vanished from the NBA' },
     resume: {
-      fr: 'Trente saisons de tirs, deux cartes et l’explication en points par tir.',
-      en: 'Thirty seasons of shots, two shot charts and the points-per-shot math behind it.',
+      fr: `Les tirs de ${saisons.length} saisons : qui a abandonné la mi-distance, et qui la garde encore en vie.`,
+      en: `Every shot from ${saisons.length} seasons: who gave up on the midrange, and who’s still keeping it alive.`,
     },
   },
 ];

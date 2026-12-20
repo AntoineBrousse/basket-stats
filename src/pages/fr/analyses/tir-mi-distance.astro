@@ -1,50 +1,107 @@
 ---
+// Texte validé : atelier/tir-mi-distance/article-fr.md. Chiffres : src/data/ (les mêmes pour la version anglaise).
 import Page from '../../../layouts/Page.astro';
 import Carte from '../../../components/Carte.astro';
 import CourbeMiDistance from '../../../components/CourbeMiDistance.astro';
 import TableauZones from '../../../components/TableauZones.astro';
-import { NOM, adresse } from '../../../site';
-import { nombre, pct } from '../../../format';
+import CourbeHouston from '../../../components/CourbeHouston.astro';
+import TableauVolumes from '../../../components/TableauVolumes.astro';
+import { NOM, adresse, lien } from '../../../site';
+import { date, nombre, pct, saison } from '../../../format';
 import saisons from '../../../data/saisons.json';
 import analyse from '../../../data/mi-distance.json';
 const p = (v: number, d = 1) => pct('fr', v, d);
 const n = (v: number, d = 0) => nombre('fr', v, d);
-const saison = (an: number) => saisons.find((s) => s.an === an)!;
-const avant = saison(analyse.an_avant), apres = saisons.at(-1)!;
+const premiere = saisons[0], apres = saisons.at(-1)!;
+const avant = saisons.find((s) => s.an === analyse.an_avant)!;
 const bascule = saisons.find((s) => s.trois > s.mi)!; // première saison où le 3 points passe devant
-const debut = saison(analyse.acceleration.debut), fin = saison(analyse.acceleration.fin);
-const ppt = analyse.points_par_tir;
-const { plus_gros_volume_apres: volume, plus_gros_volume_avant: jordan, plus_efficace_apres: efficace } = analyse;
 const total = saisons.reduce((t, s) => t + s.tirs, 0);
-const titre = 'Le tir à mi-distance a presque disparu de la NBA';
-const description = `De ${p(avant.mi)} des tirs NBA en ${avant.saison} à ${p(apres.mi)} en ${apres.saison} : la chute du tir à mi-distance en cartes, en courbe et en points par tir.`;
+const ppt = analyse.points_par_tir;
+const echange = 10 * (ppt.trois.apres - ppt.mi.apres); // dix tirs à mi-distance remplacés par dix tirs à 3 points
+const { plus_gros_volume_apres: volume, plus_gros_volume_avant: jordan, plus_efficace_apres: efficace } = analyse;
+const h = analyse.houston, hs = (an: number) => h.serie.find((s) => s.an === an)!;
+const seuil = analyse.equipes_sous_le_seuil, conv = analyse.joueurs_convertis, der = analyse.derozan;
+const enCours = analyse.saison_en_cours, mt = analyse.money_time;
+const titre = 'Pourquoi le tir à mi-distance a presque disparu de la NBA';
+const description = `En ${avant.saison}, plus d’un tir NBA sur trois partait de mi-distance. En ${apres.saison}, un sur dix. Qui l’a abandonné, et qui le garde encore en vie ?`;
+const couverture = 'couvertures/mi-distance-fr.png';
+const alt = `Cartes des tirs NBA en ${avant.saison} et en ${apres.saison} : la mi-distance passe de ${p(avant.mi)} à ${p(apres.mi)} des tirs`;
 ---
-<Page lang="fr" page="mi-distance" titre={titre} description={description} article
-  donnees={{ '@type': 'Article', headline: titre, description, datePublished: '2026-12-18', publisher: { '@type': 'Organization', name: NOM } }}>
+<Page lang="fr" page="mi-distance" titre={titre} description={description} article image={couverture} imageAlt={alt}
+  donnees={{ '@type': 'Article', headline: titre, description, image: new URL(lien(couverture), Astro.site).href,
+    datePublished: '2026-12-18', dateModified: '2026-12-20', publisher: { '@type': 'Organization', name: NOM } }}>
   <article>
-    <h1>Le tir à <span style="white-space: nowrap">mi-distance</span> a presque disparu de la NBA</h1>
-    <p class="chapo">Plus d’un tir sur trois en {avant.saison}, un sur dix en {apres.saison}. Voici ce que montrent tous les tirs tentés en saison régulière.</p>
+    <img class="couverture" src={lien(couverture)} width="1200" height="630" alt={alt} />
+    <h1>Pourquoi le tir à <span style="white-space: nowrap">mi-distance</span> a presque disparu de la NBA</h1>
+    <p class="chapo">En {apres.saison}, personne n’a pris plus de tirs à mi-distance que {volume.joueur} : {n(volume.tirs)}. {jordan.joueur}, en {avant.saison}, en avait pris {n(jordan.tirs)}. Plus du double. Alors, où sont passés tous ces tirs ?</p>
+
+    <h2>Dix-sept ans pour glisser, quatre pour s’effondrer</h2>
+    <p>En {avant.saison}, la mi-distance est partout. Plus d’un tir sur trois part de la zone entre la raquette et la ligne à 3 points. C’est le tir de base : un arrêt-shoot après un dribble, un fadeaway au poste, un tir ouvert après un écran.</p>
     <div class="deux cartes">
       <Carte lang="fr" an={String(avant.an)} saison={avant.saison} part={p(avant.mi)} />
       <Carte lang="fr" an={String(apres.an)} saison={apres.saison} part={p(apres.mi)} />
     </div>
     <p class="note">Plus le carré est grand, plus la zone est utilisée. Source : NBA.com.</p>
-
-    <h2>Le tir à 3 points passe devant en {bascule.saison}</h2>
-    <p>Le recul commence bien avant, presque sans interruption depuis la fin des années 1990. Puis tout s’accélère : entre {debut.saison} et {fin.saison}, la mi-distance passe de {p(debut.mi)} à {p(fin.mi)} des tirs.</p>
+    <p>Puis elle recule, presque chaque saison, sans que ça saute aux yeux. Il faut attendre {bascule.saison} pour voir le 3 points passer devant. À partir de là, tout s’emballe : en quatre saisons, la mi-distance perd autant de terrain que pendant les dix-sept précédentes.</p>
     <CourbeMiDistance lang="fr" />
-    <p class="note">Part des tirs tentés. En {saisons[0].saison}, la ligne à 3 points était plus proche du cercle. Source : NBA.com.</p>
+    <p class="note">Part des tirs tentés, à partir de {premiere.saison} : la saison précédente, la ligne à 3 points était plus proche du cercle. Source : NBA.com.</p>
+    <p>Aujourd’hui, il ne reste qu’un tir sur dix. Presque toute la place est allée au 3 points : une équipe en prenait {n(analyse.trois_par_equipe_et_par_match.avant)} par match en {avant.saison}, elle en prend {n(analyse.trois_par_equipe_et_par_match.apres)} en {apres.saison}.</p>
+    <p>Ce qui intrigue, c’est la lenteur du début. Si ce tir était un mauvais choix, pourquoi avoir attendu si longtemps ?</p>
 
-    <h2>Pourquoi : c’est le tir qui rapporte le moins</h2>
-    <p>Il suffit de multiplier la réussite par la valeur du panier. En {apres.saison}, un tir à mi-distance rentre plus souvent qu’un 3 points ({p(analyse.reussite_apres.mi)} contre {p(analyse.reussite_apres.trois)}), mais il rapporte {n(ppt.mi.apres, 2)} point en moyenne, contre {n(ppt.trois.apres, 2)}.</p>
+    <h2>Le tir qui rapporte le moins</h2>
+    <p>Pour juger un tir, il suffit de multiplier sa réussite par sa valeur. On obtient les points par tir : ce que rapporte, en moyenne, chaque tentative.</p>
+    <p>À ce jeu, la mi-distance perd. En {apres.saison}, elle rentre plus souvent qu’un 3 points ({p(analyse.reussite_apres.mi)} contre {p(analyse.reussite_apres.trois)}). Mais elle ne vaut que deux points.</p>
+    <p>Résultat : {n(ppt.mi.apres, 2)} point par tir, contre {n(ppt.trois.apres, 2)} pour un 3 points.</p>
+    <p>Dit autrement, remplacer dix tirs à mi-distance par dix tirs à 3 points rapporte {n(echange, 1)} points. De quoi faire basculer un match serré.</p>
     <TableauZones lang="fr" />
-    <p>L’écart existait déjà en {avant.saison} : {n(ppt.mi.avant, 2)} contre {n(ppt.trois.avant, 2)}. Ce ne sont donc pas les chiffres qui ont changé, mais la façon dont les équipes s’en servent.</p>
+    <p>Et ce n’est pas une découverte récente. En {avant.saison}, l’écart était déjà là : {n(ppt.mi.avant, 2)} point par tir à mi-distance, contre {n(ppt.trois.avant, 2)} à 3 points.</p>
+    <p>Les chiffres ne disent pas pourquoi les équipes ont mis si longtemps à changer. Ils montrent en revanche qui est allé le plus loin. Qui a osé s’en passer ?</p>
 
-    <h2>Ceux qui résistent</h2>
-    <p>En {apres.saison}, {volume.joueur} est le joueur qui en tente le plus, {n(volume.tirs)} sur la saison. En {avant.saison}, {jordan.joueur} en avait pris {n(jordan.tirs)}. Mais le tir garde sa valeur dans les bonnes mains : {efficace.joueur} en rentre {p(efficace.reussite)}, soit {n(efficace.points_par_tir, 2)} point par tir, mieux que le 3 points moyen.</p>
+    <h2>Houston pousse l’idée jusqu’au bout</h2>
+    <p>En {saison(h.coupe)}, Houston coupe sa mi-distance de moitié en une seule saison : elle passe de {p(hs(h.coupe - 1).houston)} de ses tirs à {p(hs(h.coupe).houston)}. C’est aussi la saison de l’arrivée de James Harden.</p>
+    <p>Denver était déjà passé sous les {p(seuil.seuil, 0)} un an plus tôt. Mais aucune équipe ne va aussi loin que Houston, qui reste la plus basse de la ligue presque chaque saison pendant dix ans.</p>
+    <p>Sur le terrain, les Rockets ne tirent presque plus que près du panier ou derrière la ligne. En {saison(h.plus_bas)}, la mi-distance représente à peine plus d’un de leurs tirs sur vingt.</p>
+    <p>La ligue suit, mais avec du retard. En {saison(seuil.debut.an)}, deux équipes seulement prennent moins de {p(seuil.seuil, 0)} de leurs tirs à mi-distance. En {saison(seuil.fin.an)}, elles sont {n(seuil.fin.nombre)} sur {n(seuil.equipes)}.</p>
+    <CourbeHouston lang="fr" />
+    <p>Une équipe peut changer de plan de jeu en un été. Mais les joueurs, eux, ont-ils suivi ?</p>
 
-    <h2>Comment ces chiffres sont calculés</h2>
-    <p>L’analyse porte sur {n(total / 1e6, 1)} millions de tirs de saison régulière, de {saisons[0].saison} à {apres.saison}. La mi-distance suit le découpage de NBA.com : les tirs à 2 points pris hors de la raquette. Les points par tir ne comptent pas les lancers francs obtenus, ce qui désavantage surtout les tirs près du cercle.</p>
-    <p>Pour mesurer l’efficacité d’un joueur avec ses lancers francs, il faut une autre stat : <a href={adresse('true-shooting', 'fr')}>le True Shooting</a>.</p>
+    <h2>Ils ont changé leur jeu</h2>
+    <p>Oui, et c’est le plus frappant. Entre {saison(analyse.changement_de_jeu.debut)} et {saison(analyse.changement_de_jeu.fin)}, les quatre cinquièmes de la baisse viennent de joueurs restés dans la ligue, qui ont changé leur façon de tirer. Le reste vient des arrivées et des départs.</p>
+    <p>{conv.gasol.joueur} en est le meilleur exemple. En {saison(conv.avant)}, il ne prend presque jamais de 3 points. Cinq ans plus tard, c’est près d’un tir sur trois ({p(conv.gasol.trois[1])}), et sa mi-distance a été divisée par deux.</p>
+    <p>{conv.griffin.joueur} va encore plus loin. Un tir sur trois à mi-distance en {saison(conv.avant)}, moins d’un sur dix en {saison(conv.apres)}. Le 3 points, qu’il ne tentait presque jamais, représente alors près de quatre de ses tirs sur dix.</p>
+    <p>Deux intérieurs qui vivaient à mi-distance ont déplacé leur tir derrière la ligne. Ce n’est plus le même rôle.</p>
+    <p>La relève, elle, arrive déjà convertie. Un débutant de {analyse.debutants[0].an} prenait plus d’un tiers de ses tirs à mi-distance. Un débutant de {analyse.debutants[1].an}, à peine {p(analyse.debutants[1].part, 0)}.</p>
+    <p>Pourtant, tout le monde n’a pas suivi. Qui résiste ?</p>
+
+    <h2>Aujourd’hui, DeRozan le porte et Gilgeous-Alexander le rentabilise</h2>
+    <p>Celui qui tient le plus à ce tir, c’est DeMar DeRozan. En {apres.saison}, près d’un de ses tirs sur deux part de mi-distance ({p(der.part_de_ses_tirs)}).</p>
+    <p>Le classement des équipes suit ses changements de club. Depuis {saison(der.equipe_en_tete_depuis)}, l’équipe qui prend la plus grande part de tirs à mi-distance est toujours la sienne : San Antonio, puis Chicago, puis Sacramento, et Denver cette saison. Neuf saisons de suite.</p>
+    <p>Et il le rentre bien : {p(der.reussite)} de réussite, nettement au-dessus de la moyenne de la ligue à mi-distance. Mais même chez lui, ce tir rapporte moins qu’un 3 points moyen.</p>
+    <p>Parmi ceux qui en prennent beaucoup, un seul fait mentir le calcul : {efficace.joueur}. Il en rentre plus d’un sur deux, ce qui donne {n(efficace.points_par_tir, 2)} point par tir, mieux qu’un 3 points moyen.</p>
+    <p>Autour d’eux, quelques créateurs le gardent aussi : Kevin Durant, Brandon Ingram, Jalen Brunson ou Devin Booker.</p>
+    <TableauVolumes lang="fr" />
+    <p>Cette saison, au {date('fr', enCours.date)}, c’est Gilgeous-Alexander qui en prend le plus, devant Booker et Brunson, avec une réussite plus basse que l’an dernier. La ligue, elle, reste à un tir sur dix.</p>
+    <p>Ces joueurs sont rares. Mais ils ont souvent le ballon au moment où le match se joue.</p>
+
+    <h2>Oui, mais : quand ça compte, le ballon va à ceux qui l’ont gardé</h2>
+    <p>Dans les cinq dernières minutes d’un match serré, la mi-distance remonte : {p(mt.part)} des tirs en {saison(mt.an)}, contre {p(mt.reste)} le reste du match.</p>
+    <p>Ce n’est pas que tout le monde y revient. L’essentiel de l’écart vient de qui a le ballon. En fin de match, il va aux créateurs, et ce sont justement eux qui ont gardé ce tir. Depuis {saison(mt.depuis)}, à joueurs égaux, la part de mi-distance ne monte même pas en fin de match.</p>
+    <p>Et même là, ce tir rapporte moins qu’un 3 points : {n(mt.points_par_tir.mi, 2)} point par tir, contre {n(mt.points_par_tir.trois, 2)}. Ce qui le fait remonter, ce n’est donc pas ce qu’il rapporte, c’est qui le tente.</p>
+    <p>Même chose en playoffs, avec une nuance. Depuis {saison(analyse.playoffs.depuis)}, on y prend chaque saison plus de tirs à mi-distance qu’en saison régulière, alors qu’avant, c’était le plus souvent l’inverse. Le ballon confié aux créateurs explique environ la moitié de l’écart. Le reste tient aux équipes qualifiées, et à des joueurs qui ne coupent plus ce tir en playoffs comme ils le faisaient avant.</p>
+
+    <h2>Au prochain match</h2>
+    <p>Regarde les cinq dernières minutes d’un match serré. Repère qui a le ballon, et où il s’arrête pour tirer. Avec DeRozan, Durant ou Gilgeous-Alexander, le tir part souvent de mi-distance : près d’un tir sur deux pour DeRozan. Avec presque tous les autres, il partira de derrière la ligne ou près du cercle.</p>
+
+    <h2>Méthode</h2>
+    <ul class="methode">
+      <li><b>Période</b> : saisons régulières de {premiere.saison} à {apres.saison}, soit {saisons.length} saisons et {n(total / 1e6, 1)} millions de tirs. La saison {saison(enCours.an)} est arrêtée au {date('fr', enCours.date, true)} ({n(enCours.matchs)} matchs).</li>
+      <li><b>Mi-distance</b> : la zone entre la raquette et la ligne à 3 points, selon NBA.com. On commence en {premiere.saison} : la saison précédente, la ligne à 3 points était plus proche du cercle.</li>
+      <li><b>Points par tir</b> : la réussite multipliée par la valeur du tir, sans les lancers francs obtenus. Ce choix désavantage surtout les tirs près du cercle. Pour mesurer l’efficacité d’un joueur lancers francs compris, il faut une autre stat : le <a href={adresse('true-shooting', 'fr')}>True Shooting</a>.</li>
+      <li><b>Fin de match serrée</b> : les cinq dernières minutes du 4e quart-temps ou d’une prolongation, avec 5 points d’écart ou moins avant le tir (la définition de la NBA).</li>
+      <li><b>À joueurs égaux</b> : on applique à chaque joueur sa part habituelle de mi-distance, pondérée par le nombre de tirs qu’il prend dans la situation.</li>
+      <li><b>Changement de jeu</b> : on suit, d’une saison à l’autre, les joueurs présents les deux années.</li>
+      <li><b>Limites</b> : les chiffres montrent qui a changé et quand, pas pourquoi. Avant 2010-11, la position des tirs près du cercle est imprécise, ce qui ne change rien pour la mi-distance.</li>
+      <li><b>Source</b> : NBA.com.</li>
+    </ul>
   </article>
 </Page>

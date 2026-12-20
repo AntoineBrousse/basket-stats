@@ -150,11 +150,10 @@ def main():
         if not image or fichier_de(image) is None:
             erreur(f"image de partage absente : {u}")
         images.setdefault(attendu, set()).add(image)
-    for lang, ims in images.items():
-        if len(ims) != 1:
-            erreur(f"plusieurs images de partage en {lang} : {ims}")
-    if images.get("en") == images.get("fr"):
-        erreur("même image de partage dans les deux langues")
+        # Une image par langue : la version dans l'autre langue ne doit pas partager la même.
+        autre = contenu.get(p.hreflang[autre_lang])
+        if autre is not None and autre.meta.get("og:image") == image:
+            erreur(f"même image de partage dans les deux langues : {u}")
 
     # 4. Redirections des anciennes adresses : vers une page de contenu, en noindex.
     redirections = {u: p for u, p in pages.items() if p.refresh is not None}

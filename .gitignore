@@ -9,3 +9,5 @@ donnees-brutes/
 .venv/
 base/
 __pycache__/
+# notes de travail (enquêtes, brouillons) : jamais dans le dépôt public
+atelier/

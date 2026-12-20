@@ -1,7 +1,6 @@
 {
-  "source": "Base NBA locale (tirs de saison régulière), vérifié le 19 décembre 2026",
+  "source": "Base NBA locale (tirs de saison régulière), vérifié le 20 décembre 2026 : voir atelier/tir-mi-distance/enquete.md. Mi-distance = zone entre la raquette et la ligne à 3 points selon NBA.com ; séries à partir de 1997-98 (en 1996-97, la ligne à 3 points plus proche fausse la zone).",
   "an_avant": 1997,
-  "acceleration": { "debut": 2014, "fin": 2018 },
   "points_par_tir": {
     "cercle": { "avant": 1.20, "apres": 1.34 },
     "trois": { "avant": 1.04, "apres": 1.08 },
@@ -9,7 +8,52 @@
     "mi": { "avant": 0.78, "apres": 0.83 }
   },
   "reussite_apres": { "mi": 41.7, "trois": 36.0 },
+  "trois_par_equipe_et_par_match": { "avant": 12.7, "apres": 37.0 },
   "plus_gros_volume_apres": { "joueur": "DeMar DeRozan", "tirs": 487 },
   "plus_gros_volume_avant": { "joueur": "Michael Jordan", "tirs": 1101 },
-  "plus_efficace_apres": { "joueur": "Shai Gilgeous-Alexander", "reussite": 54.9, "points_par_tir": 1.10 }
+  "plus_efficace_apres": { "joueur": "Shai Gilgeous-Alexander", "reussite": 54.9, "points_par_tir": 1.10 },
+  "houston": {
+    "coupe": 2012,
+    "plus_bas": 2018,
+    "serie": [
+      { "an": 2009, "houston": 24.1, "ligue": 31.4 },
+      { "an": 2010, "houston": 25.8, "ligue": 31.0 },
+      { "an": 2011, "houston": 29.4, "ligue": 30.3 },
+      { "an": 2012, "houston": 14.6, "ligue": 28.3 },
+      { "an": 2013, "houston": 11.0, "ligue": 26.8 },
+      { "an": 2014, "houston": 10.7, "ligue": 26.2 },
+      { "an": 2015, "houston": 13.1, "ligue": 24.6 },
+      { "an": 2016, "houston": 8.1, "ligue": 22.2 },
+      { "an": 2017, "houston": 8.2, "ligue": 19.1 },
+      { "an": 2018, "houston": 5.5, "ligue": 15.2 },
+      { "an": 2019, "houston": 6.1, "ligue": 13.3 },
+      { "an": 2020, "houston": 7.8, "ligue": 12.9 },
+      { "an": 2021, "houston": 5.3, "ligue": 12.8 }
+    ]
+  },
+  "equipes_sous_le_seuil": { "seuil": 20, "equipes": 30, "denver_des": 2011, "debut": { "an": 2012, "nombre": 2 }, "fin": { "an": 2018, "nombre": 27 } },
+  "changement_de_jeu": { "debut": 2012, "fin": 2018, "variation": -13.2, "effet_jeu": -10.6 },
+  "joueurs_convertis": {
+    "avant": 2013,
+    "apres": 2018,
+    "gasol": { "joueur": "Marc Gasol", "mi": [44.0, 22.5], "trois": [1.5, 31.4] },
+    "griffin": { "joueur": "Blake Griffin", "mi": [34.1, 7.9], "trois": [3.2, 38.9] }
+  },
+  "debutants": [{ "an": 2000, "part": 37.4 }, { "an": 2024, "part": 6.9 }],
+  "derozan": { "part_de_ses_tirs": 48.5, "reussite": 47.6, "equipe_en_tete_depuis": 2018, "saisons_de_suite": 9 },
+  "dix_plus_gros_volumes_apres": [
+    { "joueur": "DeMar DeRozan", "equipe": "SAC", "tentatives": 487, "reussite": 47.6, "part": 48.5 },
+    { "joueur": "Kevin Durant", "equipe": "HOU", "tentatives": 419, "reussite": 48.2, "part": 30.5 },
+    { "joueur": "Brandon Ingram", "equipe": "TOR", "tentatives": 418, "reussite": 47.1, "part": 32.5 },
+    { "joueur": "Jaylen Brown", "equipe": "BOS", "tentatives": 366, "reussite": 41.3, "part": 23.7 },
+    { "joueur": "Shai Gilgeous-Alexander", "equipe": "OKC", "tentatives": 355, "reussite": 54.9, "part": 26.9 },
+    { "joueur": "Devin Booker", "equipe": "PHX", "tentatives": 325, "reussite": 45.8, "part": 27.1 },
+    { "joueur": "Jalen Brunson", "equipe": "NYK", "tentatives": 313, "reussite": 50.2, "part": 21.2 },
+    { "joueur": "Jamal Murray", "equipe": "DEN", "tentatives": 266, "reussite": 45.5, "part": 19.6 },
+    { "joueur": "Kawhi Leonard", "equipe": "LAC", "tentatives": 261, "reussite": 46.4, "part": 20.7 },
+    { "joueur": "Cooper Flagg", "equipe": "DAL", "tentatives": 242, "reussite": 38.0, "part": 20.3 }
+  ],
+  "saison_en_cours": { "an": 2026, "date": "2026-12-18", "matchs": 410, "part_ligue": 10.14, "meneur_reussite": 41.9 },
+  "money_time": { "an": 2025, "part": 12.3, "reste": 10.0, "depuis": 2018, "points_par_tir": { "mi": 0.79, "trois": 0.96 } },
+  "playoffs": { "depuis": 2018, "ecart": 1.5, "effet_qui_tire": 0.8 }
 }

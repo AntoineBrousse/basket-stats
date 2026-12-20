@@ -48,7 +48,7 @@ Le site est bilingue : l'anglais à la racine (`src/pages/`), le français sous 
 | Ajouter une page | L'écrire dans les deux langues (`src/pages/…` et `src/pages/fr/…`), puis l'ajouter à `ROUTES` et `PAGES` dans `src/site.ts` |
 | Couleurs et polices | `src/styles/site.css` |
 | Chiffres des pages (les mêmes dans les deux langues) | `src/data/` |
-| Images de partage | `uv run outils/images_partage.py` (après `npm install`) : `public/share.png` en anglais, `public/partage.png` en français |
+| Images de partage et couvertures d'articles | `uv run outils/images_partage.py` (après `npm install`) : `public/share.png` et `public/partage.png`, puis `public/couvertures/<article>-en.png` et `-fr.png` |
 
 Avant de mettre en ligne, après `npm run build` : `python3 outils/verifier_site.py` contrôle les liens, le sitemap, les langues, les canonical et les hreflang.
 

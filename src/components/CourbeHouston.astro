@@ -1,0 +1,49 @@
+---
+// Houston face à la ligue : part des tirs pris à mi-distance (src/data/mi-distance.json).
+import analyse from '../data/mi-distance.json';
+import { pct, saison, type Lang } from '../format';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const serie = analyse.houston.serie;
+const premier = serie[0], dernier = serie.at(-1)!, coupe = serie.find((s) => s.an === analyse.houston.coupe)!, cible = serie.find((s) => s.an === analyse.houston.plus_bas)!;
+const x = (an: number) => 56 + ((an - premier.an) * 860) / (dernier.an - premier.an);
+const y = (v: number) => 450 - v * 13;
+const ligne = (cle: 'houston' | 'ligue') => 'M' + serie.map((s) => `${x(s.an).toFixed(1)} ${y(s[cle]).toFixed(1)}`).join('L');
+const t = {
+  fr: {
+    titre: `En ${saison(coupe.an)}, Houston tire déjà aussi peu à mi-distance que toute la ligue en ${saison(cible.an)}`,
+    label: `Part des tirs pris à mi-distance par Houston et par la ligue, de ${saison(premier.an)} à ${saison(dernier.an)}`,
+    ligue: 'Ligue', note: 'Houston coupe de moitié',
+    source: 'Part des tirs tentés à mi-distance, saison régulière. Source : NBA.com.',
+  },
+  en: {
+    titre: `In ${saison(coupe.an)}, Houston was already shooting as few midrange shots as the whole league would in ${saison(cible.an)}`,
+    label: `Share of shots taken from midrange by Houston and by the league, ${saison(premier.an)} to ${saison(dernier.an)}`,
+    ligue: 'League', note: 'Houston cuts it in half',
+    source: 'Share of field goal attempts from midrange, regular season. Source: NBA.com.',
+  },
+}[lang];
+---
+<figure class="houston">
+  <figcaption>{t.titre}</figcaption>
+  <svg viewBox="-30 0 1100 520" role="img" aria-label={t.label}>
+    {[0, 10, 20, 30].map((v) => <><path d={`M56 ${y(v)}H916`} stroke="#D5DAEA" /><text x="46" y={y(v) + 5} text-anchor="end">{pct(lang, v, 0)}</text></>)}
+    {[premier, coupe, dernier].map((s, i) => <text x={x(s.an)} y="505" text-anchor={i === 0 ? 'start' : i === 2 ? 'end' : 'middle'}>{saison(s.an)}</text>)}
+    <path d={`M${x(coupe.an)} ${y(30)}V${y(0)}`} stroke="#101426" stroke-dasharray="3 6" />
+    <path d={ligne('ligue')} fill="none" stroke="#7C86AE" stroke-width="5" stroke-linejoin="round" />
+    <path d={ligne('houston')} fill="none" stroke="#2340E0" stroke-width="6" stroke-linejoin="round" />
+    <text class="note" x={x(coupe.an) + 14} y={y(coupe.houston) + 6}>{t.note}</text>
+    <text class="nom" x={x(dernier.an) + 12} y={y(dernier.ligue) + 6} fill="#4A5170">{t.ligue}</text>
+    <text class="nom" x={x(dernier.an) + 12} y={y(dernier.houston) + 6} fill="#2340E0">Houston</text>
+  </svg>
+  <p class="note-bas">{t.source}</p>
+</figure>
+<style>
+  figure { margin: 32px 0 20px; }
+  figcaption { font: 700 24px/1.2 var(--titre); margin-bottom: 8px; max-width: 720px; }
+  svg { display: block; width: 100%; font: 600 15px Barlow, sans-serif; fill: var(--gris); }
+  .nom { font-size: 19px; font-weight: 700; }
+  .note { font-size: 17px; font-weight: 700; fill: var(--encre); }
+  .note-bas { font-size: 15px; color: var(--gris); margin-top: 8px; }
+  @media (max-width: 700px) { svg text { font-size: 34px; } svg .note { font-size: 34px; } }
+</style>

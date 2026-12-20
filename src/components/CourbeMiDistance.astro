@@ -4,11 +4,11 @@ import saisons from '../data/saisons.json';
 import { pct, type Lang } from '../format';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const apres = saisons.at(-1)!;
-const x = (an: number) => 56 + ((an - 1996) * 1000) / (apres.an - 1996);
+const premiere = saisons[0], apres = saisons.at(-1)!;
+const x = (an: number) => 56 + ((an - premiere.an) * 1000) / (apres.an - premiere.an);
 const y = (v: number) => 480 - v * 10;
 const courbe = (cle: 'mi' | 'trois') => 'M' + saisons.map((s) => `${x(s.an).toFixed(1)} ${y(s[cle]).toFixed(1)}`).join('L');
-const reperes = saisons.filter((s) => [1996, 2005, 2015].includes(s.an) || s === apres);
+const reperes = saisons.filter((s) => s === premiere || [2005, 2015].includes(s.an) || s === apres);
 const textes = {
   fr: { label: `Part des tirs à mi-distance et à 3 points, de ${saisons[0].saison} à ${apres.saison}`, mi: 'Mi-distance', trois: '3 points' },
   en: { label: `Share of midrange and 3-point attempts, ${saisons[0].saison} to ${apres.saison}`, mi: 'Midrange', trois: '3-pointers' },
