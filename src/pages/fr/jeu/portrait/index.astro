@@ -1,0 +1,11 @@
+---
+import Page from '../../../../layouts/Page.astro';
+import JeuPortrait from '../../../../components/JeuPortrait.astro';
+import { TEXTES } from '../../../../portrait';
+const t = TEXTES.fr;
+---
+<Page lang="fr" page="portrait" titre="Le Portrait : la grille quotidienne du joueur NBA" description="Un jeu quotidien pour deviner un joueur NBA : propose des noms et remplis une grille d’attributs, du poste et la taille au maillot et à la dernière équipe.">
+  <h1 class="accueil">{t.titre}</h1>
+  <p class="chapo">{t.chapo}</p>
+  <JeuPortrait lang="fr" />
+</Page>

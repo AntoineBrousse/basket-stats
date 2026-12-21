@@ -1,5 +1,6 @@
 ---
 import Page from '../../layouts/Page.astro';
+import FormulePER from '../../components/FormulePER.astro';
 import Reperes from '../../components/Reperes.astro';
 import donnees from '../../data/per.json';
 import { nombre } from '../../format';
@@ -27,9 +28,6 @@ const sourceFormula = 'https://www.basketball-reference.com/about/per.html';
       <h1>Player Efficiency Rating (PER)</h1>
       <p class="chapo">PER rolls a player’s box-score production into one per-minute rating. It gives weight to actions that help the team and subtracts for costly ones, such as missed shots and turnovers.</p>
       <p>The rating also adjusts for team pace, then scales the league average to {n(r.moyenne, 1)}. That makes PER a handy shortcut for reading a box score, but it is not a complete grade of everything a player does on the court.</p>
-      <h2>How PER is built</h2>
-      <p class="formule">Positive and negative box-score events → per-minute production → pace adjustment → league average set at {n(r.moyenne, 1)}</p>
-      <p class="note">PER stands for <strong>Player Efficiency Rating</strong>. Its full formula weights several kinds of events and also uses team and league averages. There is no reliable quick calculator that only needs two or three box-score fields.</p>
     </div>
 
     <section aria-label="PER benchmarks">
@@ -40,8 +38,11 @@ const sourceFormula = 'https://www.basketball-reference.com/about/per.html';
       />
       <p>Next up: <a href={adresse('efg', 'en')}>eFG%, a closer look at shooting efficiency</a>.</p>
     </section>
+  </div>
 
-    <div class="suite">
+  <div class="formule-large"><FormulePER lang="en" /></div>
+
+  <div class="suite">
       <h2>Why is the formula so long?</h2>
       <p>PER does not simply add points, rebounds, and assists. It also accounts for made and missed shots, turnovers, steals, blocks, and fouls. Each event gets a weight in the calculation; they do not all count the same way in the formula.</p>
       <p>The result is then put on a per-minute basis so players with different playing time can be compared. A pace adjustment keeps faster teams from getting an automatic boost. Finally, the league average is set at {n(r.moyenne, 1)} as a shared reference point. A PER of {n(r.moyenne, 1)} does not mean a player scores {n(r.moyenne, 1)} points per game; it is the center of the scale.</p>
@@ -74,6 +75,9 @@ const sourceFormula = 'https://www.basketball-reference.com/about/per.html';
         <p class="note">Stats: NBA.com, {donnees.saison} regular season. PER calculation: John Hollinger’s formula as published by <a href={sourceFormula}>Basketball-Reference</a>, recalculated by Extra Pass from its local database. Small differences from other sites’ values are possible.</p>
         <p>Related: <a href={adresse('efg', 'en')}>eFG%</a> · <a href={adresse('true-shooting', 'en')}>True Shooting (TS%)</a></p>
       </div>
-    </div>
   </div>
+  <style>
+    .suite { max-width: 720px; margin: 0 auto 32px; }
+    .suite h2 { margin-top: 32px; font-size: 28px; }
+  </style>
 </Page>

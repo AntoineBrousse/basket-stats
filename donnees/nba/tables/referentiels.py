@@ -76,7 +76,7 @@ def construire(rafraichir: bool = False) -> dict[str, int]:
                i.DRAFT_NUMBER::INTEGER AS draft_rang,
                c.premiere_saison, c.derniere_saison, c.matchs_saison,
                try_cast(substr(b.BIRTHDATE, 1, 10) AS DATE) AS date_naissance,
-               nullif(b.JERSEY, '') AS maillot,
+               coalesce(nullif(b.JERSEY, ''), nullif(i.JERSEY_NUMBER, '')) AS maillot,
                try_cast(b.SEASON_EXP AS INTEGER) AS experience_saison,
                nullif(b.POSITION, '') AS poste_detail,
                'https://cdn.nba.com/headshots/nba/latest/1040x760/' ||

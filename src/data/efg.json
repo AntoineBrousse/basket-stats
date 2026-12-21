@@ -62,582 +62,727 @@
   "joueurs_simulateur": [
     {
       "joueur": "Ben Saraf",
+      "joueur_id": 1642879,
       "efg": 42.7
     },
     {
       "joueur": "Nikola Jović",
+      "joueur_id": 1631107,
       "efg": 43.8
     },
     {
       "joueur": "Ja Morant",
+      "joueur_id": 1629630,
       "efg": 44.1
     },
     {
       "joueur": "Tre Mann",
+      "joueur_id": 1630544,
       "efg": 44.2
     },
     {
       "joueur": "Nolan Traore",
+      "joueur_id": 1642849,
       "efg": 44.4
     },
     {
       "joueur": "Rob Dillingham",
+      "joueur_id": 1642265,
       "efg": 44.7
     },
     {
       "joueur": "Jamal Shead",
+      "joueur_id": 1642347,
       "efg": 45.0
     },
     {
       "joueur": "Rayan Rupert",
+      "joueur_id": 1641712,
       "efg": 46.3
     },
     {
       "joueur": "Dennis Schröder",
+      "joueur_id": 203471,
       "efg": 46.5
     },
     {
       "joueur": "Cam Thomas",
+      "joueur_id": 1630560,
       "efg": 46.6
     },
     {
       "joueur": "Herbert Jones",
+      "joueur_id": 1630529,
       "efg": 46.7
     },
     {
       "joueur": "Patrick Williams",
+      "joueur_id": 1630172,
       "efg": 47.2
     },
     {
       "joueur": "Daniss Jenkins",
+      "joueur_id": 1642450,
       "efg": 47.3
     },
     {
       "joueur": "Dru Smith",
+      "joueur_id": 1630696,
       "efg": 47.4
     },
     {
       "joueur": "De'Anthony Melton",
+      "joueur_id": 1629001,
       "efg": 47.5
     },
     {
       "joueur": "Ryan Nembhard",
+      "joueur_id": 1642948,
       "efg": 47.7
     },
     {
       "joueur": "Ronald Holland II",
+      "joueur_id": 1641842,
       "efg": 47.8
     },
     {
       "joueur": "Jordan Poole",
+      "joueur_id": 1629673,
       "efg": 48.0
     },
     {
       "joueur": "Nique Clifford",
+      "joueur_id": 1642363,
       "efg": 48.2
     },
     {
       "joueur": "Caleb Love",
+      "joueur_id": 1631126,
       "efg": 48.3
     },
     {
       "joueur": "Jeremiah Fears",
+      "joueur_id": 1642847,
       "efg": 48.5
     },
     {
       "joueur": "Sidy Cissoko",
+      "joueur_id": 1631321,
       "efg": 48.7
     },
     {
       "joueur": "Derrick White",
+      "joueur_id": 1628401,
       "efg": 48.9
     },
     {
       "joueur": "De'Andre Hunter",
+      "joueur_id": 1629631,
       "efg": 49.0
     },
     {
       "joueur": "Jalen Green",
+      "joueur_id": 1630224,
       "efg": 49.1
     },
     {
       "joueur": "Gradey Dick",
+      "joueur_id": 1641711,
       "efg": 49.2
     },
     {
       "joueur": "Caris LeVert",
+      "joueur_id": 1627747,
       "efg": 49.4
     },
     {
       "joueur": "Cody Williams",
+      "joueur_id": 1642262,
       "efg": 49.5
     },
     {
       "joueur": "Paolo Banchero",
+      "joueur_id": 1631094,
       "efg": 49.6
     },
     {
       "joueur": "Bam Adebayo",
+      "joueur_id": 1628389,
       "efg": 49.7
     },
     {
       "joueur": "Cooper Flagg",
+      "joueur_id": 1642843,
       "efg": 49.8
     },
     {
       "joueur": "Dillon Brooks",
+      "joueur_id": 1628415,
       "efg": 50.1
     },
     {
       "joueur": "Will Riley",
+      "joueur_id": 1642860,
       "efg": 50.2
     },
     {
       "joueur": "Russell Westbrook",
+      "joueur_id": 201566,
       "efg": 50.3
     },
     {
       "joueur": "Devin Booker",
+      "joueur_id": 1626164,
       "efg": 50.7
     },
     {
       "joueur": "P.J. Washington",
+      "joueur_id": 1629023,
       "efg": 50.8
     },
     {
       "joueur": "VJ Edgecombe",
+      "joueur_id": 1642845,
       "efg": 51.0
     },
     {
       "joueur": "Shaedon Sharpe",
+      "joueur_id": 1631101,
       "efg": 51.1
     },
     {
       "joueur": "Anthony Black",
+      "joueur_id": 1641710,
       "efg": 51.2
     },
     {
       "joueur": "Cade Cunningham",
+      "joueur_id": 1630595,
       "efg": 51.3
     },
     {
       "joueur": "Jordan Goodwin",
+      "joueur_id": 1630692,
       "efg": 51.4
     },
     {
       "joueur": "Kristaps Porziņģis",
+      "joueur_id": 204001,
       "efg": 51.5
     },
     {
       "joueur": "LaMelo Ball",
+      "joueur_id": 1630163,
       "efg": 51.6
     },
     {
       "joueur": "Jordan Clarkson",
+      "joueur_id": 203903,
       "efg": 51.7
     },
     {
       "joueur": "Cason Wallace",
+      "joueur_id": 1641717,
       "efg": 51.8
     },
     {
       "joueur": "Andre Drummond",
+      "joueur_id": 203083,
       "efg": 51.9
     },
     {
       "joueur": "DeMar DeRozan",
+      "joueur_id": 201942,
       "efg": 52.0
     },
     {
       "joueur": "Deni Avdija",
+      "joueur_id": 1630166,
       "efg": 52.1
     },
     {
       "joueur": "Jaylen Brown",
+      "joueur_id": 1627759,
       "efg": 52.2
     },
     {
       "joueur": "Jaylen Wells",
+      "joueur_id": 1642377,
       "efg": 52.4
     },
     {
       "joueur": "Julius Randle",
+      "joueur_id": 203944,
       "efg": 52.6
     },
     {
       "joueur": "Joel Embiid",
+      "joueur_id": 203954,
       "efg": 52.7
     },
     {
       "joueur": "Jared McCain",
+      "joueur_id": 1642272,
       "efg": 52.8
     },
     {
       "joueur": "Brandon Ingram",
+      "joueur_id": 1627742,
       "efg": 52.9
     },
     {
       "joueur": "Ausar Thompson",
+      "joueur_id": 1641709,
       "efg": 53.0
     },
     {
       "joueur": "Miles Bridges",
+      "joueur_id": 1628970,
       "efg": 53.1
     },
     {
       "joueur": "Keyonte George",
+      "joueur_id": 1641718,
       "efg": 53.2
     },
     {
       "joueur": "Jalen Brunson",
+      "joueur_id": 1628973,
       "efg": 53.3
     },
     {
       "joueur": "Quentin Grimes",
+      "joueur_id": 1629656,
       "efg": 53.4
     },
     {
       "joueur": "Kevin Huerter",
+      "joueur_id": 1628989,
       "efg": 53.5
     },
     {
       "joueur": "Tyrese Maxey",
+      "joueur_id": 1630178,
       "efg": 53.6
     },
     {
       "joueur": "Jalen Johnson",
+      "joueur_id": 1630552,
       "efg": 53.7
     },
     {
       "joueur": "CJ McCollum",
+      "joueur_id": 203468,
       "efg": 53.8
     },
     {
       "joueur": "Jaime Jaquez Jr.",
+      "joueur_id": 1631170,
       "efg": 53.9
     },
     {
       "joueur": "Al Horford",
+      "joueur_id": 201143,
       "efg": 54.0
     },
     {
       "joueur": "Jabari Smith Jr.",
+      "joueur_id": 1631095,
       "efg": 54.1
     },
     {
       "joueur": "Cedric Coward",
+      "joueur_id": 1642907,
       "efg": 54.2
     },
     {
       "joueur": "Brandin Podziemski",
+      "joueur_id": 1641764,
       "efg": 54.3
     },
     {
       "joueur": "Zaccharie Risacher",
+      "joueur_id": 1642258,
       "efg": 54.4
     },
     {
       "joueur": "Amen Thompson",
+      "joueur_id": 1641708,
       "efg": 54.5
     },
     {
       "joueur": "Kelly Oubre Jr.",
+      "joueur_id": 1626162,
       "efg": 54.6
     },
     {
       "joueur": "Jerami Grant",
+      "joueur_id": 203924,
       "efg": 54.7
     },
     {
       "joueur": "Naji Marshall",
+      "joueur_id": 1630230,
       "efg": 54.8
     },
     {
       "joueur": "De'Aaron Fox",
+      "joueur_id": 1628368,
       "efg": 54.9
     },
     {
       "joueur": "Reed Sheppard",
+      "joueur_id": 1642263,
       "efg": 55.0
     },
     {
       "joueur": "Darius Garland",
+      "joueur_id": 1629636,
       "efg": 55.1
     },
     {
       "joueur": "Donte DiVincenzo",
+      "joueur_id": 1628978,
       "efg": 55.2
     },
     {
       "joueur": "Desmond Bane",
+      "joueur_id": 1630217,
       "efg": 55.3
     },
     {
       "joueur": "Brice Sensabaugh",
+      "joueur_id": 1641729,
       "efg": 55.4
     },
     {
       "joueur": "Michael Porter Jr.",
+      "joueur_id": 1629008,
       "efg": 55.5
     },
     {
       "joueur": "Karl-Anthony Towns",
+      "joueur_id": 1626157,
       "efg": 55.6
     },
     {
       "joueur": "LeBron James",
+      "joueur_id": 2544,
       "efg": 55.7
     },
     {
       "joueur": "Norman Powell",
+      "joueur_id": 1626181,
       "efg": 55.8
     },
     {
       "joueur": "Andrew Wiggins",
+      "joueur_id": 203952,
       "efg": 55.9
     },
     {
       "joueur": "Peyton Watson",
+      "joueur_id": 1631212,
       "efg": 56.0
     },
     {
       "joueur": "Payton Pritchard",
+      "joueur_id": 1630202,
       "efg": 56.1
     },
     {
       "joueur": "Miles McBride",
+      "joueur_id": 1630540,
       "efg": 56.2
     },
     {
       "joueur": "Luka Dončić",
+      "joueur_id": 1629029,
       "efg": 56.3
     },
     {
       "joueur": "Nickeil Alexander-Walker",
+      "joueur_id": 1629638,
       "efg": 56.4
     },
     {
       "joueur": "Dominick Barlow",
+      "joueur_id": 1631230,
       "efg": 56.5
     },
     {
       "joueur": "Max Christie",
+      "joueur_id": 1631108,
       "efg": 56.6
     },
     {
       "joueur": "Austin Reaves",
+      "joueur_id": 1630559,
       "efg": 56.7
     },
     {
       "joueur": "Wendell Carter Jr.",
+      "joueur_id": 1628976,
       "efg": 56.8
     },
     {
       "joueur": "Victor Wembanyama",
+      "joueur_id": 1641705,
       "efg": 56.9
     },
     {
       "joueur": "Kobe Sanders",
+      "joueur_id": 1642920,
       "efg": 57.0
     },
     {
       "joueur": "Mikal Bridges",
+      "joueur_id": 1628969,
       "efg": 57.1
     },
     {
       "joueur": "Anthony Edwards",
+      "joueur_id": 1630162,
       "efg": 57.2
     },
     {
       "joueur": "Jamal Murray",
+      "joueur_id": 1627750,
       "efg": 57.3
     },
     {
       "joueur": "Nic Claxton",
+      "joueur_id": 1629651,
       "efg": 57.4
     },
     {
       "joueur": "Moses Moody",
+      "joueur_id": 1630541,
       "efg": 57.5
     },
     {
       "joueur": "Harrison Barnes",
+      "joueur_id": 203084,
       "efg": 57.7
     },
     {
       "joueur": "Bobby Portis Jr.",
+      "joueur_id": 1626171,
       "efg": 57.8
     },
     {
       "joueur": "Jaden McDaniels",
+      "joueur_id": 1630183,
       "efg": 57.9
     },
     {
       "joueur": "OG Anunoby",
+      "joueur_id": 1628384,
       "efg": 58.1
     },
     {
       "joueur": "Evan Mobley",
+      "joueur_id": 1630596,
       "efg": 58.2
     },
     {
       "joueur": "Sam Hauser",
+      "joueur_id": 1630573,
       "efg": 58.4
     },
     {
       "joueur": "Gui Santos",
+      "joueur_id": 1630611,
       "efg": 58.5
     },
     {
       "joueur": "Tre Jones",
+      "joueur_id": 1630200,
       "efg": 58.6
     },
     {
       "joueur": "Stephen Curry",
+      "joueur_id": 201939,
       "efg": 58.7
     },
     {
       "joueur": "Kevin Durant",
+      "joueur_id": 201142,
       "efg": 58.8
     },
     {
       "joueur": "Maxime Raynaud",
+      "joueur_id": 1642875,
       "efg": 58.9
     },
     {
       "joueur": "Royce O'Neale",
+      "joueur_id": 1626220,
       "efg": 59.0
     },
     {
       "joueur": "Tim Hardaway Jr.",
+      "joueur_id": 203501,
       "efg": 59.1
     },
     {
       "joueur": "Jaylon Tyson",
+      "joueur_id": 1642281,
       "efg": 59.2
     },
     {
       "joueur": "Josh Hart",
+      "joueur_id": 1628404,
       "efg": 59.3
     },
     {
       "joueur": "Cameron Johnson",
+      "joueur_id": 1629661,
       "efg": 59.6
     },
     {
       "joueur": "Shai Gilgeous-Alexander",
+      "joueur_id": 1628983,
       "efg": 59.7
     },
     {
       "joueur": "Ivica Zubac",
+      "joueur_id": 1627826,
       "efg": 59.8
     },
     {
       "joueur": "Ayo Dosunmu",
+      "joueur_id": 1630245,
       "efg": 59.9
     },
     {
       "joueur": "Zion Williamson",
+      "joueur_id": 1629627,
       "efg": 60.0
     },
     {
       "joueur": "Kon Knueppel",
+      "joueur_id": 1642851,
       "efg": 60.1
     },
     {
       "joueur": "Cam Spencer",
+      "joueur_id": 1642285,
       "efg": 60.4
     },
     {
       "joueur": "Rui Hachimura",
+      "joueur_id": 1629060,
       "efg": 61.1
     },
     {
       "joueur": "AJ Green",
+      "joueur_id": 1631260,
       "efg": 61.2
     },
     {
       "joueur": "Duncan Robinson",
+      "joueur_id": 1629130,
       "efg": 61.3
     },
     {
       "joueur": "Chet Holmgren",
+      "joueur_id": 1631096,
       "efg": 61.4
     },
     {
       "joueur": "Nikola Jokić",
+      "joueur_id": 203999,
       "efg": 61.8
     },
     {
       "joueur": "John Collins",
+      "joueur_id": 1628381,
       "efg": 62.0
     },
     {
       "joueur": "Isaiah Joe",
+      "joueur_id": 1630198,
       "efg": 62.2
     },
     {
       "joueur": "Sam Merrill",
+      "joueur_id": 1630241,
       "efg": 62.4
     },
     {
       "joueur": "Gary Payton II",
+      "joueur_id": 1627780,
       "efg": 62.8
     },
     {
       "joueur": "Moussa Diabaté",
+      "joueur_id": 1631217,
       "efg": 63.2
     },
     {
       "joueur": "Olivier-Maxence Prosper",
+      "joueur_id": 1641765,
       "efg": 63.4
     },
     {
       "joueur": "Giannis Antetokounmpo",
+      "joueur_id": 203507,
       "efg": 63.6
     },
     {
       "joueur": "Jarrett Allen",
+      "joueur_id": 1628386,
       "efg": 63.9
     },
     {
       "joueur": "Mark Williams",
+      "joueur_id": 1631109,
       "efg": 64.5
     },
     {
       "joueur": "Marvin Bagley III",
+      "joueur_id": 1628963,
       "efg": 64.7
     },
     {
       "joueur": "Jalen Duren",
+      "joueur_id": 1631105,
       "efg": 65.0
     },
     {
       "joueur": "Oso Ighodaro",
+      "joueur_id": 1642345,
       "efg": 65.3
     },
     {
       "joueur": "Neemias Queta",
+      "joueur_id": 1629674,
       "efg": 65.4
     },
     {
       "joueur": "Daniel Gafford",
+      "joueur_id": 1629655,
       "efg": 65.5
     },
     {
       "joueur": "Luke Kennard",
+      "joueur_id": 1628379,
       "efg": 66.5
     },
     {
       "joueur": "Deandre Ayton",
+      "joueur_id": 1629028,
       "efg": 67.1
     },
     {
       "joueur": "Rudy Gobert",
+      "joueur_id": 203497,
       "efg": 68.2
     },
     {
       "joueur": "Jakob Poeltl",
+      "joueur_id": 1627751,
       "efg": 70.0
     }
   ],

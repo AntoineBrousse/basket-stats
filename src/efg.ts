@@ -50,9 +50,16 @@ export const verdict = (lang: Lang, reussis: number, trois: number, tentes: numb
   return v.elite;
 };
 
-export const joueurProche = (lang: Lang, reussis: number, trois: number, tentes: number) => {
+export interface JoueurProche {
+  avant: string;
+  joueur: string;
+  apres: string;
+  joueur_id: number;
+}
+
+export const joueurProcheDetail = (lang: Lang, reussis: number, trois: number, tentes: number): JoueurProche | null => {
   const efg = effectiveFG(reussis, trois, tentes);
-  if (efg === null) return '';
+  if (efg === null) return null;
   const liste = donnees.joueurs_simulateur;
   let proche = liste[0];
   let ecart = Math.abs(efg - proche.efg);
@@ -66,16 +73,30 @@ export const joueurProche = (lang: Lang, reussis: number, trois: number, tentes:
   const bas = liste[0];
   const haut = liste[liste.length - 1];
   if (efg < bas.efg - 5) {
-    return lang === 'fr'
-      ? `Sous les repères NBA (${bas.joueur} est à ${pct('fr', bas.efg)} en ${donnees.saison})`
-      : `Below NBA benchmarks (${bas.joueur} shot ${pct('en', bas.efg)} in ${donnees.saison})`;
+    return {
+      avant: lang === 'fr' ? 'Sous les repères NBA : ' : 'Below NBA benchmarks: ',
+      joueur: bas.joueur,
+      apres: lang === 'fr' ? ` (${pct('fr', bas.efg)} en ${donnees.saison})` : ` (${pct('en', bas.efg)} in ${donnees.saison})`,
+      joueur_id: bas.joueur_id,
+    };
   }
   if (efg > haut.efg + 5) {
-    return lang === 'fr'
-      ? `Au-dessus des finisseurs NBA (${haut.joueur} est à ${pct('fr', haut.efg)} en ${donnees.saison})`
-      : `Above NBA rim finishers (${haut.joueur} shot ${pct('en', haut.efg)} in ${donnees.saison})`;
+    return {
+      avant: lang === 'fr' ? 'Au-dessus des finisseurs NBA : ' : 'Above NBA rim finishers: ',
+      joueur: haut.joueur,
+      apres: lang === 'fr' ? ` (${pct('fr', haut.efg)} en ${donnees.saison})` : ` (${pct('en', haut.efg)} in ${donnees.saison})`,
+      joueur_id: haut.joueur_id,
+    };
   }
-  return lang === 'fr'
-    ? `Proche de ${proche.joueur} (${pct('fr', proche.efg)} en ${donnees.saison})`
-    : `Right around ${proche.joueur} (${pct('en', proche.efg)} in ${donnees.saison})`;
+  return {
+    avant: lang === 'fr' ? 'Proche de ' : 'Right around ',
+    joueur: proche.joueur,
+    apres: lang === 'fr' ? ` (${pct('fr', proche.efg)} en ${donnees.saison})` : ` (${pct('en', proche.efg)} in ${donnees.saison})`,
+    joueur_id: proche.joueur_id,
+  };
+};
+
+export const joueurProche = (lang: Lang, reussis: number, trois: number, tentes: number) => {
+  const proche = joueurProcheDetail(lang, reussis, trois, tentes);
+  return proche ? `${proche.avant}${proche.joueur}${proche.apres}` : '';
 };

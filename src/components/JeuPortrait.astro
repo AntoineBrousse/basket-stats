@@ -1,0 +1,512 @@
+---
+// Le jeu quotidien « Le Portrait » / « The Portrait » : un joueur caché, une grille d'attributs
+// colorée, essais illimités. Tout se passe dans le navigateur (données : src/data/portrait.json).
+import { adresse, type Lang } from '../site';
+import { COLONNES, ENTETES, TEXTES } from '../portrait';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = TEXTES[lang];
+const entetes = ENTETES[lang];
+---
+<div class="jeu" id="portrait" data-lang={lang} data-lien={adresse('portrait', lang)}>
+  <section class="plateau" aria-label={t.titre}>
+    <div class="entete">
+      <strong class="numero" id="portrait-numero">{t.titre}</strong>
+      <div class="outils">
+        <span class="compteur" id="portrait-compteur">{t.essais(0)}</span>
+        <button type="button" class="solution-ouvrir" id="portrait-solution">{t.voirSolution}</button>
+      </div>
+    </div>
+    <div id="portrait-zone">
+      <form id="portrait-form" class="devinette" autocomplete="off">
+        <div class="recherche">
+          <input id="portrait-champ" type="text" role="combobox" aria-expanded="false"
+            aria-autocomplete="list" aria-controls="portrait-suggestions"
+            aria-label={t.placeholders} placeholder={t.placeholders} />
+          <ul id="portrait-suggestions" class="suggestions" role="listbox" aria-label={t.ariaListe} hidden></ul>
+        </div>
+        <button type="submit" class="btn" id="portrait-valider">{t.proposer}</button>
+      </form>
+      <p class="statut" id="portrait-statut" role="status" aria-live="polite"></p>
+    </div>
+    <p class="legende">{t.legende}</p>
+    <p class="vide" id="portrait-vide">{t.vide}</p>
+    <p class="aide-defile">{t.defiler}</p>
+    <div class="grille-defile" id="portrait-defile" role="region" aria-label={t.ariaGrille} tabindex="0">
+      <table class="grille" id="portrait-grille">
+        <thead>
+          <tr>
+            <th scope="col">{entetes.joueur}</th>
+            {COLONNES.map((c) => <th scope="col">{entetes[c]}</th>)}
+          </tr>
+        </thead>
+        <tbody id="portrait-lignes"></tbody>
+      </table>
+    </div>
+    <div class="fin" id="portrait-fin" hidden>
+      <h2 id="portrait-fin-titre"></h2>
+      <p id="portrait-fin-score"></p>
+      <div class="fiche-joueur">
+        <figure class="fiche-photo" id="portrait-photo-bloc" hidden>
+          <img id="portrait-photo" alt="" width="130" height="95" />
+        </figure>
+        <div class="fiche-texte">
+          <p class="fin-reponse" id="portrait-fin-reponse"></p>
+        </div>
+      </div>
+      <dl class="faits" id="portrait-faits"></dl>
+      <div class="actions">
+        <button type="button" class="btn" id="portrait-partager">{t.partager}</button>
+        <span class="note">{t.reviens}</span>
+      </div>
+    </div>
+    <noscript><p class="statut">{t.noscript}</p></noscript>
+  </section>
+  <aside class="cote">
+    <section>
+      <h2>{t.commentTitre}</h2>
+      <ol>{t.etapes.map((etape) => <li>{etape}</li>)}</ol>
+      <p class="note">{t.note}</p>
+    </section>
+    <section>
+      <h2>{t.autreJeuTitre}</h2>
+      <ul class="liens">
+        <li><a href={adresse('jeu', lang)}>{t.autreJeu}</a></li>
+      </ul>
+    </section>
+    <section>
+      <h2>{t.liensTitre}</h2>
+      <ul class="liens">
+        <li><a href={adresse('true-shooting', lang)}>{t.lienTS}</a></li>
+        <li><a href={adresse('mi-distance', lang)}>{t.lienMiDistance}</a></li>
+      </ul>
+    </section>
+  </aside>
+</div>
+
+<script>
+  import donneesBrutes from '../data/portrait.json';
+  import { jourDuJeu, normaliser, portrait } from '../profil';
+  import {
+    ENTETES, TEXTES, cases, classe, ecrireEtatPortrait, fiche, grillePartage,
+    lireEtatPortrait, type DonneesPortrait, type EtatPortrait, type JoueurPortrait,
+  } from '../portrait';
+
+  const donnees = donneesBrutes as unknown as DonneesPortrait;
+  const racine = document.querySelector<HTMLElement>('#portrait');
+  if (racine) {
+    const lang = racine.dataset.lang === 'fr' ? 'fr' : 'en';
+    const t = TEXTES[lang];
+    const entetes = ENTETES[lang];
+    const lien = racine.dataset.lien ?? '/';
+    const chercher = <T extends HTMLElement>(id: string) => racine.querySelector<T>(`#${id}`)!;
+
+    const zone = chercher<HTMLDivElement>('portrait-zone');
+    const numeroEl = chercher<HTMLElement>('portrait-numero');
+    const compteur = chercher<HTMLElement>('portrait-compteur');
+    const boutonSolution = chercher<HTMLButtonElement>('portrait-solution');
+    const form = chercher<HTMLFormElement>('portrait-form');
+    const champ = chercher<HTMLInputElement>('portrait-champ');
+    const suggestions = chercher<HTMLUListElement>('portrait-suggestions');
+    const statut = chercher<HTMLParagraphElement>('portrait-statut');
+    const vide = chercher<HTMLParagraphElement>('portrait-vide');
+    const lignes = chercher<HTMLTableSectionElement>('portrait-lignes');
+    const fin = chercher<HTMLDivElement>('portrait-fin');
+    const finTitre = chercher<HTMLHeadingElement>('portrait-fin-titre');
+    const finScore = chercher<HTMLParagraphElement>('portrait-fin-score');
+    const finReponse = chercher<HTMLParagraphElement>('portrait-fin-reponse');
+    const faits = chercher<HTMLDListElement>('portrait-faits');
+    const photoBloc = chercher<HTMLElement>('portrait-photo-bloc');
+    const photo = chercher<HTMLImageElement>('portrait-photo');
+    const boutonPartager = chercher<HTMLButtonElement>('portrait-partager');
+
+    const joueursParId = new Map<number, JoueurPortrait>(donnees.joueurs.map((j) => [j[0], j]));
+    type Entree = { id: number; nom: string; saison: string; cle: string };
+    const tousJoueurs: Entree[] = donnees.joueurs.map((j) => ({
+      id: j[0], nom: j[1], saison: j[9], cle: normaliser(j[1]),
+    }));
+    const parCle = new Map(tousJoueurs.map((j) => [j.cle, j]));
+
+    const { numero, index } = jourDuJeu(donnees.date_debut, donnees.joueurs.length);
+    const cible = donnees.joueurs[index];
+    const cleStockage = `extrapass:portrait:${numero}`;
+    let etat: EtatPortrait = lireEtatPortrait(cleStockage) ?? { essais: [], fin: null };
+    etat.essais = etat.essais.filter((id, i, arr) => joueursParId.has(id) && arr.indexOf(id) === i);
+    if (etat.essais.includes(cible[0])) etat.fin = 'gagne';
+    else if (etat.fin === 'gagne') etat.fin = null;
+
+    const sauver = () => ecrireEtatPortrait(cleStockage, etat);
+
+    // La photo vient du CDN de NBA.com : si elle manque (joueur ancien), on masque le cadre.
+    let photoChargee = false;
+    const ficheJoueur = photoBloc.parentElement!;
+    photo.addEventListener('load', () => {
+      photoBloc.hidden = false;
+      ficheJoueur.classList.remove('sans-photo');
+    });
+    photo.addEventListener('error', () => {
+      photoBloc.hidden = true;
+      ficheJoueur.classList.add('sans-photo');
+    });
+
+    const afficherGrille = () => {
+      lignes.replaceChildren();
+      for (const id of etat.essais) {
+        const essai = joueursParId.get(id);
+        if (!essai) continue;
+        const tr = document.createElement('tr');
+        tr.className = 'grille-ligne';
+        tr.dataset.joueur = String(id);
+        const nom = document.createElement('th');
+        nom.scope = 'row';
+        nom.className = 'grille-nom';
+        nom.textContent = essai[1];
+        tr.append(nom);
+        for (const c of cases(lang, cible, essai)) {
+          const td = document.createElement('td');
+          td.className = `grille-case ${classe(c.issue)}`;
+          td.dataset.colonne = c.colonne;
+          td.dataset.issue = c.issue;
+          if (c.titre) td.title = c.titre;
+          const valeur = document.createElement('span');
+          valeur.className = 'grille-valeur';
+          valeur.textContent = c.valeur;
+          const signe = document.createElement('span');
+          signe.className = 'grille-signe';
+          signe.setAttribute('aria-hidden', 'true');
+          signe.textContent = c.signe;
+          const sr = document.createElement('span');
+          sr.className = 'grille-sr';
+          sr.textContent = c.titre ? ` ${c.titre} (${c.description})` : ` (${c.description})`;
+          td.append(valeur, signe, sr);
+          tr.append(td);
+        }
+        lignes.append(tr);
+      }
+      vide.hidden = etat.essais.length > 0;
+    };
+
+    const afficherCompteurs = () => {
+      numeroEl.textContent = lang === 'fr' ? `${t.titre} n° ${numero}` : `${t.titre} #${numero}`;
+      compteur.textContent = t.essais(etat.essais.length);
+      boutonSolution.hidden = etat.fin !== null;
+      boutonSolution.disabled = etat.fin !== null;
+      zone.hidden = etat.fin !== null;
+    };
+
+    const afficherFiche = () => {
+      const f = fiche(lang, cible);
+      finReponse.textContent = f.equipeSaison;
+      faits.replaceChildren(
+        ...f.faits.map(({ label, valeur }) => {
+          const div = document.createElement('div');
+          div.className = 'fait';
+          const dt = document.createElement('dt');
+          dt.textContent = label;
+          const dd = document.createElement('dd');
+          dd.textContent = valeur;
+          div.append(dt, dd);
+          return div;
+        }),
+      );
+      if (!photoChargee) {
+        photoChargee = true;
+        photo.alt = lang === 'fr' ? `Portrait de ${cible[1]}` : `Portrait of ${cible[1]}`;
+        photo.src = portrait(cible[0]);
+      }
+    };
+
+    const afficherFin = () => {
+      if (!etat.fin) {
+        fin.hidden = true;
+        return;
+      }
+      fin.hidden = false;
+      finTitre.textContent = etat.fin === 'gagne' ? t.gagne(cible[1]) : t.solutionTitre(cible[1]);
+      finScore.textContent =
+        etat.fin === 'gagne' ? t.scoreGagne(etat.essais.length) : t.scoreRevele(etat.essais.length);
+      afficherFiche();
+      boutonPartager.textContent = t.partager;
+    };
+
+    const afficherTout = () => {
+      afficherGrille();
+      afficherCompteurs();
+      afficherFin();
+    };
+
+    // --- Recherche et propositions ---
+    let suggestionsAffichees: Entree[] = [];
+    let actif = -1;
+    let selectionId: number | null = null;
+
+    const majActif = (options: HTMLElement[]) => {
+      options.forEach((option, i) => {
+        const choisi = i === actif;
+        option.classList.toggle('actif', choisi);
+        option.setAttribute('aria-selected', choisi ? 'true' : 'false');
+        if (choisi) {
+          champ.setAttribute('aria-activedescendant', option.id);
+          option.scrollIntoView({ block: 'nearest' });
+        }
+      });
+      if (actif < 0) champ.removeAttribute('aria-activedescendant');
+    };
+
+    const fermerSuggestions = () => {
+      suggestions.hidden = true;
+      suggestions.replaceChildren();
+      suggestionsAffichees = [];
+      actif = -1;
+      champ.setAttribute('aria-expanded', 'false');
+      champ.removeAttribute('aria-activedescendant');
+    };
+
+    const choisir = (entree: Entree) => {
+      champ.value = entree.nom;
+      selectionId = entree.id;
+      fermerSuggestions();
+      champ.focus();
+    };
+
+    const ouvrirSuggestions = () => {
+      const q = normaliser(champ.value);
+      selectionId = null;
+      if (!q) {
+        fermerSuggestions();
+        return;
+      }
+      const debut = tousJoueurs.filter((j) => j.cle.startsWith(q));
+      const dedans = tousJoueurs.filter((j) => !j.cle.startsWith(q) && j.cle.includes(q));
+      const resultats = [...debut, ...dedans].slice(0, 7);
+      if (resultats.length === 0) {
+        fermerSuggestions();
+        return;
+      }
+      suggestionsAffichees = resultats;
+      actif = -1;
+      suggestions.replaceChildren();
+      resultats.forEach((entree, i) => {
+        const li = document.createElement('li');
+        li.id = `portrait-option-${i}`;
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', 'false');
+        const nom = document.createElement('span');
+        nom.textContent = entree.nom;
+        const derniere = document.createElement('span');
+        derniere.className = 'suggestion-derniere';
+        derniere.textContent = entree.saison;
+        li.append(nom, derniere);
+        li.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          choisir(entree);
+        });
+        suggestions.append(li);
+      });
+      suggestions.hidden = false;
+      champ.setAttribute('aria-expanded', 'true');
+    };
+
+    champ.addEventListener('input', () => {
+      statut.textContent = '';
+      ouvrirSuggestions();
+    });
+    champ.addEventListener('focus', () => {
+      if (champ.value.trim()) ouvrirSuggestions();
+    });
+    champ.addEventListener('blur', () => setTimeout(fermerSuggestions, 120));
+    champ.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        fermerSuggestions();
+        return;
+      }
+      if (e.key === 'ArrowDown' && suggestions.hidden && champ.value.trim()) {
+        e.preventDefault();
+        ouvrirSuggestions();
+        return;
+      }
+      if (suggestions.hidden) return;
+      const options = Array.from(suggestions.querySelectorAll<HTMLElement>('[role="option"]'));
+      if (options.length === 0) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        actif = (actif + 1) % options.length;
+        majActif(options);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        actif = (actif - 1 + options.length) % options.length;
+        majActif(options);
+      } else if (e.key === 'Enter' && actif >= 0) {
+        e.preventDefault();
+        choisir(suggestionsAffichees[actif]);
+      }
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (etat.fin) return;
+      const q = normaliser(champ.value);
+      if (!q) {
+        statut.textContent = t.pasDansListe;
+        champ.focus();
+        return;
+      }
+      let trouve: Entree | undefined;
+      if (selectionId !== null) {
+        const choisi = tousJoueurs.find((j) => j.id === selectionId);
+        if (choisi && choisi.cle === q) trouve = choisi;
+      }
+      if (!trouve && actif >= 0) trouve = suggestionsAffichees[actif];
+      if (!trouve) trouve = parCle.get(q);
+      if (!trouve) {
+        statut.textContent = t.pasDansListe;
+        champ.focus();
+        return;
+      }
+      if (etat.essais.includes(trouve.id)) {
+        statut.textContent = t.dejaPropose;
+        return;
+      }
+      champ.value = '';
+      selectionId = null;
+      fermerSuggestions();
+      etat.essais.push(trouve.id);
+      if (trouve.id === cible[0]) {
+        etat.fin = 'gagne';
+        statut.textContent = '';
+        sauver();
+        afficherTout();
+        boutonPartager.focus();
+      } else {
+        statut.textContent = t.faux(trouve.nom);
+        sauver();
+        afficherTout();
+        champ.focus();
+      }
+    });
+
+    boutonSolution.addEventListener('click', () => {
+      if (etat.fin) return;
+      etat.fin = 'revele';
+      statut.textContent = '';
+      sauver();
+      afficherTout();
+      boutonPartager.focus();
+    });
+
+    // --- Partage ---
+    const copier = async (texte: string) => {
+      try {
+        await navigator.clipboard.writeText(texte);
+        return true;
+      } catch {
+        const zone = document.createElement('textarea');
+        zone.value = texte;
+        zone.setAttribute('readonly', '');
+        zone.style.position = 'fixed';
+        zone.style.opacity = '0';
+        document.body.append(zone);
+        zone.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch {
+          ok = false;
+        }
+        zone.remove();
+        return ok;
+      }
+    };
+
+    let minuteur: number | undefined;
+    boutonPartager.addEventListener('click', async () => {
+      if (!etat.fin) return;
+      const url = new URL(lien, location.href).href;
+      const essais = etat.essais.map((id) => joueursParId.get(id)).filter((j): j is JoueurPortrait => !!j);
+      const grille = grillePartage(cible, essais);
+      const resume = t.resume(etat.essais.length, etat.fin);
+      const ok = await copier(t.partage(numero, grille, resume, url));
+      boutonPartager.textContent = ok ? t.copie : t.partager;
+      window.clearTimeout(minuteur);
+      if (ok) {
+        minuteur = window.setTimeout(() => {
+          boutonPartager.textContent = t.partager;
+        }, 2000);
+      }
+    });
+
+    afficherTout();
+  }
+</script>
+
+<style>
+  .jeu { display: grid; gap: 32px; margin-top: 28px; }
+  @media (min-width: 920px) {
+    .jeu { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: 48px; }
+    .cote { position: sticky; top: 24px; }
+  }
+  .plateau { background: #fff; border: 1px solid var(--trait); border-radius: 12px; padding: 22px 24px; min-width: 0; }
+  .entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; padding-bottom: 14px; border-bottom: 1px solid var(--trait); }
+  .numero { font: 800 26px/1.1 var(--titre); color: var(--bleu); }
+  .outils { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+  .compteur { font-size: 14px; font-weight: 600; color: var(--gris); }
+  .solution-ouvrir { min-height: 34px; padding: 0 12px; border: 1px solid var(--trait); border-radius: 999px; background: #fff; color: var(--encre); font: 600 14px Barlow, system-ui, sans-serif; cursor: pointer; }
+  .solution-ouvrir:hover { background: var(--jaune); border-color: var(--encre); }
+  .solution-ouvrir[hidden] { display: none; }
+  .devinette { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .recherche { position: relative; flex: 1 1 240px; min-width: 0; }
+  input { width: 100%; height: 52px; padding: 0 14px; border: 2px solid var(--encre); border-radius: 6px; background: #fff; color: var(--encre); font: 600 18px Barlow, system-ui, sans-serif; }
+  .suggestions { position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none; background: #fff; border: 1px solid var(--trait); border-radius: 8px; box-shadow: 0 8px 24px rgba(16, 20, 38, 0.14); max-height: 300px; overflow-y: auto; }
+  .suggestions :global(li) { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+  .suggestions :global(li:hover), .suggestions :global(li.actif) { background: var(--jaune); }
+  :global(.suggestion-derniere) { font-size: 13px; font-weight: 500; color: var(--gris); white-space: nowrap; }
+  .btn { min-height: 48px; padding: 0 20px; border: 2px solid var(--bleu); border-radius: 6px; background: var(--bleu); color: #fff; font: 700 17px Barlow, system-ui, sans-serif; cursor: pointer; }
+  .btn:hover { background: var(--encre); border-color: var(--encre); }
+  .statut { min-height: 1.5em; margin: 12px 0 0; font-weight: 600; max-width: none; }
+  .legende { margin: 10px 0 12px; font-size: 14px; color: var(--gris); max-width: none; }
+  .aide-defile { margin: 8px 0 4px; font-size: 13px; color: var(--gris); max-width: none; }
+  .vide { margin: 0 0 12px; padding: 18px 14px; border: 1px dashed var(--trait); border-radius: 8px; background: var(--fond); color: var(--gris); text-align: center; max-width: none; }
+  .vide[hidden] { display: none; }
+  .grille-defile { overflow-x: auto; margin: 0 0 16px; padding: 2px 2px 8px; -webkit-overflow-scrolling: touch; border-radius: 8px; }
+  .grille { border-collapse: separate; border-spacing: 4px; width: max-content; min-width: 100%; }
+  .grille thead th { padding: 6px 8px; background: #fff; color: var(--gris); font: 700 12px/1.15 Barlow, system-ui, sans-serif; letter-spacing: 0.03em; text-transform: uppercase; text-align: center; white-space: nowrap; }
+  .grille thead th:first-child { position: sticky; left: 0; z-index: 2; text-align: left; }
+  :global(.grille-nom) { position: sticky; left: 0; z-index: 1; min-width: 126px; max-width: 170px; padding: 9px 10px; border-radius: 6px; background: var(--encre); color: #fff; font: 700 14px/1.2 Barlow, system-ui, sans-serif; text-align: left; }
+  :global(.grille-case) { min-width: 62px; max-width: 150px; padding: 8px 6px; border-radius: 6px; color: #fff; font: 700 14px/1.2 Barlow, system-ui, sans-serif; text-align: center; vertical-align: middle; }
+  :global(.grille-case.vert) { background: #166534; }
+  :global(.grille-case.orange) { background: #b45309; }
+  :global(.grille-case.rouge) { background: #b91c1c; }
+  :global(.grille-case.gris) { background: #596275; }
+  :global(.grille-valeur) { display: block; overflow-wrap: break-word; }
+  :global(.grille-signe) { display: block; font-size: 12px; line-height: 1.1; }
+  :global(.grille-sr) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .fin { margin-top: 18px; border-top: 1px solid var(--trait); padding-top: 16px; }
+  .fin h2 { margin: 0 0 4px; font-size: 28px; }
+  .fiche-joueur { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 16px; align-items: start; margin: 14px 0 16px; }
+  .fiche-joueur.sans-photo { grid-template-columns: minmax(0, 1fr); }
+  .fiche-photo { margin: 0; width: 130px; overflow: hidden; border-radius: 10px; border: 1px solid var(--trait); background: var(--fond); }
+  .fiche-photo img { display: block; width: 100%; height: auto; aspect-ratio: 260 / 190; object-fit: cover; object-position: top; }
+  .fiche-texte { min-width: 0; }
+  .fin-reponse { margin: 0 0 4px; font-weight: 700; }
+  .faits { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 24px; margin: 0 0 18px; }
+  :global(.fait) { border-top: 1px solid var(--trait); padding-top: 6px; }
+  :global(.fait dt) { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gris); }
+  :global(.fait dd) { margin: 2px 0 0; font-weight: 600; line-height: 1.3; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  .cote h2 { margin-top: 0; font-size: 24px; }
+  .cote section + section { margin-top: 28px; }
+  .cote ol { margin: 0 0 12px; padding-left: 20px; }
+  .cote li { margin-bottom: 8px; }
+  .liens { margin: 0; padding-left: 18px; }
+  .liens li { margin-bottom: 6px; }
+  @media (max-width: 520px) {
+    .plateau { padding: 16px; }
+    .numero { font-size: 22px; }
+    .btn { width: 100%; }
+    .devinette .recherche { flex-basis: 100%; }
+    .fiche-joueur { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; }
+    .fiche-photo { width: 96px; }
+    .faits { grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+    :global(.grille-nom) { min-width: 104px; max-width: 126px; font-size: 13px; }
+  }
+</style>

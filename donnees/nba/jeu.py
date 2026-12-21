@@ -1,13 +1,18 @@
-"""Prépare les données du jeu quotidien « Le Profil » (src/data/jeu.json).
+"""Prépare les données des jeux quotidiens : « Le Profil » (src/data/jeu.json)
+et « Le Portrait » (src/data/portrait.json).
 
 Un profil = un joueur et une saison de saison régulière, entre 1997-98 et la dernière
 saison complète. Pour rester devinable, le joueur doit avoir joué au moins 50 matchs,
 au moins 25 minutes par match, avec des statistiques complètes et au moins 300 tirs
 tentés (pour le profil de tir).
 
-L'ordre des profils est celui du jeu : ne jamais le réordonner une fois publié, sinon
-les jours déjà joués changent de réponse. Si le fichier existe, les profils déjà
-présents gardent leur place et les nouveaux sont ajoutés à la fin.
+Le Portrait = un joueur du même pool, avec poste, taille, pays, université, draft,
+première et dernière saisons en saison régulière, âge au 1er février de la dernière
+saison, maillot et équipes de cette dernière saison.
+
+L'ordre des profils et des portraits est celui du jeu : ne jamais le réordonner une fois
+publié, sinon les jours déjà joués changent de réponse. Si le fichier existe, les entrées
+déjà présentes gardent leur place et les nouvelles sont ajoutées à la fin.
 
 Depuis le dossier donnees/ :
 
@@ -22,6 +27,7 @@ from pathlib import Path
 from .config import DUCKDB, RACINE
 
 SORTIE = RACINE / "src/data/jeu.json"
+PORTRAIT = RACINE / "src/data/portrait.json"
 DATE_DEBUT = "2026-12-21"  # jour n° 1 (heure de Paris)
 DERNIERE_SAISON = "2025-26"  # dernière saison régulière complète
 PREMIERE_SAISON = "1997-98"  # début des données de tirs
@@ -29,12 +35,26 @@ MIN_MATCHS = 50
 MIN_MINUTES = 25
 MIN_TIRS = 300
 GRAINE = "extrapass-profil-v1"
+GRAINE_PORTRAIT = "extrapass-portrait-v1"
+
+
+def age_au_premier_fevrier(naissance, saison: str) -> int:
+    """Âge du joueur au 1er février de l'année où se termine la saison (convention NBA)."""
+    annee = int(saison[:4]) + 1
+    return annee - naissance.year - (1 if (naissance.month, naissance.day) > (2, 1) else 0)
 
 
 def normaliser(texte: str) -> str:
-    """Clé de tri insensible aux accents (même principe que la recherche du site)."""
+    """Clé de tri insensible aux accents."""
     texte = unicodedata.normalize("NFKD", texte).encode("ascii", "ignore").decode()
     return " ".join("".join(c if c.isalnum() else " " for c in texte.lower()).split())
+
+
+def cle_recherche(texte: str) -> str:
+    """Normalisation identique à la recherche de noms dans `profil.ts`."""
+    texte = unicodedata.normalize("NFKD", texte).encode("ascii", "ignore").decode().lower()
+    texte = texte.replace(".", "").replace("'", "").replace("’", "")
+    return " ".join("".join(c if c.isalnum() else " " for c in texte).split())
 
 
 def _noms_equipes(periodes: list[tuple[str, str, int, int]]):
@@ -101,7 +121,6 @@ def construire():
         """,
         [PREMIERE_SAISON, DERNIERE_SAISON, MIN_TIRS, PREMIERE_SAISON, DERNIERE_SAISON, MIN_MATCHS, MIN_MINUTES],
     ).fetchall()
-    con.close()
 
     profils: list[list] = []
     joueurs: dict[int, list] = {}
@@ -133,6 +152,31 @@ def construire():
                 draft, premiere_saison, carriere.get(joueur_id, []),
             ]
 
+    # Données du Portrait : attributs du joueur, première et dernière saisons régulières
+    # achevées, âge pendant cette dernière saison et équipes représentées.
+    ids = sorted(joueurs)
+    marques = ",".join("?" for _ in ids)
+    derniers = con.execute(
+        f"""
+        WITH saisons AS (
+            SELECT joueur_id, min(saison) AS premiere_saison, max(saison) AS derniere_saison
+            FROM stats_saison
+            WHERE phase = 'saison' AND saison <= ? AND joueur_id IN ({marques})
+            GROUP BY 1
+        )
+        SELECT j.joueur_id, j.date_naissance, j.maillot,
+               saisons.premiere_saison, saisons.derniere_saison, s.equipes
+        FROM joueurs j
+        JOIN saisons USING (joueur_id)
+        LEFT JOIN stats_saison s
+          ON s.joueur_id = j.joueur_id
+         AND s.saison = saisons.derniere_saison
+         AND s.phase = 'saison'
+        """,
+        [DERNIERE_SAISON] + ids,
+    ).fetchall()
+    con.close()
+
     # Ordre stable : les profils déjà publiés restent en place, les nouveaux arrivent à la fin,
     # mélangés une fois pour toutes par une empreinte déterministe.
     anciens: list[str] = []
@@ -155,6 +199,7 @@ def construire():
     assert all(p[9] + p[10] + p[11] == 100 for p in profils), "profil de tir qui ne fait pas 100 %"
     assert all(p[0] in joueurs for p in profils), "profil sans joueur"
     assert len({j[1] for j in liste_joueurs}) == len(liste_joueurs), "noms de joueurs en double"
+    assert len({cle_recherche(j[1]) for j in liste_joueurs}) == len(liste_joueurs), "noms confondus par la recherche"
 
     texte = "{\n"
     texte += f' "source": {json.dumps(f"Base NBA locale (box scores officiels NBA.com). Saison régulière {PREMIERE_SAISON} à {DERNIERE_SAISON}.", ensure_ascii=False)},\n'
@@ -164,3 +209,62 @@ def construire():
     texte += "}\n"
     SORTIE.write_text(texte)
     print(f"jeu : {len(profils)} profils, {len(liste_joueurs)} joueurs, {SORTIE.stat().st_size / 1024:.0f} Ko -> {SORTIE.relative_to(RACINE)}")
+
+    # --- Le Portrait : un joueur du pool, sa dernière saison régulière et ses attributs ---
+    portraits: list[list] = []
+    exclus_sans_naissance = 0
+    exclus_sans_saison = 0
+    for joueur_id, naissance, maillot, premiere_saison, derniere_saison, equipes in derniers:
+        if joueur_id not in joueurs:
+            continue
+        if naissance is None:
+            exclus_sans_naissance += 1
+            continue
+        if not premiere_saison or not derniere_saison or not equipes:
+            exclus_sans_saison += 1
+            continue
+        _, nom, poste_j, taille_cm_j, taille_pieds_j, pays_j, universite_j, draft_j, _, _ = joueurs[joueur_id]
+        sigles = [s for s in (equipes or "").split("/") if s]
+        if not sigles:
+            exclus_sans_saison += 1
+            continue
+        noms = [nom_equipe(s, derniere_saison) for s in sigles]
+        age = age_au_premier_fevrier(naissance, derniere_saison)
+        portraits.append([
+            int(joueur_id), nom, poste_j, taille_cm_j, taille_pieds_j, pays_j, universite_j,
+            draft_j, premiere_saison, derniere_saison, age,
+            maillot.strip() if maillot and maillot.strip() else None, sigles, noms,
+        ])
+
+    anciens_portraits: list[int] = []
+    if PORTRAIT.exists():
+        ancien_portrait = json.loads(PORTRAIT.read_text())
+        anciens_portraits = [p[0] for p in ancien_portrait.get("joueurs", [])]
+    par_id = {p[0]: p for p in portraits}
+    ordre_portraits = [i for i in anciens_portraits if i in par_id]
+    vus_portraits = set(ordre_portraits)
+    nouveaux_portraits = [p for p in portraits if p[0] not in vus_portraits]
+    nouveaux_portraits.sort(
+        key=lambda p: hashlib.sha256(f"{GRAINE_PORTRAIT}:{p[0]}".encode()).hexdigest()
+    )
+    ordre_portraits += [p[0] for p in nouveaux_portraits]
+    portraits = [par_id[i] for i in ordre_portraits]
+
+    assert len({p[0] for p in portraits}) == len(portraits), "portrait en double"
+    assert set(p[0] for p in portraits) <= set(joueurs), "portrait sans joueur"
+    assert len({cle_recherche(p[1]) for p in portraits}) == len(portraits), "noms confondus par la recherche"
+    assert all(18 <= p[10] <= 55 for p in portraits), "âge invraisemblable"
+    assert all(p[9] <= DERNIERE_SAISON for p in portraits), "saison actuelle incluse dans le Portrait"
+    assert all(p[12] and p[13] for p in portraits), "portrait sans équipe"
+
+    texte_portrait = "{\n"
+    texte_portrait += f' "source": {json.dumps("Base NBA locale (box scores et référentiels NBA.com). Saisons régulières jusqu’à " + DERNIERE_SAISON + ".", ensure_ascii=False)},\n'
+    texte_portrait += f' "date_debut": {json.dumps(DATE_DEBUT)},\n'
+    texte_portrait += ' "joueurs": [\n' + ",\n".join("  " + json.dumps(p, ensure_ascii=False, separators=(",", ":")) for p in portraits) + "\n ]\n"
+    texte_portrait += "}\n"
+    PORTRAIT.write_text(texte_portrait)
+    print(
+        f"portrait : {len(portraits)} joueurs, {PORTRAIT.stat().st_size / 1024:.0f} Ko"
+        f" (sans naissance : {exclus_sans_naissance}, sans saison/équipe : {exclus_sans_saison})"
+        f" -> {PORTRAIT.relative_to(RACINE)}"
+    )

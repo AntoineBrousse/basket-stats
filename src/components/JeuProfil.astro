@@ -11,15 +11,21 @@ const t = TEXTES[lang];
   <section class="plateau" aria-label={t.titre}>
     <div class="entete">
       <strong class="numero" id="profil-numero">{t.titre}</strong>
-      <div class="compteurs">
-        <span id="profil-compteur-indices">{t.indicesOuverts(1)}</span>
-        <span id="profil-compteur-essais">{t.essaisUtilises(0)}</span>
+      <div class="outils">
+        <div class="compteurs">
+          <span id="profil-compteur-indices">{t.indicesOuverts(1)}</span>
+          <span id="profil-compteur-essais">{t.essaisUtilises(0)}</span>
+        </div>
+        <button type="button" class="stats-ouvrir" id="profil-stats-bouton">{t.statsBouton}</button>
       </div>
     </div>
     <ol class="indices" id="profil-liste"></ol>
     <p class="statut" id="profil-statut" role="status" aria-live="polite"></p>
     <div id="profil-zone-jeu">
-      <button type="button" class="btn secondaire" id="profil-suivant">{t.suivant(2)}</button>
+      <div class="commandes">
+        <button type="button" class="btn secondaire" id="profil-suivant">{t.suivant(2)}</button>
+        <button type="button" class="btn secondaire" id="profil-solution" hidden>{t.voirSolution}</button>
+      </div>
       <form id="profil-form" class="devinette" autocomplete="off">
         <div class="recherche">
           <input id="profil-champ" type="text" role="combobox" aria-expanded="false"
@@ -34,7 +40,17 @@ const t = TEXTES[lang];
     <div class="fin" id="profil-fin" hidden>
       <h2 id="profil-fin-titre"></h2>
       <p id="profil-fin-score"></p>
-      <p class="fin-reponse" id="profil-fin-reponse"></p>
+      <div class="fiche-joueur">
+        <figure class="fiche-photo" id="profil-photo-bloc" hidden>
+          <img id="profil-photo" alt="" width="130" height="95" />
+        </figure>
+        <div class="fiche-texte">
+          <p class="fin-reponse" id="profil-fin-reponse"></p>
+          <p class="fiche-stats" id="profil-fin-stats"></p>
+          <p class="fiche-tirs" id="profil-fin-tirs"></p>
+        </div>
+      </div>
+      <dl class="faits" id="profil-faits"></dl>
       <div class="actions">
         <button type="button" class="btn" id="profil-partager">{t.partager}</button>
         <span class="note">{t.reviens}</span>
@@ -49,6 +65,12 @@ const t = TEXTES[lang];
       <p class="note">{t.note}</p>
     </section>
     <section>
+      <h2>{t.autreJeuTitre}</h2>
+      <ul class="liens">
+        <li><a href={adresse('portrait', lang)}>{t.autreJeu}</a></li>
+      </ul>
+    </section>
+    <section>
       <h2>{t.liensTitre}</h2>
       <ul class="liens">
         <li><a href={adresse('true-shooting', lang)}>{t.lienTS}</a></li>
@@ -56,14 +78,54 @@ const t = TEXTES[lang];
       </ul>
     </section>
   </aside>
+  <dialog id="profil-stats" class="stats-boite" aria-labelledby="profil-stats-titre">
+    <div class="stats-entete">
+      <h2 id="profil-stats-titre">{t.statsTitre}</h2>
+      <button type="button" class="stats-fermer" id="profil-stats-fermer" aria-label={t.statsFermer}>×</button>
+    </div>
+    <div class="stats-grille" id="profil-stats-grille">
+      <div class="stats-carte">
+        <strong id="profil-stats-gagnees">0</strong>
+        <span>{t.statsGagnees}</span>
+        <small id="profil-stats-parties"></small>
+      </div>
+      <div class="stats-carte">
+        <strong id="profil-stats-serie">0</strong>
+        <span>{t.statsSerie}</span>
+        <small>{t.statsSerieLegende}</small>
+      </div>
+      <div class="stats-carte">
+        <strong id="profil-stats-record">0</strong>
+        <span>{t.statsMeilleureSerie}</span>
+      </div>
+      <div class="stats-carte">
+        <strong id="profil-stats-moyenne">0</strong>
+        <span>{t.statsIndicesMoyens}</span>
+        <small>{t.statsIndicesLegende}</small>
+      </div>
+      <div class="stats-carte">
+        <strong id="profil-stats-premier">0</strong>
+        <span>{t.statsPremierCoup}</span>
+        <small>{t.statsPremierCoupLegende}</small>
+      </div>
+    </div>
+    <div class="stats-repartition" id="profil-stats-repartition">
+      <h3>{t.statsRepartition}</h3>
+      <ol id="profil-stats-barres"></ol>
+    </div>
+    <p class="note" id="profil-stats-nontrouvees"></p>
+    <p class="note" id="profil-stats-vide" hidden>{t.statsVide}</p>
+    <p class="note stats-note">{t.statsNote}</p>
+  </dialog>
 </div>
 
 <script>
   import donneesBrutes from '../data/jeu.json';
-  import { nombre, pct } from '../format';
+  import { nombre } from '../format';
   import {
-    NB_ESSAIS, NB_INDICES, TEXTES, carresScore, ecrireEtat, indice, jourDuJeu, lireEtat,
-    normaliser, type Donnees, type Etat, type Joueur,
+    NB_ESSAIS, NB_INDICES, TEXTES, carresScore, ecrireEtat, ecrireStats, enregistrerPartie, fiche,
+    indice, indicesMoyens, jourDuJeu, lireEtat, lireStats, normaliser, portrait, serieActive,
+    type Donnees, type Etat, type Joueur, type Stats,
   } from '../profil';
 
   const donnees = donneesBrutes as unknown as Donnees;
@@ -81,6 +143,7 @@ const t = TEXTES[lang];
     const listeIndices = chercher<HTMLOListElement>('profil-liste');
     const statut = chercher<HTMLParagraphElement>('profil-statut');
     const boutonSuivant = chercher<HTMLButtonElement>('profil-suivant');
+    const boutonSolution = chercher<HTMLButtonElement>('profil-solution');
     const form = chercher<HTMLFormElement>('profil-form');
     const champ = chercher<HTMLInputElement>('profil-champ');
     const suggestions = chercher<HTMLUListElement>('profil-suggestions');
@@ -89,7 +152,26 @@ const t = TEXTES[lang];
     const finTitre = chercher<HTMLHeadingElement>('profil-fin-titre');
     const finScore = chercher<HTMLParagraphElement>('profil-fin-score');
     const finReponse = chercher<HTMLParagraphElement>('profil-fin-reponse');
+    const finStats = chercher<HTMLParagraphElement>('profil-fin-stats');
+    const finTirs = chercher<HTMLParagraphElement>('profil-fin-tirs');
+    const faits = chercher<HTMLDListElement>('profil-faits');
+    const photoBloc = chercher<HTMLElement>('profil-photo-bloc');
+    const photo = chercher<HTMLImageElement>('profil-photo');
     const boutonPartager = chercher<HTMLButtonElement>('profil-partager');
+    const boutonStats = chercher<HTMLButtonElement>('profil-stats-bouton');
+    const boiteStats = chercher<HTMLDialogElement>('profil-stats');
+    const fermerStats = chercher<HTMLButtonElement>('profil-stats-fermer');
+    const grilleStats = chercher<HTMLDivElement>('profil-stats-grille');
+    const repartitionStats = chercher<HTMLDivElement>('profil-stats-repartition');
+    const barresStats = chercher<HTMLOListElement>('profil-stats-barres');
+    const statsGagnees = chercher<HTMLElement>('profil-stats-gagnees');
+    const statsParties = chercher<HTMLElement>('profil-stats-parties');
+    const statsSerie = chercher<HTMLElement>('profil-stats-serie');
+    const statsRecord = chercher<HTMLElement>('profil-stats-record');
+    const statsMoyenne = chercher<HTMLElement>('profil-stats-moyenne');
+    const statsPremier = chercher<HTMLElement>('profil-stats-premier');
+    const statsNonTrouvees = chercher<HTMLParagraphElement>('profil-stats-nontrouvees');
+    const statsVide = chercher<HTMLParagraphElement>('profil-stats-vide');
 
     const joueursParId = new Map<number, Joueur>(donnees.joueurs.map((j) => [j[0], j]));
     type Entree = { id: number; nom: string; debut: string; cle: string };
@@ -107,6 +189,16 @@ const t = TEXTES[lang];
 
     const sauver = () => ecrireEtat(cleStockage, etat);
     const essaisTotaux = () => etat.essais.length + (etat.fin === 'gagne' ? 1 : 0);
+
+    // Statistiques locales : une partie terminée est enregistrée une seule fois par jour.
+    let stats: Stats = lireStats();
+    const majStats = () => {
+      if (!etat.fin) return stats;
+      const avant = stats;
+      stats = enregistrerPartie(stats, numero, etat.fin, etat.indices, essaisTotaux());
+      if (stats !== avant) ecrireStats(stats);
+      return stats;
+    };
 
     const afficherIndices = () => {
       const montres = etat.fin ? NB_INDICES : etat.indices;
@@ -135,13 +227,15 @@ const t = TEXTES[lang];
       numeroEl.textContent = lang === 'fr' ? `${t.titre} n° ${numero}` : `${t.titre} #${numero}`;
       compteurIndices.textContent = t.indicesOuverts(etat.indices);
       compteurEssais.textContent = t.essaisUtilises(essaisTotaux());
-      if (etat.indices >= NB_INDICES || etat.fin) {
+      const tousOuvets = etat.indices >= NB_INDICES;
+      if (tousOuvets || etat.fin) {
         boutonSuivant.disabled = true;
         boutonSuivant.textContent = t.tousOuvets;
       } else {
         boutonSuivant.disabled = false;
         boutonSuivant.textContent = t.suivant(etat.indices + 1);
       }
+      boutonSolution.hidden = !tousOuvets || etat.fin !== null;
     };
 
     const afficherTentatives = () => {
@@ -154,6 +248,42 @@ const t = TEXTES[lang];
       }
     };
 
+    // La photo vient du CDN de NBA.com : si elle manque (joueur ancien), on masque le cadre.
+    let photoChargee = false;
+    const ficheJoueur = photoBloc.parentElement!;
+    photo.addEventListener('load', () => {
+      photoBloc.hidden = false;
+      ficheJoueur.classList.remove('sans-photo');
+    });
+    photo.addEventListener('error', () => {
+      photoBloc.hidden = true;
+      ficheJoueur.classList.add('sans-photo');
+    });
+
+    const afficherFiche = () => {
+      const f = fiche(lang, joueur, profil);
+      finReponse.textContent = f.equipeSaison;
+      finStats.textContent = f.stats;
+      finTirs.textContent = f.tirs;
+      faits.replaceChildren(
+        ...f.faits.map(({ label, valeur }) => {
+          const div = document.createElement('div');
+          div.className = 'fait';
+          const dt = document.createElement('dt');
+          dt.textContent = label;
+          const dd = document.createElement('dd');
+          dd.textContent = valeur;
+          div.append(dt, dd);
+          return div;
+        }),
+      );
+      if (!photoChargee) {
+        photoChargee = true;
+        photo.alt = lang === 'fr' ? `Portrait de ${joueur[1]}` : `Portrait of ${joueur[1]}`;
+        photo.src = portrait(joueur[0]);
+      }
+    };
+
     const afficherFin = () => {
       if (!etat.fin) {
         fin.hidden = true;
@@ -162,15 +292,19 @@ const t = TEXTES[lang];
       }
       zoneJeu.hidden = true;
       fin.hidden = false;
-      const points = nombre(lang, profil[5], 1);
-      const rebonds = nombre(lang, profil[6], 1);
-      const passes = nombre(lang, profil[7], 1);
-      finTitre.textContent = etat.fin === 'gagne' ? t.gagne(joueur[1]) : t.perdu(joueur[1]);
-      finScore.textContent = etat.fin === 'gagne'
-        ? t.scoreGagne(etat.indices, essaisTotaux())
-        : t.scorePerdu;
-      const stats = `${points} pts · ${rebonds} ${lang === 'fr' ? 'rbds' : 'rebs'} · ${passes} ${lang === 'fr' ? 'pds' : 'asts'} · TS ${pct(lang, profil[8])}`;
-      finReponse.textContent = `${profil[3]} · ${profil[1]} · ${stats}`;
+      finTitre.textContent =
+        etat.fin === 'gagne'
+          ? t.gagne(joueur[1])
+          : etat.fin === 'revele'
+            ? t.solutionTitre(joueur[1])
+            : t.perdu(joueur[1]);
+      finScore.textContent =
+        etat.fin === 'gagne'
+          ? t.scoreGagne(etat.indices, essaisTotaux())
+          : etat.fin === 'revele'
+            ? t.scoreRevele
+            : t.scorePerdu;
+      afficherFiche();
       boutonPartager.textContent = t.partager;
     };
 
@@ -320,6 +454,7 @@ const t = TEXTES[lang];
         etat.fin = 'gagne';
         statut.textContent = '';
         sauver();
+        majStats();
         afficherTout();
         boutonPartager.focus();
       } else {
@@ -331,6 +466,7 @@ const t = TEXTES[lang];
           statut.textContent = t.faux(cible.nom);
         }
         sauver();
+        majStats();
         afficherTout();
         if (!etat.fin) champ.focus();
       }
@@ -343,6 +479,73 @@ const t = TEXTES[lang];
       statut.textContent = '';
       afficherTout();
       if (!etat.fin && etat.indices >= NB_INDICES) champ.focus();
+    });
+
+    // Afficher la solution n'est possible qu'une fois les six indices ouverts.
+    boutonSolution.addEventListener('click', () => {
+      if (etat.fin || etat.indices < NB_INDICES) return;
+      etat.fin = 'revele';
+      sauver();
+      majStats();
+      statut.textContent = '';
+      afficherTout();
+      boutonPartager.focus();
+    });
+
+    // --- Statistiques locales (modale) ---
+    const afficherStats = () => {
+      const s = majStats();
+      const vide = s.parties === 0;
+      statsVide.hidden = !vide;
+      grilleStats.hidden = vide;
+      repartitionStats.hidden = vide;
+      statsNonTrouvees.hidden = vide;
+      if (vide) {
+        barresStats.replaceChildren();
+        return;
+      }
+      statsGagnees.textContent = nombre(lang, s.gagnees);
+      statsParties.textContent = t.statsSurParties(s.parties);
+      statsSerie.textContent = nombre(lang, serieActive(s, numero));
+      statsRecord.textContent = nombre(lang, s.meilleureSerie);
+      statsMoyenne.textContent = nombre(lang, indicesMoyens(s), 1);
+      statsPremier.textContent = nombre(lang, s.premierCoup);
+      const max = Math.max(1, ...s.parIndices);
+      barresStats.replaceChildren(
+        ...s.parIndices.map((n, i) => {
+          const li = document.createElement('li');
+          li.className = 'stats-ligne';
+          const etiquette = document.createElement('span');
+          etiquette.className = 'stats-etiquette';
+          etiquette.textContent = t.statsIndice(i + 1);
+          const piste = document.createElement('span');
+          piste.className = 'stats-piste';
+          const barre = document.createElement('span');
+          barre.className = 'stats-barre';
+          barre.style.width = `${Math.round((100 * n) / max)}%`;
+          piste.append(barre);
+          const compte = document.createElement('span');
+          compte.className = 'stats-compte';
+          compte.textContent = nombre(lang, n);
+          li.append(etiquette, piste, compte);
+          return li;
+        }),
+      );
+      statsNonTrouvees.textContent = t.statsNonTrouvees(s.parties - s.gagnees);
+    };
+
+    boutonStats.addEventListener('click', () => {
+      afficherStats();
+      if (typeof boiteStats.showModal === 'function') boiteStats.showModal();
+      else boiteStats.setAttribute('open', '');
+      fermerStats.focus();
+    });
+    fermerStats.addEventListener('click', () => boiteStats.close());
+    boiteStats.addEventListener('click', (e) => {
+      if (e.target !== boiteStats) return;
+      const r = boiteStats.getBoundingClientRect();
+      const dedans = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (!dedans) boiteStats.close();
     });
 
     // --- Partage ---
@@ -373,7 +576,7 @@ const t = TEXTES[lang];
     boutonPartager.addEventListener('click', async () => {
       if (!etat.fin) return;
       const url = new URL(lien, location.origin).href;
-      const resume = t.resume(etat.indices, essaisTotaux(), etat.fin === 'gagne');
+      const resume = t.resume(etat.indices, essaisTotaux(), etat.fin);
       const texte = t.partage(numero, carresScore(etat.indices, etat.fin === 'gagne'), resume, url);
       const ok = await copier(texte);
       boutonPartager.textContent = ok ? t.copie : t.partager;
@@ -385,6 +588,7 @@ const t = TEXTES[lang];
       }
     });
 
+    majStats();
     afficherTout();
   }
 </script>
@@ -398,7 +602,29 @@ const t = TEXTES[lang];
   .plateau { background: #fff; border: 1px solid var(--trait); border-radius: 12px; padding: 22px 24px; }
   .entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; padding-bottom: 14px; border-bottom: 1px solid var(--trait); }
   .numero { font: 800 26px/1.1 var(--titre); color: var(--bleu); }
+  .outils { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
   .compteurs { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; font-weight: 600; color: var(--gris); }
+  .stats-ouvrir { min-height: 34px; padding: 0 12px; border: 1px solid var(--trait); border-radius: 999px; background: #fff; color: var(--encre); font: 600 14px Barlow, system-ui, sans-serif; cursor: pointer; }
+  .stats-ouvrir:hover { background: var(--jaune); border-color: var(--encre); }
+  .stats-boite { width: min(520px, calc(100vw - 32px)); max-height: min(90vh, 720px); overflow-y: auto; margin: auto; padding: 20px 22px 18px; border: 1px solid var(--trait); border-radius: 12px; background: #fff; color: var(--encre); box-shadow: 0 18px 48px rgba(16, 20, 38, 0.28); }
+  .stats-boite::backdrop { background: rgba(16, 20, 38, 0.5); }
+  .stats-entete { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .stats-entete h2 { margin: 0; font-size: 26px; }
+  .stats-fermer { width: 40px; height: 40px; border: 1px solid var(--trait); border-radius: 50%; background: #fff; color: var(--encre); font: 600 24px/1 Barlow, system-ui, sans-serif; cursor: pointer; }
+  .stats-fermer:hover { background: var(--jaune); border-color: var(--encre); }
+  .stats-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .stats-grille[hidden] { display: none; }
+  .stats-carte { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--trait); border-radius: 8px; background: var(--fond); }
+  .stats-carte strong { font: 800 30px/1.1 var(--titre); color: var(--bleu); }
+  .stats-carte span { font-size: 14px; font-weight: 700; }
+  .stats-carte small { font-size: 12px; color: var(--gris); }
+  .stats-repartition h3 { margin: 0 0 10px; font-size: 18px; }
+  #profil-stats-barres { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; }
+  :global(.stats-ligne) { display: grid; grid-template-columns: 78px minmax(0, 1fr) 28px; gap: 10px; align-items: center; font-size: 14px; font-weight: 600; }
+  :global(.stats-piste) { display: block; height: 14px; border: 1px solid var(--trait); border-radius: 999px; background: var(--fond); overflow: hidden; }
+  :global(.stats-barre) { display: block; height: 100%; background: var(--bleu); }
+  :global(.stats-compte) { text-align: right; color: var(--gris); }
+  .stats-note { margin: 6px 0 0; font-size: 13px; }
   .indices { list-style: none; margin: 18px 0 16px; padding: 0; display: grid; gap: 12px; }
   :global(.indice) { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; background: var(--fond); border: 1px solid var(--trait); border-radius: 8px; padding: 12px 14px; }
   :global(.indice.apres) { background: #fff; }
@@ -410,6 +636,7 @@ const t = TEXTES[lang];
   .btn.secondaire { background: #fff; color: var(--encre); border-color: var(--trait); }
   .btn.secondaire:hover { background: var(--jaune); border-color: var(--encre); color: var(--encre); }
   .btn:disabled { opacity: 0.55; cursor: default; background: var(--fond); color: var(--gris); border-color: var(--trait); }
+  .commandes { display: flex; flex-wrap: wrap; gap: 10px; }
   .devinette { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
   .recherche { position: relative; flex: 1 1 240px; min-width: 0; }
   input { width: 100%; height: 52px; padding: 0 14px; border: 2px solid var(--encre); border-radius: 6px; background: #fff; color: var(--encre); font: 600 18px Barlow, system-ui, sans-serif; }
@@ -422,7 +649,18 @@ const t = TEXTES[lang];
   .tentatives :global(li) { background: var(--fond); border: 1px solid var(--trait); border-radius: 999px; padding: 3px 10px; font-size: 14px; color: var(--gris); }
   .fin { margin-top: 18px; border-top: 1px solid var(--trait); padding-top: 16px; }
   .fin h2 { margin: 0 0 4px; font-size: 28px; }
-  .fin-reponse { font-weight: 600; margin-bottom: 12px; }
+  .fiche-joueur { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 16px; align-items: start; margin: 14px 0 16px; }
+  .fiche-joueur.sans-photo { grid-template-columns: minmax(0, 1fr); }
+  .fiche-photo { margin: 0; width: 130px; overflow: hidden; border-radius: 10px; border: 1px solid var(--trait); background: var(--fond-secondaire); }
+  .fiche-photo img { display: block; width: 100%; height: auto; aspect-ratio: 260 / 190; object-fit: cover; object-position: top; }
+  .fiche-texte { min-width: 0; }
+  .fin-reponse { margin: 0 0 4px; font-weight: 700; }
+  .fiche-stats { margin: 0 0 4px; font-weight: 600; max-width: none; }
+  .fiche-tirs { margin: 0; font-size: 15px; color: var(--gris); max-width: none; }
+  .faits { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 24px; margin: 0 0 18px; }
+  :global(.fait) { border-top: 1px solid var(--trait); padding-top: 6px; }
+  :global(.fait dt) { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gris); }
+  :global(.fait dd) { margin: 2px 0 0; font-weight: 600; line-height: 1.3; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
   .cote h2 { margin-top: 0; font-size: 24px; }
   .cote section + section { margin-top: 28px; }
@@ -436,5 +674,8 @@ const t = TEXTES[lang];
     :global(.indice-valeur) { font-size: 17px; }
     .btn { width: 100%; }
     .devinette .recherche { flex-basis: 100%; }
+    .fiche-joueur { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; }
+    .fiche-photo { width: 96px; }
+    .faits { grid-template-columns: 1fr 1fr; gap: 10px 16px; }
   }
 </style>

@@ -1,11 +1,13 @@
 ---
 // Calculateur d'eFG%, le même dans les deux langues (seuls les textes changent).
 import donnees from '../data/efg.json';
-import { affiche, joueurProche, verdict } from '../efg';
+import { affiche, joueurProcheDetail, verdict } from '../efg';
+import { portrait } from '../profil';
 import type { Lang } from '../site';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const d = donnees.calculateur;
+const joueur = joueurProcheDetail(lang, d.reussis, d.trois, d.tentes);
 const textes = {
   fr: { titre: 'Calcule le tien', sous: 'Sur un match ou sur toute une saison.', reussis: 'Tirs réussis', trois: '3 pts réussis', tentes: 'Tirs tentés' },
   en: { titre: 'Calculate yours', sous: 'For a single game or a full season.', reussis: 'FGM', trois: '3PM', tentes: 'FGA' },
@@ -22,21 +24,47 @@ const textes = {
   <output for="fgm tpm fga" aria-live="polite">
     <strong>{affiche(lang, d.reussis, d.trois, d.tentes)}</strong>
     <span class="verdict">{verdict(lang, d.reussis, d.trois, d.tentes)}</span>
-    <span class="joueur">{joueurProche(lang, d.reussis, d.trois, d.tentes)}</span>
+    <span class="joueur">
+      <span class="joueur-avant">{joueur?.avant}</span>
+      <span class="joueur-identite" hidden={!joueur}>
+        <img class="joueur-portrait" src={joueur ? portrait(joueur.joueur_id) : undefined} alt="" width="40" height="40" loading="lazy" />
+        <span class="joueur-nom">{joueur?.joueur}</span>
+      </span>
+      <span class="joueur-apres">{joueur?.apres}</span>
+    </span>
   </output>
 </form>
 <script>
-  import { affiche, joueurProche, verdict } from '../efg';
+  import { affiche, joueurProcheDetail, verdict } from '../efg';
+  import { portrait } from '../profil';
   import type { Lang } from '../format';
   const f = document.querySelector<HTMLFormElement>('#efg-calc');
   if (f) {
     const lang = (f.dataset.lang === 'fr' ? 'fr' : 'en') as Lang;
     const n = (nom: string) => Math.max(0, Number((f.elements.namedItem(nom) as HTMLInputElement).value) || 0);
+    const joueurAvant = f.querySelector<HTMLElement>('.joueur-avant')!;
+    const joueurIdentite = f.querySelector<HTMLElement>('.joueur-identite')!;
+    const joueurPhoto = f.querySelector<HTMLImageElement>('.joueur-portrait')!;
+    const joueurNom = f.querySelector<HTMLElement>('.joueur-nom')!;
+    const joueurApres = f.querySelector<HTMLElement>('.joueur-apres')!;
+    joueurPhoto.addEventListener('error', () => { joueurPhoto.hidden = true; });
+    joueurPhoto.addEventListener('load', () => { joueurPhoto.hidden = false; });
     const calcul = () => {
       const fgm = n('fgm'), tpm = n('tpm'), fga = n('fga');
       f.querySelector('strong')!.textContent = affiche(lang, fgm, tpm, fga);
       f.querySelector('.verdict')!.textContent = verdict(lang, fgm, tpm, fga);
-      f.querySelector('.joueur')!.textContent = joueurProche(lang, fgm, tpm, fga);
+      const proche = joueurProcheDetail(lang, fgm, tpm, fga);
+      joueurAvant.textContent = proche?.avant ?? '';
+      joueurNom.textContent = proche?.joueur ?? '';
+      joueurApres.textContent = proche?.apres ?? '';
+      joueurIdentite.hidden = !proche;
+      if (proche) {
+        joueurPhoto.hidden = false;
+        joueurPhoto.src = portrait(proche.joueur_id);
+      } else {
+        joueurPhoto.removeAttribute('src');
+        joueurPhoto.hidden = true;
+      }
     };
     f.addEventListener('input', calcul);
     f.addEventListener('submit', (e) => { e.preventDefault(); calcul(); });
@@ -52,5 +80,8 @@ const textes = {
   output { display: block; margin-top: 28px; }
   strong { display: block; font: 800 clamp(80px, 10vw, 112px)/0.9 var(--titre); color: var(--jaune); }
   .verdict { display: block; margin-top: 12px; font-weight: 600; font-size: 19px; }
-  .joueur { display: block; margin-top: 6px; min-height: 1.5em; font-size: 16px; color: rgba(255, 255, 255, 0.88); }
+  .joueur { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin-top: 10px; min-height: 40px; font-size: 16px; color: rgba(255, 255, 255, 0.88); }
+  .joueur-identite { display: inline-flex; align-items: center; gap: 8px; color: #fff; font-weight: 700; }
+  .joueur-identite[hidden] { display: none; }
+  .joueur-portrait { display: block; flex: 0 0 40px; width: 40px; height: 40px; border: 2px solid rgba(255, 255, 255, 0.8); border-radius: 50%; background: rgba(255, 255, 255, 0.15); object-fit: cover; object-position: top; }
 </style>

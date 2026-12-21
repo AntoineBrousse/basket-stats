@@ -1,5 +1,6 @@
 ---
 import Page from '../../../layouts/Page.astro';
+import FormulePER from '../../../components/FormulePER.astro';
 import Reperes from '../../../components/Reperes.astro';
 import donnees from '../../../data/per.json';
 import { nombre } from '../../../format';
@@ -27,9 +28,6 @@ const sourceFormule = 'https://www.basketball-reference.com/about/per.html';
       <h1>Player Efficiency Rating (PER)</h1>
       <p class="chapo">Le PER résume la production statistique d’un joueur par minute dans un seul score. Il valorise les actions qui aident son équipe et retire du poids aux actions qui lui coûtent, comme les tirs ratés et les pertes de balle.</p>
       <p>Le score tient aussi compte du rythme de l’équipe, puis il est recalé pour que la moyenne NBA soit {n(r.moyenne, 1)}. C’est un raccourci pratique pour lire une ligne de box score, pas une note complète sur tout ce qu’un joueur apporte sur le terrain.</p>
-      <h2>Comment le PER est construit</h2>
-      <p class="formule">Actions positives et négatives du box score → production par minute → ajustement au rythme → moyenne NBA à {n(r.moyenne, 1)}</p>
-      <p class="note">PER signifie <strong>Player Efficiency Rating</strong>. La formule complète donne un poids à plusieurs types d’actions et utilise aussi les moyennes de la ligue et de l’équipe. Il n’existe donc pas de petit calculateur fiable à partir de deux ou trois cases d’un box score.</p>
     </div>
 
     <section aria-label="Repères PER">
@@ -40,8 +38,11 @@ const sourceFormule = 'https://www.basketball-reference.com/about/per.html';
       />
       <p>À lire ensuite : <a href={adresse('efg', 'fr')}>l’eFG%, pour comprendre l’efficacité au tir</a>.</p>
     </section>
+  </div>
 
-    <div class="suite">
+  <div class="formule-large"><FormulePER lang="fr" /></div>
+
+  <div class="suite">
       <h2>Pourquoi la formule est-elle si longue ?</h2>
       <p>Le PER ne fait pas simplement l’addition des points, des rebonds et des passes. Il prend aussi en compte la réussite et les échecs au tir, les pertes de balle, les interceptions, les contres et les fautes. Chaque action reçoit un poids dans le calcul : elles n’ont pas toutes la même valeur dans sa formule.</p>
       <p>Ensuite, le résultat est ramené aux minutes jouées pour comparer des joueurs qui n’ont pas le même temps de jeu. Un ajustement de rythme évite aussi de favoriser automatiquement les équipes qui jouent plus vite. Enfin, la moyenne de la ligue est fixée à {n(r.moyenne, 1)} pour donner un repère commun. Un PER de {n(r.moyenne, 1)} ne veut donc pas dire que le joueur marque {n(r.moyenne, 1)} points par match : c’est le centre de l’échelle.</p>
@@ -74,6 +75,9 @@ const sourceFormule = 'https://www.basketball-reference.com/about/per.html';
         <p class="note">Statistiques : NBA.com, saison régulière {donnees.saison}. Calcul du PER : formule de John Hollinger publiée par <a href={sourceFormule}>Basketball-Reference</a>, recalculée par Extra Pass depuis la base locale. De légers écarts avec les valeurs d’autres sites sont possibles.</p>
         <p>Sur le même thème : <a href={adresse('efg', 'fr')}>eFG%</a> · <a href={adresse('true-shooting', 'fr')}>True Shooting (TS%)</a></p>
       </div>
-    </div>
   </div>
+  <style>
+    .suite { max-width: 720px; margin: 0 auto 32px; }
+    .suite h2 { margin-top: 32px; font-size: 28px; }
+  </style>
 </Page>

@@ -18,6 +18,7 @@ export const ROUTES = {
   analyses: { en: 'analysis/', fr: 'fr/analyses/' },
   'mi-distance': { en: 'analysis/midrange-shot/', fr: 'fr/analyses/tir-mi-distance/' },
   jeu: { en: 'game/', fr: 'fr/jeu/' },
+  portrait: { en: 'game/portrait/', fr: 'fr/jeu/portrait/' },
   legal: { en: 'legal/', fr: 'fr/mentions-legales/' },
 } as const;
 export type Page = keyof typeof ROUTES;
@@ -71,6 +72,15 @@ export const PAGES: { page: Page; rubrique: 'glossaire' | 'analyses' | 'jeu'; ti
     resume: {
       fr: 'Un joueur et une saison cachés, six indices statistiques. Moins tu en ouvres, mieux c’est.',
       en: 'A hidden player and season, six stat clues. The fewer you open, the better.',
+    },
+  },
+  {
+    page: 'portrait',
+    rubrique: 'jeu',
+    titre: { fr: 'Le Portrait, la grille quotidienne', en: 'The Portrait, the daily grid' },
+    resume: {
+      fr: 'Un joueur NBA caché, une grille d’attributs colorée. Propose des noms et trouve-le.',
+      en: 'A hidden NBA player and a colored attribute grid. Guess names and find him.',
     },
   },
   {

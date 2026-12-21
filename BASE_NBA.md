@@ -130,3 +130,24 @@ Options de `construire` : `--saisons 1997,2016` ou `--saisons 1996-2025`, `--eta
 - Le passeur qui a offert le plus de paniers à un joueur donné
 - Le défenseur qui a le mieux contenu un joueur donné en 2024-25
 - Les joueurs passés par au moins 8 équipes
+
+## Mise à jour planifiée et site statique
+
+### Fonctionnement actuel
+
+- Le site est statique : Astro lit les JSON de `src/data/` au moment du build. Il ne consulte pas DuckDB une fois publié.
+- `.github/workflows/deploy.yml` déclenche le build sur un push dans `main` ou manuellement. Le relancer sans modifier les JSON republie les mêmes chiffres.
+- Le jeu « Profil » utilise les saisons complètes jusqu'à 2025-26 (`DERNIERE_SAISON` dans `donnees/nba/jeu.py`). Une mise à jour quotidienne de 2026-27 ne modifie donc pas son contenu.
+- Au 21 décembre 2026, les fichiers locaux de la saison 2026-27 allaient jusqu'aux matchs du 18 décembre.
+
+### Limites d'une exécution quotidienne sur GitHub Actions
+
+GitHub Actions permet de planifier un workflow avec `schedule` et une expression cron. Le workflow s'exécute sur la branche par défaut; l'horaire peut être retardé, voire certaines exécutions omises en période de forte charge. Le fuseau horaire peut être indiqué avec un identifiant IANA comme `Europe/Paris`. Voir la [syntaxe des workflows GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) et le [dépannage des tâches planifiées](https://docs.github.com/en/actions/how-tos/troubleshoot-workflows).
+
+Ajouter seulement un horaire au déploiement ne mettrait pas la base à jour. La commande `uv run python -m nba maj` est conçue pour la base et le cache déjà présents sur le PC. `base/` et `donnees-brutes/` sont ignorés par Git; un runner GitHub neuf ne les récupère donc pas. Le client NBA du projet signale aussi que NBA.com bloque souvent les serveurs cloud (`donnees/nba/sources/nbacom.py`).
+
+### Recommandation
+
+Ne pas planifier `nba maj` chaque jour pour le site actuel : aucune page ne lit directement les données fraîches de la saison en cours. Si une page de stats de 2026-27 est ajoutée, le flux devra mettre à jour les données dans un environnement persistant qui accède à NBA.com, exporter les seuls chiffres agrégés autorisés dans un JSON de `src/data/`, puis construire et déployer le site.
+
+Faire le build et le déploiement dans le même workflow évite aussi un piège de GitHub : un push effectué avec `GITHUB_TOKEN` ne déclenche pas automatiquement un autre workflow sur `push`. Voir la documentation GitHub sur [`GITHUB_TOKEN`](https://docs.github.com/en/actions/concepts/security/github_token). La base DuckDB, les Parquet et les réponses brutes NBA.com ne doivent jamais être publiés dans le dépôt.

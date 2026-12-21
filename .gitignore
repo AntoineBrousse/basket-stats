@@ -7,6 +7,9 @@ donnees-brutes/
 *.parquet
 *.duckdb
 .venv/
+.search-console/
+.bing-webmaster/
+rapports-seo/
 base/
 __pycache__/
 # notes de travail (enquêtes, brouillons) : jamais dans le dépôt public

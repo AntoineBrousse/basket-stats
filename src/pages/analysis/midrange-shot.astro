@@ -50,7 +50,7 @@ const alt = `NBA shot charts, ${avant.saison} and ${apres.saison}: the midrange 
     <p>What stands out is how slow the start was. If the midrange was a bad bet, why did teams take so long to move on?</p>
 
     <h2>The least valuable shot on the floor</h2>
-    <p>To judge a shot, multiply how often it goes in by what it’s worth. That gives you points per shot: what each attempt produces, on average.</p>
+    <p>To judge a shot, multiply how often it goes in by what it’s worth. That gives you points per shot: what each attempt produces, on average. For a percentage-based measure that also gives threes extra weight, see <a href={adresse('efg', 'en')}>eFG%</a>.</p>
     <p>By that measure, the midrange loses. In {apres.saison}, it went in more often than a three ({p(analyse.reussite_apres.mi)} vs. {p(analyse.reussite_apres.trois)}). But it’s only worth two.</p>
     <p>The result: {n(ppt.mi.apres, 2)} points per shot, compared with {n(ppt.trois.apres, 2)} for a three.</p>
     <p>Put another way, trading ten midrange jumpers for ten threes is worth {n(echange, 1)} points. That’s enough to swing a close game.</p>

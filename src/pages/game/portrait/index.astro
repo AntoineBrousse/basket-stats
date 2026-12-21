@@ -1,0 +1,11 @@
+---
+import Page from '../../../layouts/Page.astro';
+import JeuPortrait from '../../../components/JeuPortrait.astro';
+import { TEXTES } from '../../../portrait';
+const t = TEXTES.en;
+---
+<Page lang="en" page="portrait" titre="The Portrait: the daily NBA player grid" description="A daily NBA grid game: guess the hidden player and fill a grid of attributes, from position and height to draft, jersey number and last team.">
+  <h1 class="accueil">{t.titre}</h1>
+  <p class="chapo">{t.chapo}</p>
+  <JeuPortrait lang="en" />
+</Page>

@@ -52,6 +52,53 @@ Le site est bilingue : l'anglais à la racine (`src/pages/`), le français sous 
 
 Avant de mettre en ligne, après `npm run build` : `python3 outils/verifier_site.py` contrôle les liens, le sitemap, les langues, les canonical et les hreflang.
 
+Pour toute nouvelle page ou modification éditoriale, suivre [SEO-CONTENU.md](SEO-CONTENU.md).
+
+### Bing Webmaster Tools
+
+L'outil local `outils/bing_webmaster.py` lit les statistiques Bing, les sitemaps, les
+statistiques d'exploration et les informations de crawl d'URL. Il n'effectue que des
+requêtes de lecture ; les identifiants et jetons restent dans `.bing-webmaster/`, ignoré
+par Git.
+
+Dans Bing Webmaster Tools, ouvre **Paramètres > API Access** et crée une **API Key**.
+Bing lie cette clé à ton compte et à tous les sites vérifiés dans ce compte : ne la
+partage pas et ne la commite pas. Enregistre-la dans `.bing-webmaster/api_key.txt`
+(crée le dossier au besoin, puis restreins l'accès au fichier) :
+
+```bash
+mkdir -p .bing-webmaster
+chmod 700 .bing-webmaster
+chmod 600 .bing-webmaster/api_key.txt
+```
+
+Puis lance `python3 outils/bing_webmaster.py`. Pour ajouter des URL au rapport de crawl,
+utilise `--url` une fois par URL **déjà publiée**. L'API Bing fournit des informations de
+découverte et de crawl par URL, pas le verdict d'inspection détaillé de Google.
+
+### Automatisation des rapports
+
+Pour lire automatiquement toutes les URL du sitemap dans les deux consoles et exporter les
+résultats en JSON et CSV :
+
+```bash
+python3 outils/seo_automatiser.py
+```
+
+Les rapports sont écrits dans `rapports-seo/`, ignoré par Git.
+
+Google est inspecté avec l'API Search Console existante. Google ne permet pas à ce script
+de forcer l'indexation générale d'une URL ; il fournit l'état réel de l'inspection.
+
+Pour soumettre aussi toutes les URL publiques du sitemap à Bing :
+
+```bash
+python3 outils/seo_automatiser.py --submit-bing
+```
+
+Cette soumission est volontaire. Elle n'assure pas l'indexation, mais demande à Bing de
+redécouvrir les URL ajoutées ou mises à jour.
+
 ## Données
 
 Seuls des chiffres agrégés sont publiés (`src/data/`). Les données brutes restent hors du dépôt : `donnees-brutes/` et `base/` sont ignorés par Git.

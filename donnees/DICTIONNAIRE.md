@@ -36,7 +36,7 @@ Une ligne par joueur ayant joué au moins un match depuis 1946-47.
 | `matchs_saison` | Nombre de matchs de saison régulière en carrière |
 | `portrait_url` | URL du portrait NBA.com CDN liée à `joueur_id` ; un joueur historique peut ne pas avoir d'image |
 | `date_naissance` | Date ISO extraite de `CommonPlayerInfo` ; peut être vide pour les joueurs les moins documentés |
-| `maillot`, `experience_saison` | Numéro actuel et nombre de saisons d'expérience NBA |
+| `maillot`, `experience_saison` | Numéro de maillot (`CommonPlayerInfo`, sinon `PlayerIndex`) et nombre de saisons d'expérience NBA |
 | `poste_detail` | Poste détaillé NBA.com (`Guard`, `Forward`, `Center`…) |
 
 ### `equipes`

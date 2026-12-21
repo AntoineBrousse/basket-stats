@@ -50,7 +50,7 @@ const alt = `Cartes des tirs NBA en ${avant.saison} et en ${apres.saison} : la m
     <p>Ce qui intrigue, c’est la lenteur du début. Si ce tir était un mauvais choix, pourquoi avoir attendu si longtemps ?</p>
 
     <h2>Le tir qui rapporte le moins</h2>
-    <p>Pour juger un tir, il suffit de multiplier sa réussite par sa valeur. On obtient les points par tir : ce que rapporte, en moyenne, chaque tentative.</p>
+    <p>Pour juger un tir, il suffit de multiplier sa réussite par sa valeur. On obtient les points par tir : ce que rapporte, en moyenne, chaque tentative. Pour une mesure en pourcentage qui donne aussi du poids aux tirs à 3 points, regarde l’<a href={adresse('efg', 'fr')}>eFG%</a>.</p>
     <p>À ce jeu, la mi-distance perd. En {apres.saison}, elle rentre plus souvent qu’un 3 points ({p(analyse.reussite_apres.mi)} contre {p(analyse.reussite_apres.trois)}). Mais elle ne vaut que deux points.</p>
     <p>Résultat : {n(ppt.mi.apres, 2)} point par tir, contre {n(ppt.trois.apres, 2)} pour un 3 points.</p>
     <p>Dit autrement, remplacer dix tirs à mi-distance par dix tirs à 3 points rapporte {n(echange, 1)} points. De quoi faire basculer un match serré.</p>
