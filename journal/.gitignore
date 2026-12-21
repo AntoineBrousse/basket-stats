@@ -1,0 +1,8 @@
+# Ne jamais committer la config locale (contient database_id) ni les exports de logs.
+wrangler.toml
+.wrangler/
+node_modules/
+exports/
+*.sqlite
+*.sqlite3
+*.db

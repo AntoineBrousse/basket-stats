@@ -1,0 +1,17 @@
+# Modèle de configuration Wrangler — copier vers wrangler.toml (ignoré par Git).
+# Ne jamais committer le vrai database_id ni un account_id dans ce dépôt public.
+
+name = "extrapass-journal"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+# À décommenter et adapter une fois la zone Active et prête à basculer :
+# routes = [
+#   { pattern = "extrapass.app/*", zone_name = "extrapass.app" },
+#   { pattern = "www.extrapass.app/*", zone_name = "extrapass.app" }
+# ]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "extrapass-logs"
+database_id = "A_REMPLACER_APRES_WRANGLER_D1_CREATE"
