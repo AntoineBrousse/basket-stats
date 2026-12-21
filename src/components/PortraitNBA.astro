@@ -1,0 +1,13 @@
+---
+interface Props {
+  joueurId: number;
+  nom: string;
+  lang: 'en' | 'fr';
+}
+const { joueurId, nom, lang } = Astro.props;
+const source = `https://cdn.nba.com/headshots/nba/latest/1040x760/${joueurId}.png`;
+const alt = lang === 'fr' ? `Portrait de ${nom}` : `Portrait of ${nom}`;
+---
+<figure class="portrait-nba">
+  <img src={source} width="104" height="76" alt={alt} loading="lazy" />
+</figure>

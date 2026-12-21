@@ -1,0 +1,23 @@
+{
+  "saison": "2025-26",
+  "minutes_minimum": 500,
+  "joueurs_admissibles": 380,
+  "reperes": {
+    "bas": 11.4701,
+    "moyenne": 15.0,
+    "haut": 17.1274,
+    "elite": 20.2904
+  },
+  "duel": {
+    "klay": {
+      "joueur": "Klay Thompson",
+      "points_par_match": 11.7391,
+      "per": 11.3444
+    },
+    "claxton": {
+      "joueur": "Nic Claxton",
+      "points_par_match": 11.7391,
+      "per": 17.655
+    }
+  }
+}

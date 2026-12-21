@@ -37,6 +37,9 @@ WITH s AS (
          AND left(s.saison, 4)::INTEGER BETWEEN e.annee_debut AND e.annee_fin
 )
 SELECT joueur_id, any_value(j.nom) AS nom, saison, phase,
+       any_value(j.date_naissance) AS date_naissance,
+       date_diff('year', any_value(j.date_naissance),
+                 strptime(left(saison, 4) || '-10-01', '%Y-%m-%d')) AS age_saison,
        string_agg(DISTINCT sigle, '/' ORDER BY sigle) AS equipes,
        count(*) AS matchs, sum(minutes) AS minutes,
        sum(points) AS points, sum(rebonds) AS rebonds, sum(rebonds_off) AS rebonds_off,

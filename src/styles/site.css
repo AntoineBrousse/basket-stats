@@ -12,6 +12,7 @@ svg, img { max-width: 100%; }
 .large { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 main.large { padding-top: 40px; padding-bottom: 24px; }
 .chapo { font-size: 21px; line-height: 1.45; margin: 16px 0 0; }
+.chapo + p { margin-top: 16px; }
 .note { font-size: 15px; color: var(--gris); }
 .saut { position: absolute; left: -999px; } .saut:focus { left: 24px; top: 8px; background: #fff; padding: 8px; }
 header.site { background: #fff; }
@@ -43,7 +44,18 @@ h1.accueil { font-size: clamp(34px, 4vw, 48px); }
 .fiche h2 { font-size: 28px; margin-top: 32px; }
 @media (min-width: 820px) { .fiche { grid-template: auto 1fr / 1fr 1fr; } .fiche section { grid-area: 1 / 2 / 3 / 3; margin-top: 0; } .haut, .suite { grid-column: 1; } }
 .formule { background: #fff; border-radius: 6px; padding: 16px 20px; font-weight: 600; }
+.duel { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0 20px; max-width: 720px; }
+.duel > div { background: #fff; border: 1px solid var(--trait); border-radius: 8px; padding: 16px 18px; }
+.duel h3 { font-size: 22px; margin: 0 0 6px; }
+.duel p { margin: 0; font-size: 15px; color: var(--gris); }
+.duel strong { color: var(--bleu); font-weight: 700; }
+@media (max-width: 520px) { .duel { grid-template-columns: 1fr; } }
+.liens-fiche { max-width: 720px; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--trait); }
+.liens-fiche p { margin-bottom: 8px; }
 /* Articles : image de couverture en tête, méthode en liste. */
 .couverture { display: block; width: 100%; height: auto; border-radius: 10px; margin: 0 0 28px; }
+.test-portraits { display: flex; gap: 16px; margin: 12px 0 20px; }
+.portrait-nba { margin: 0; width: 104px; overflow: hidden; border-radius: 8px; background: var(--fond-secondaire); }
+.portrait-nba img { display: block; width: 104px; height: 76px; object-fit: cover; object-position: top; }
 .methode { max-width: 720px; padding-left: 20px; margin: 0 0 16px; }
 .methode li { margin-bottom: 8px; }

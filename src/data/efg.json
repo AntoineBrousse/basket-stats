@@ -1,0 +1,649 @@
+{
+  "source": "Base NBA locale (box scores officiels NBA.com), vérifié le 21 décembre 2026",
+  "saison": "2025-26",
+  "ligue": {
+    "matchs": 1230,
+    "fg": 47.1,
+    "efg": 54.6,
+    "trois_part": 41.5
+  },
+  "debut_trois": {
+    "saison": "1979-80",
+    "fg": 48.2,
+    "efg": 48.6,
+    "trois_part": 2.9
+  },
+  "reperes": {
+    "seuil_tirs": 300,
+    "joueurs": 284,
+    "bas": 50.0,
+    "moyenne": 54.6,
+    "haut": 57.4,
+    "elite": 60.4
+  },
+  "duel": {
+    "curry": {
+      "joueur": "Stephen Curry",
+      "matchs": 43,
+      "reussis": 374,
+      "tentes": 799,
+      "trois": 190
+    },
+    "derozan": {
+      "joueur": "DeMar DeRozan",
+      "matchs": 77,
+      "reussis": 499,
+      "tentes": 1005,
+      "trois": 47,
+      "lancers": 431,
+      "ts": 59.4
+    }
+  },
+  "lancers": {
+    "bridges": {
+      "joueur": "Mikal Bridges",
+      "matchs": 82,
+      "reussis": 472,
+      "tentes": 963,
+      "trois": 156,
+      "lancers": 98,
+      "ts": 58.7
+    }
+  },
+  "limite": {
+    "gobert": {
+      "joueur": "Rudy Gobert",
+      "matchs": 76,
+      "reussis": 335,
+      "tentes": 491,
+      "trois": 0
+    }
+  },
+  "joueurs_simulateur": [
+    {
+      "joueur": "Ben Saraf",
+      "efg": 42.7
+    },
+    {
+      "joueur": "Nikola Jović",
+      "efg": 43.8
+    },
+    {
+      "joueur": "Ja Morant",
+      "efg": 44.1
+    },
+    {
+      "joueur": "Tre Mann",
+      "efg": 44.2
+    },
+    {
+      "joueur": "Nolan Traore",
+      "efg": 44.4
+    },
+    {
+      "joueur": "Rob Dillingham",
+      "efg": 44.7
+    },
+    {
+      "joueur": "Jamal Shead",
+      "efg": 45.0
+    },
+    {
+      "joueur": "Rayan Rupert",
+      "efg": 46.3
+    },
+    {
+      "joueur": "Dennis Schröder",
+      "efg": 46.5
+    },
+    {
+      "joueur": "Cam Thomas",
+      "efg": 46.6
+    },
+    {
+      "joueur": "Herbert Jones",
+      "efg": 46.7
+    },
+    {
+      "joueur": "Patrick Williams",
+      "efg": 47.2
+    },
+    {
+      "joueur": "Daniss Jenkins",
+      "efg": 47.3
+    },
+    {
+      "joueur": "Dru Smith",
+      "efg": 47.4
+    },
+    {
+      "joueur": "De'Anthony Melton",
+      "efg": 47.5
+    },
+    {
+      "joueur": "Ryan Nembhard",
+      "efg": 47.7
+    },
+    {
+      "joueur": "Ronald Holland II",
+      "efg": 47.8
+    },
+    {
+      "joueur": "Jordan Poole",
+      "efg": 48.0
+    },
+    {
+      "joueur": "Nique Clifford",
+      "efg": 48.2
+    },
+    {
+      "joueur": "Caleb Love",
+      "efg": 48.3
+    },
+    {
+      "joueur": "Jeremiah Fears",
+      "efg": 48.5
+    },
+    {
+      "joueur": "Sidy Cissoko",
+      "efg": 48.7
+    },
+    {
+      "joueur": "Derrick White",
+      "efg": 48.9
+    },
+    {
+      "joueur": "De'Andre Hunter",
+      "efg": 49.0
+    },
+    {
+      "joueur": "Jalen Green",
+      "efg": 49.1
+    },
+    {
+      "joueur": "Gradey Dick",
+      "efg": 49.2
+    },
+    {
+      "joueur": "Caris LeVert",
+      "efg": 49.4
+    },
+    {
+      "joueur": "Cody Williams",
+      "efg": 49.5
+    },
+    {
+      "joueur": "Paolo Banchero",
+      "efg": 49.6
+    },
+    {
+      "joueur": "Bam Adebayo",
+      "efg": 49.7
+    },
+    {
+      "joueur": "Cooper Flagg",
+      "efg": 49.8
+    },
+    {
+      "joueur": "Dillon Brooks",
+      "efg": 50.1
+    },
+    {
+      "joueur": "Will Riley",
+      "efg": 50.2
+    },
+    {
+      "joueur": "Russell Westbrook",
+      "efg": 50.3
+    },
+    {
+      "joueur": "Devin Booker",
+      "efg": 50.7
+    },
+    {
+      "joueur": "P.J. Washington",
+      "efg": 50.8
+    },
+    {
+      "joueur": "VJ Edgecombe",
+      "efg": 51.0
+    },
+    {
+      "joueur": "Shaedon Sharpe",
+      "efg": 51.1
+    },
+    {
+      "joueur": "Anthony Black",
+      "efg": 51.2
+    },
+    {
+      "joueur": "Cade Cunningham",
+      "efg": 51.3
+    },
+    {
+      "joueur": "Jordan Goodwin",
+      "efg": 51.4
+    },
+    {
+      "joueur": "Kristaps Porziņģis",
+      "efg": 51.5
+    },
+    {
+      "joueur": "LaMelo Ball",
+      "efg": 51.6
+    },
+    {
+      "joueur": "Jordan Clarkson",
+      "efg": 51.7
+    },
+    {
+      "joueur": "Cason Wallace",
+      "efg": 51.8
+    },
+    {
+      "joueur": "Andre Drummond",
+      "efg": 51.9
+    },
+    {
+      "joueur": "DeMar DeRozan",
+      "efg": 52.0
+    },
+    {
+      "joueur": "Deni Avdija",
+      "efg": 52.1
+    },
+    {
+      "joueur": "Jaylen Brown",
+      "efg": 52.2
+    },
+    {
+      "joueur": "Jaylen Wells",
+      "efg": 52.4
+    },
+    {
+      "joueur": "Julius Randle",
+      "efg": 52.6
+    },
+    {
+      "joueur": "Joel Embiid",
+      "efg": 52.7
+    },
+    {
+      "joueur": "Jared McCain",
+      "efg": 52.8
+    },
+    {
+      "joueur": "Brandon Ingram",
+      "efg": 52.9
+    },
+    {
+      "joueur": "Ausar Thompson",
+      "efg": 53.0
+    },
+    {
+      "joueur": "Miles Bridges",
+      "efg": 53.1
+    },
+    {
+      "joueur": "Keyonte George",
+      "efg": 53.2
+    },
+    {
+      "joueur": "Jalen Brunson",
+      "efg": 53.3
+    },
+    {
+      "joueur": "Quentin Grimes",
+      "efg": 53.4
+    },
+    {
+      "joueur": "Kevin Huerter",
+      "efg": 53.5
+    },
+    {
+      "joueur": "Tyrese Maxey",
+      "efg": 53.6
+    },
+    {
+      "joueur": "Jalen Johnson",
+      "efg": 53.7
+    },
+    {
+      "joueur": "CJ McCollum",
+      "efg": 53.8
+    },
+    {
+      "joueur": "Jaime Jaquez Jr.",
+      "efg": 53.9
+    },
+    {
+      "joueur": "Al Horford",
+      "efg": 54.0
+    },
+    {
+      "joueur": "Jabari Smith Jr.",
+      "efg": 54.1
+    },
+    {
+      "joueur": "Cedric Coward",
+      "efg": 54.2
+    },
+    {
+      "joueur": "Brandin Podziemski",
+      "efg": 54.3
+    },
+    {
+      "joueur": "Zaccharie Risacher",
+      "efg": 54.4
+    },
+    {
+      "joueur": "Amen Thompson",
+      "efg": 54.5
+    },
+    {
+      "joueur": "Kelly Oubre Jr.",
+      "efg": 54.6
+    },
+    {
+      "joueur": "Jerami Grant",
+      "efg": 54.7
+    },
+    {
+      "joueur": "Naji Marshall",
+      "efg": 54.8
+    },
+    {
+      "joueur": "De'Aaron Fox",
+      "efg": 54.9
+    },
+    {
+      "joueur": "Reed Sheppard",
+      "efg": 55.0
+    },
+    {
+      "joueur": "Darius Garland",
+      "efg": 55.1
+    },
+    {
+      "joueur": "Donte DiVincenzo",
+      "efg": 55.2
+    },
+    {
+      "joueur": "Desmond Bane",
+      "efg": 55.3
+    },
+    {
+      "joueur": "Brice Sensabaugh",
+      "efg": 55.4
+    },
+    {
+      "joueur": "Michael Porter Jr.",
+      "efg": 55.5
+    },
+    {
+      "joueur": "Karl-Anthony Towns",
+      "efg": 55.6
+    },
+    {
+      "joueur": "LeBron James",
+      "efg": 55.7
+    },
+    {
+      "joueur": "Norman Powell",
+      "efg": 55.8
+    },
+    {
+      "joueur": "Andrew Wiggins",
+      "efg": 55.9
+    },
+    {
+      "joueur": "Peyton Watson",
+      "efg": 56.0
+    },
+    {
+      "joueur": "Payton Pritchard",
+      "efg": 56.1
+    },
+    {
+      "joueur": "Miles McBride",
+      "efg": 56.2
+    },
+    {
+      "joueur": "Luka Dončić",
+      "efg": 56.3
+    },
+    {
+      "joueur": "Nickeil Alexander-Walker",
+      "efg": 56.4
+    },
+    {
+      "joueur": "Dominick Barlow",
+      "efg": 56.5
+    },
+    {
+      "joueur": "Max Christie",
+      "efg": 56.6
+    },
+    {
+      "joueur": "Austin Reaves",
+      "efg": 56.7
+    },
+    {
+      "joueur": "Wendell Carter Jr.",
+      "efg": 56.8
+    },
+    {
+      "joueur": "Victor Wembanyama",
+      "efg": 56.9
+    },
+    {
+      "joueur": "Kobe Sanders",
+      "efg": 57.0
+    },
+    {
+      "joueur": "Mikal Bridges",
+      "efg": 57.1
+    },
+    {
+      "joueur": "Anthony Edwards",
+      "efg": 57.2
+    },
+    {
+      "joueur": "Jamal Murray",
+      "efg": 57.3
+    },
+    {
+      "joueur": "Nic Claxton",
+      "efg": 57.4
+    },
+    {
+      "joueur": "Moses Moody",
+      "efg": 57.5
+    },
+    {
+      "joueur": "Harrison Barnes",
+      "efg": 57.7
+    },
+    {
+      "joueur": "Bobby Portis Jr.",
+      "efg": 57.8
+    },
+    {
+      "joueur": "Jaden McDaniels",
+      "efg": 57.9
+    },
+    {
+      "joueur": "OG Anunoby",
+      "efg": 58.1
+    },
+    {
+      "joueur": "Evan Mobley",
+      "efg": 58.2
+    },
+    {
+      "joueur": "Sam Hauser",
+      "efg": 58.4
+    },
+    {
+      "joueur": "Gui Santos",
+      "efg": 58.5
+    },
+    {
+      "joueur": "Tre Jones",
+      "efg": 58.6
+    },
+    {
+      "joueur": "Stephen Curry",
+      "efg": 58.7
+    },
+    {
+      "joueur": "Kevin Durant",
+      "efg": 58.8
+    },
+    {
+      "joueur": "Maxime Raynaud",
+      "efg": 58.9
+    },
+    {
+      "joueur": "Royce O'Neale",
+      "efg": 59.0
+    },
+    {
+      "joueur": "Tim Hardaway Jr.",
+      "efg": 59.1
+    },
+    {
+      "joueur": "Jaylon Tyson",
+      "efg": 59.2
+    },
+    {
+      "joueur": "Josh Hart",
+      "efg": 59.3
+    },
+    {
+      "joueur": "Cameron Johnson",
+      "efg": 59.6
+    },
+    {
+      "joueur": "Shai Gilgeous-Alexander",
+      "efg": 59.7
+    },
+    {
+      "joueur": "Ivica Zubac",
+      "efg": 59.8
+    },
+    {
+      "joueur": "Ayo Dosunmu",
+      "efg": 59.9
+    },
+    {
+      "joueur": "Zion Williamson",
+      "efg": 60.0
+    },
+    {
+      "joueur": "Kon Knueppel",
+      "efg": 60.1
+    },
+    {
+      "joueur": "Cam Spencer",
+      "efg": 60.4
+    },
+    {
+      "joueur": "Rui Hachimura",
+      "efg": 61.1
+    },
+    {
+      "joueur": "AJ Green",
+      "efg": 61.2
+    },
+    {
+      "joueur": "Duncan Robinson",
+      "efg": 61.3
+    },
+    {
+      "joueur": "Chet Holmgren",
+      "efg": 61.4
+    },
+    {
+      "joueur": "Nikola Jokić",
+      "efg": 61.8
+    },
+    {
+      "joueur": "John Collins",
+      "efg": 62.0
+    },
+    {
+      "joueur": "Isaiah Joe",
+      "efg": 62.2
+    },
+    {
+      "joueur": "Sam Merrill",
+      "efg": 62.4
+    },
+    {
+      "joueur": "Gary Payton II",
+      "efg": 62.8
+    },
+    {
+      "joueur": "Moussa Diabaté",
+      "efg": 63.2
+    },
+    {
+      "joueur": "Olivier-Maxence Prosper",
+      "efg": 63.4
+    },
+    {
+      "joueur": "Giannis Antetokounmpo",
+      "efg": 63.6
+    },
+    {
+      "joueur": "Jarrett Allen",
+      "efg": 63.9
+    },
+    {
+      "joueur": "Mark Williams",
+      "efg": 64.5
+    },
+    {
+      "joueur": "Marvin Bagley III",
+      "efg": 64.7
+    },
+    {
+      "joueur": "Jalen Duren",
+      "efg": 65.0
+    },
+    {
+      "joueur": "Oso Ighodaro",
+      "efg": 65.3
+    },
+    {
+      "joueur": "Neemias Queta",
+      "efg": 65.4
+    },
+    {
+      "joueur": "Daniel Gafford",
+      "efg": 65.5
+    },
+    {
+      "joueur": "Luke Kennard",
+      "efg": 66.5
+    },
+    {
+      "joueur": "Deandre Ayton",
+      "efg": 67.1
+    },
+    {
+      "joueur": "Rudy Gobert",
+      "efg": 68.2
+    },
+    {
+      "joueur": "Jakob Poeltl",
+      "efg": 70.0
+    }
+  ],
+  "calculateur": {
+    "reussis": 8,
+    "trois": 3,
+    "tentes": 15
+  }
+}

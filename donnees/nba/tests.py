@@ -62,6 +62,17 @@ def lancer() -> bool:
     CON = connexion(DUCKDB)
     RESULTATS.clear()
 
+    _test("Portraits : toutes les lignes ont une URL",
+          "SELECT count(*) FROM joueurs WHERE portrait_url IS NULL", 0)
+    _test("Logos : toutes les lignes ont une URL",
+          "SELECT count(*) FROM equipes WHERE logo_url IS NULL", 0)
+    _test("Naissance : Shai Gilgeous-Alexander",
+          "SELECT count(*) FROM joueurs WHERE nom = 'Shai Gilgeous-Alexander'"
+          " AND date_naissance = '1998-07-12'", 1)
+    _test("Naissance historique : Kareem Abdul-Jabbar",
+          "SELECT count(*) FROM joueurs WHERE nom = 'Kareem Abdul-Jabbar'"
+          " AND date_naissance = '1947-04-16'", 1)
+
     for nom, saison, matchs, points, rebonds, passes in REFERENCES:
         _test(f"{nom} {saison} (matchs, points, rebonds, passes)",
               f"""SELECT matchs, points, rebonds, passes FROM stats_saison

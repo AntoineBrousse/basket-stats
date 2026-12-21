@@ -1,0 +1,11 @@
+---
+import Page from '../../layouts/Page.astro';
+import JeuProfil from '../../components/JeuProfil.astro';
+import { TEXTES } from '../../profil';
+const t = TEXTES.en;
+---
+<Page lang="en" page="jeu" titre="The Stat Sheet: guess the NBA player" description="A daily NBA guessing game: one hidden player and season, six stat clues. The fewer clues you open, the better.">
+  <h1 class="accueil">{t.titre}</h1>
+  <p class="chapo">{t.chapo}</p>
+  <JeuProfil lang="en" />
+</Page>

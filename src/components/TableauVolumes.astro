@@ -3,6 +3,7 @@
 import saisons from '../data/saisons.json';
 import analyse from '../data/mi-distance.json';
 import { nombre, pct, type Lang } from '../format';
+import LogoNBA from './LogoNBA.astro';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const apres = saisons.at(-1)!;
@@ -18,7 +19,10 @@ const t = {
     <caption>{t.titre}</caption>
     <thead><tr><th scope="col">{t.joueur}</th><th scope="col">{t.tentatives}</th><th scope="col">{t.reussite}</th><th scope="col">{t.part}</th></tr></thead>
     <tbody>{analyse.dix_plus_gros_volumes_apres.map((j) => (
-      <tr><th scope="row">{j.joueur} <span>{j.equipe}</span></th><td>{nombre(lang, j.tentatives)}</td><td>{pct(lang, j.reussite)}</td><td>{pct(lang, j.part)}</td></tr>
+      <tr>
+        <th scope="row"><span class="joueur-avec-logo"><LogoNBA equipeId={j.equipe_id} equipe={j.equipe} lang={lang} /><span>{j.joueur}</span></span> <span class="sigle">{j.equipe}</span></th>
+        <td>{nombre(lang, j.tentatives)}</td><td>{pct(lang, j.reussite)}</td><td>{pct(lang, j.part)}</td>
+      </tr>
     ))}</tbody>
   </table>
   <p class="note">{t.note}</p>
@@ -29,8 +33,10 @@ const t = {
   caption { text-align: left; font: 700 24px/1.2 var(--titre); padding-bottom: 8px; }
   th, td { padding: 9px 0 9px 12px; border-bottom: 1px solid var(--trait); text-align: right; font-variant-numeric: tabular-nums; }
   th:first-child { text-align: left; padding-left: 0; }
-  tbody th { font-weight: 600; } tbody th span { font-weight: 400; color: var(--gris); font-size: 14px; margin-left: 4px; }
+  tbody th { font-weight: 600; }
   thead th { color: var(--gris); font-weight: 600; font-size: 15px; vertical-align: bottom; }
+  .joueur-avec-logo { display: inline-flex; align-items: center; gap: 8px; }
+  .sigle { font-weight: 400; color: var(--gris); font-size: 14px; margin-left: 4px; }
   .note { margin-top: 8px; }
   @media (max-width: 520px) { th, td { padding-left: 8px; font-size: 15px; } tbody th span { display: block; margin-left: 0; } }
 </style>

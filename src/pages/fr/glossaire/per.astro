@@ -1,0 +1,79 @@
+---
+import Page from '../../../layouts/Page.astro';
+import Reperes from '../../../components/Reperes.astro';
+import donnees from '../../../data/per.json';
+import { nombre } from '../../../format';
+import { adresse } from '../../../site';
+
+const n = (v: number, d = 0) => nombre('fr', v, d);
+const { reperes: r, duel } = donnees;
+const klay = duel.klay;
+const claxton = duel.claxton;
+
+const paliers = [
+  { valeur: `< ${n(r.bas, 1)}`, label: 'Quart inférieur' },
+  { valeur: n(r.moyenne, 1), label: 'Moyenne NBA, fixée par la formule', accent: true },
+  { valeur: `≥ ${n(r.haut, 1)}`, label: 'Top 25 % des joueurs admissibles' },
+  { valeur: `≥ ${n(r.elite, 1)}`, label: 'Top 10 % des joueurs admissibles' },
+];
+
+const description = 'Le PER résume la production d’un joueur par minute à partir du box score. Découvre sa définition, son échelle et ce qu’il ne mesure pas.';
+const sourceFormule = 'https://www.basketball-reference.com/about/per.html';
+---
+<Page lang="fr" page="per" titre="PER : définition du Player Efficiency Rating en NBA" description={description}
+  donnees={{ '@type': 'DefinedTerm', name: 'Player Efficiency Rating', termCode: 'PER', description }}>
+  <div class="fiche">
+    <div class="haut">
+      <h1>Player Efficiency Rating (PER)</h1>
+      <p class="chapo">Le PER résume la production statistique d’un joueur par minute dans un seul score. Il valorise les actions qui aident son équipe et retire du poids aux actions qui lui coûtent, comme les tirs ratés et les pertes de balle.</p>
+      <p>Le score tient aussi compte du rythme de l’équipe, puis il est recalé pour que la moyenne NBA soit {n(r.moyenne, 1)}. C’est un raccourci pratique pour lire une ligne de box score, pas une note complète sur tout ce qu’un joueur apporte sur le terrain.</p>
+      <h2>Comment le PER est construit</h2>
+      <p class="formule">Actions positives et négatives du box score → production par minute → ajustement au rythme → moyenne NBA à {n(r.moyenne, 1)}</p>
+      <p class="note">PER signifie <strong>Player Efficiency Rating</strong>. La formule complète donne un poids à plusieurs types d’actions et utilise aussi les moyennes de la ligue et de l’équipe. Il n’existe donc pas de petit calculateur fiable à partir de deux ou trois cases d’un box score.</p>
+    </div>
+
+    <section aria-label="Repères PER">
+      <Reperes
+        titre="Comment lire le chiffre ?"
+        note={`Saison régulière ${donnees.saison} · joueurs ayant joué au moins ${n(donnees.minutes_minimum)} minutes.`}
+        paliers={paliers}
+      />
+      <p>À lire ensuite : <a href={adresse('efg', 'fr')}>l’eFG%, pour comprendre l’efficacité au tir</a>.</p>
+    </section>
+
+    <div class="suite">
+      <h2>Pourquoi la formule est-elle si longue ?</h2>
+      <p>Le PER ne fait pas simplement l’addition des points, des rebonds et des passes. Il prend aussi en compte la réussite et les échecs au tir, les pertes de balle, les interceptions, les contres et les fautes. Chaque action reçoit un poids dans le calcul : elles n’ont pas toutes la même valeur dans sa formule.</p>
+      <p>Ensuite, le résultat est ramené aux minutes jouées pour comparer des joueurs qui n’ont pas le même temps de jeu. Un ajustement de rythme évite aussi de favoriser automatiquement les équipes qui jouent plus vite. Enfin, la moyenne de la ligue est fixée à {n(r.moyenne, 1)} pour donner un repère commun. Un PER de {n(r.moyenne, 1)} ne veut donc pas dire que le joueur marque {n(r.moyenne, 1)} points par match : c’est le centre de l’échelle.</p>
+
+      <h2>Pourquoi ne pas juste regarder les points ?</h2>
+      <p>Les points ne racontent qu’une partie de la ligne d’un joueur. Deux joueurs peuvent marquer autant en moyenne, tout en ayant des contributions différentes au rebond, à la création ou dans les autres actions comptées par le PER.</p>
+
+      <h2>Un exemple en NBA</h2>
+      <p>En {donnees.saison}, Klay Thompson et Nic Claxton ont marqué le même nombre de points par match. Leur PER, calculé à partir de l’ensemble du box score, est pourtant différent.</p>
+      <div class="duel">
+        <div>
+          <h3>{klay.joueur}</h3>
+          <p>{n(klay.points_par_match, 1)} points par match → <strong>PER {n(klay.per, 1)}</strong></p>
+        </div>
+        <div>
+          <h3>{claxton.joueur}</h3>
+          <p>{n(claxton.points_par_match, 1)} points par match → <strong>PER {n(claxton.per, 1)}</strong></p>
+        </div>
+      </div>
+      <p>Le PER donne plus de place que le total de points aux autres actions du box score. Il aide à voir cette différence, sans expliquer à lui seul pourquoi elle existe ni qui a le plus d’impact sur une victoire.</p>
+
+      <h2>Ce que le PER ne dit pas</h2>
+      <p>Il regarde surtout ce qui apparaît dans le box score. Les écrans, les déplacements sans ballon, une bonne position défensive ou une aide qui détourne un tir peuvent compter pour l’équipe sans entrer directement dans ce score.</p>
+      <p>Comme le PER est calculé par minute, il ne mesure pas le volume total de travail sur une saison. Un joueur très productif sur un temps limité peut avoir un score élevé sans avoir joué autant qu’un titulaire. Pour analyser un match, il faut garder les minutes et le contexte à côté.</p>
+
+      <h2>Au prochain match</h2>
+      <p>Quand un joueur marque moins, regarde aussi ses rebonds, ses passes et ses pertes de balle. Tu verras pourquoi le PER ne suit pas toujours exactement le total de points — et pourquoi il ne remplace pas le regard sur le match.</p>
+
+      <div class="liens-fiche">
+        <p class="note">Statistiques : NBA.com, saison régulière {donnees.saison}. Calcul du PER : formule de John Hollinger publiée par <a href={sourceFormule}>Basketball-Reference</a>, recalculée par Extra Pass depuis la base locale. De légers écarts avec les valeurs d’autres sites sont possibles.</p>
+        <p>Sur le même thème : <a href={adresse('efg', 'fr')}>eFG%</a> · <a href={adresse('true-shooting', 'fr')}>True Shooting (TS%)</a></p>
+      </div>
+    </div>
+  </div>
+</Page>

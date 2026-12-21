@@ -1,0 +1,440 @@
+---
+// Le jeu quotidien « Le Profil » / « The Stat Sheet » : un joueur et une saison cachés,
+// six indices révélés un par un. Tout se passe dans le navigateur (données : src/data/jeu.json).
+import { adresse, type Lang } from '../site';
+import { NB_ESSAIS, NB_INDICES, TEXTES } from '../profil';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = TEXTES[lang];
+---
+<div class="jeu" id="profil" data-lang={lang} data-lien={adresse('jeu', lang)}>
+  <section class="plateau" aria-label={t.titre}>
+    <div class="entete">
+      <strong class="numero" id="profil-numero">{t.titre}</strong>
+      <div class="compteurs">
+        <span id="profil-compteur-indices">{t.indicesOuverts(1)}</span>
+        <span id="profil-compteur-essais">{t.essaisUtilises(0)}</span>
+      </div>
+    </div>
+    <ol class="indices" id="profil-liste"></ol>
+    <p class="statut" id="profil-statut" role="status" aria-live="polite"></p>
+    <div id="profil-zone-jeu">
+      <button type="button" class="btn secondaire" id="profil-suivant">{t.suivant(2)}</button>
+      <form id="profil-form" class="devinette" autocomplete="off">
+        <div class="recherche">
+          <input id="profil-champ" type="text" role="combobox" aria-expanded="false"
+            aria-autocomplete="list" aria-controls="profil-suggestions"
+            aria-label={t.placeholders} placeholder={t.placeholders} />
+          <ul id="profil-suggestions" class="suggestions" role="listbox" aria-label={t.ariaListe} hidden></ul>
+        </div>
+        <button type="submit" class="btn" id="profil-valider">{t.proposer}</button>
+      </form>
+      <ol class="tentatives" id="profil-tentatives"></ol>
+    </div>
+    <div class="fin" id="profil-fin" hidden>
+      <h2 id="profil-fin-titre"></h2>
+      <p id="profil-fin-score"></p>
+      <p class="fin-reponse" id="profil-fin-reponse"></p>
+      <div class="actions">
+        <button type="button" class="btn" id="profil-partager">{t.partager}</button>
+        <span class="note">{t.reviens}</span>
+      </div>
+    </div>
+    <noscript><p class="statut">{t.noscript}</p></noscript>
+  </section>
+  <aside class="cote">
+    <section>
+      <h2>{t.commentTitre}</h2>
+      <ol>{t.etapes.map((etape) => <li>{etape}</li>)}</ol>
+      <p class="note">{t.note}</p>
+    </section>
+    <section>
+      <h2>{t.liensTitre}</h2>
+      <ul class="liens">
+        <li><a href={adresse('true-shooting', lang)}>{t.lienTS}</a></li>
+        <li><a href={adresse('mi-distance', lang)}>{t.lienMiDistance}</a></li>
+      </ul>
+    </section>
+  </aside>
+</div>
+
+<script>
+  import donneesBrutes from '../data/jeu.json';
+  import { nombre, pct } from '../format';
+  import {
+    NB_ESSAIS, NB_INDICES, TEXTES, carresScore, ecrireEtat, indice, jourDuJeu, lireEtat,
+    normaliser, type Donnees, type Etat, type Joueur,
+  } from '../profil';
+
+  const donnees = donneesBrutes as unknown as Donnees;
+  const racine = document.querySelector<HTMLElement>('#profil');
+  if (racine) {
+    const lang = racine.dataset.lang === 'fr' ? 'fr' : 'en';
+    const t = TEXTES[lang];
+    const lien = racine.dataset.lien ?? '/';
+    const chercher = <T extends HTMLElement>(id: string) => racine.querySelector<T>(`#${id}`)!;
+
+    const zoneJeu = chercher<HTMLDivElement>('profil-zone-jeu');
+    const numeroEl = chercher<HTMLElement>('profil-numero');
+    const compteurIndices = chercher<HTMLElement>('profil-compteur-indices');
+    const compteurEssais = chercher<HTMLElement>('profil-compteur-essais');
+    const listeIndices = chercher<HTMLOListElement>('profil-liste');
+    const statut = chercher<HTMLParagraphElement>('profil-statut');
+    const boutonSuivant = chercher<HTMLButtonElement>('profil-suivant');
+    const form = chercher<HTMLFormElement>('profil-form');
+    const champ = chercher<HTMLInputElement>('profil-champ');
+    const suggestions = chercher<HTMLUListElement>('profil-suggestions');
+    const tentatives = chercher<HTMLOListElement>('profil-tentatives');
+    const fin = chercher<HTMLDivElement>('profil-fin');
+    const finTitre = chercher<HTMLHeadingElement>('profil-fin-titre');
+    const finScore = chercher<HTMLParagraphElement>('profil-fin-score');
+    const finReponse = chercher<HTMLParagraphElement>('profil-fin-reponse');
+    const boutonPartager = chercher<HTMLButtonElement>('profil-partager');
+
+    const joueursParId = new Map<number, Joueur>(donnees.joueurs.map((j) => [j[0], j]));
+    type Entree = { id: number; nom: string; debut: string; cle: string };
+    const tousJoueurs: Entree[] = donnees.joueurs.map((j) => ({
+      id: j[0], nom: j[1], debut: j[8], cle: normaliser(j[1]),
+    }));
+    const parCle = new Map(tousJoueurs.map((j) => [j.cle, j]));
+
+    const { numero, index } = jourDuJeu(donnees.date_debut, donnees.profils.length);
+    const profil = donnees.profils[index];
+    const joueur = joueursParId.get(profil[0])!;
+    const cleStockage = `extrapass:profil:${numero}`;
+    let etat: Etat = lireEtat(cleStockage) ?? { indices: 1, essais: [], fin: null };
+    if (etat.essais.length >= NB_ESSAIS && !etat.fin) etat.fin = 'perdu';
+
+    const sauver = () => ecrireEtat(cleStockage, etat);
+    const essaisTotaux = () => etat.essais.length + (etat.fin === 'gagne' ? 1 : 0);
+
+    const afficherIndices = () => {
+      const montres = etat.fin ? NB_INDICES : etat.indices;
+      listeIndices.replaceChildren();
+      for (let n = 1; n <= montres; n++) {
+        const info = indice(lang, joueur, profil, n);
+        const li = document.createElement('li');
+        li.className = 'indice' + (n > etat.indices ? ' apres' : '');
+        const num = document.createElement('span');
+        num.className = 'indice-num';
+        num.textContent = String(n);
+        const corps = document.createElement('div');
+        const titre = document.createElement('span');
+        titre.className = 'indice-titre';
+        titre.textContent = info.titre;
+        const valeur = document.createElement('p');
+        valeur.className = 'indice-valeur';
+        valeur.textContent = info.valeur;
+        corps.append(titre, valeur);
+        li.append(num, corps);
+        listeIndices.append(li);
+      }
+    };
+
+    const afficherCompteurs = () => {
+      numeroEl.textContent = lang === 'fr' ? `${t.titre} n° ${numero}` : `${t.titre} #${numero}`;
+      compteurIndices.textContent = t.indicesOuverts(etat.indices);
+      compteurEssais.textContent = t.essaisUtilises(essaisTotaux());
+      if (etat.indices >= NB_INDICES || etat.fin) {
+        boutonSuivant.disabled = true;
+        boutonSuivant.textContent = t.tousOuvets;
+      } else {
+        boutonSuivant.disabled = false;
+        boutonSuivant.textContent = t.suivant(etat.indices + 1);
+      }
+    };
+
+    const afficherTentatives = () => {
+      tentatives.replaceChildren();
+      for (const id of etat.essais) {
+        const li = document.createElement('li');
+        const nom = joueursParId.get(id)?.[1] ?? '?';
+        li.textContent = `${nom} ✗`;
+        tentatives.append(li);
+      }
+    };
+
+    const afficherFin = () => {
+      if (!etat.fin) {
+        fin.hidden = true;
+        zoneJeu.hidden = false;
+        return;
+      }
+      zoneJeu.hidden = true;
+      fin.hidden = false;
+      const points = nombre(lang, profil[5], 1);
+      const rebonds = nombre(lang, profil[6], 1);
+      const passes = nombre(lang, profil[7], 1);
+      finTitre.textContent = etat.fin === 'gagne' ? t.gagne(joueur[1]) : t.perdu(joueur[1]);
+      finScore.textContent = etat.fin === 'gagne'
+        ? t.scoreGagne(etat.indices, essaisTotaux())
+        : t.scorePerdu;
+      const stats = `${points} pts · ${rebonds} ${lang === 'fr' ? 'rbds' : 'rebs'} · ${passes} ${lang === 'fr' ? 'pds' : 'asts'} · TS ${pct(lang, profil[8])}`;
+      finReponse.textContent = `${profil[3]} · ${profil[1]} · ${stats}`;
+      boutonPartager.textContent = t.partager;
+    };
+
+    const afficherTout = () => {
+      afficherIndices();
+      afficherCompteurs();
+      afficherTentatives();
+      afficherFin();
+    };
+
+    // --- Recherche et propositions ---
+    let suggestionsAffichees: Entree[] = [];
+    let actif = -1;
+    let selectionId: number | null = null;
+
+    const majActif = (options: HTMLElement[]) => {
+      options.forEach((option, i) => {
+        const choisi = i === actif;
+        option.classList.toggle('actif', choisi);
+        option.setAttribute('aria-selected', choisi ? 'true' : 'false');
+        if (choisi) {
+          champ.setAttribute('aria-activedescendant', option.id);
+          option.scrollIntoView({ block: 'nearest' });
+        }
+      });
+      if (actif < 0) champ.removeAttribute('aria-activedescendant');
+    };
+
+    const fermerSuggestions = () => {
+      suggestions.hidden = true;
+      suggestions.replaceChildren();
+      suggestionsAffichees = [];
+      actif = -1;
+      champ.setAttribute('aria-expanded', 'false');
+      champ.removeAttribute('aria-activedescendant');
+    };
+
+    const choisir = (entree: Entree) => {
+      champ.value = entree.nom;
+      selectionId = entree.id;
+      fermerSuggestions();
+      champ.focus();
+    };
+
+    const ouvrirSuggestions = () => {
+      const q = normaliser(champ.value);
+      selectionId = null;
+      if (!q) {
+        fermerSuggestions();
+        return;
+      }
+      const debut = tousJoueurs.filter((j) => j.cle.startsWith(q));
+      const dedans = tousJoueurs.filter((j) => !j.cle.startsWith(q) && j.cle.includes(q));
+      const resultats = [...debut, ...dedans].slice(0, 7);
+      if (resultats.length === 0) {
+        fermerSuggestions();
+        return;
+      }
+      suggestionsAffichees = resultats;
+      actif = -1;
+      suggestions.replaceChildren();
+      resultats.forEach((entree, i) => {
+        const li = document.createElement('li');
+        li.id = `profil-option-${i}`;
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', 'false');
+        const nom = document.createElement('span');
+        nom.textContent = entree.nom;
+        const debutSaison = document.createElement('span');
+        debutSaison.className = 'suggestion-debut';
+        debutSaison.textContent = entree.debut;
+        li.append(nom, debutSaison);
+        li.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          choisir(entree);
+        });
+        suggestions.append(li);
+      });
+      suggestions.hidden = false;
+      champ.setAttribute('aria-expanded', 'true');
+    };
+
+    champ.addEventListener('input', () => {
+      statut.textContent = '';
+      ouvrirSuggestions();
+    });
+    champ.addEventListener('focus', () => {
+      if (champ.value.trim()) ouvrirSuggestions();
+    });
+    champ.addEventListener('blur', () => setTimeout(fermerSuggestions, 120));
+    champ.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        fermerSuggestions();
+        return;
+      }
+      if (e.key === 'ArrowDown' && suggestions.hidden && champ.value.trim()) {
+        e.preventDefault();
+        ouvrirSuggestions();
+        return;
+      }
+      if (suggestions.hidden) return;
+      const options = Array.from(suggestions.querySelectorAll<HTMLElement>('[role="option"]'));
+      if (options.length === 0) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        actif = (actif + 1) % options.length;
+        majActif(options);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        actif = (actif - 1 + options.length) % options.length;
+        majActif(options);
+      } else if (e.key === 'Enter' && actif >= 0) {
+        e.preventDefault();
+        choisir(suggestionsAffichees[actif]);
+      }
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (etat.fin) return;
+      const q = normaliser(champ.value);
+      if (!q) {
+        statut.textContent = t.pasDansListe;
+        champ.focus();
+        return;
+      }
+      let cible: Entree | undefined;
+      if (selectionId !== null) {
+        const choisi = tousJoueurs.find((j) => j.id === selectionId);
+        if (choisi && choisi.cle === q) cible = choisi;
+      }
+      if (!cible && actif >= 0) cible = suggestionsAffichees[actif];
+      if (!cible) cible = parCle.get(q);
+      if (!cible) {
+        statut.textContent = t.pasDansListe;
+        champ.focus();
+        return;
+      }
+      if (etat.essais.includes(cible.id)) {
+        statut.textContent = t.dejaPropose;
+        return;
+      }
+      champ.value = '';
+      selectionId = null;
+      fermerSuggestions();
+      if (cible.id === joueur[0]) {
+        etat.fin = 'gagne';
+        statut.textContent = '';
+        sauver();
+        afficherTout();
+        boutonPartager.focus();
+      } else {
+        etat.essais.push(cible.id);
+        if (etat.essais.length >= NB_ESSAIS) {
+          etat.fin = 'perdu';
+          statut.textContent = '';
+        } else {
+          statut.textContent = t.faux(cible.nom);
+        }
+        sauver();
+        afficherTout();
+        if (!etat.fin) champ.focus();
+      }
+    });
+
+    boutonSuivant.addEventListener('click', () => {
+      if (etat.fin || etat.indices >= NB_INDICES) return;
+      etat.indices += 1;
+      sauver();
+      statut.textContent = '';
+      afficherTout();
+      if (!etat.fin && etat.indices >= NB_INDICES) champ.focus();
+    });
+
+    // --- Partage ---
+    const copier = async (texte: string) => {
+      try {
+        await navigator.clipboard.writeText(texte);
+        return true;
+      } catch {
+        const zone = document.createElement('textarea');
+        zone.value = texte;
+        zone.setAttribute('readonly', '');
+        zone.style.position = 'fixed';
+        zone.style.opacity = '0';
+        document.body.append(zone);
+        zone.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch {
+          ok = false;
+        }
+        zone.remove();
+        return ok;
+      }
+    };
+
+    let minuteur: number | undefined;
+    boutonPartager.addEventListener('click', async () => {
+      if (!etat.fin) return;
+      const url = new URL(lien, location.origin).href;
+      const resume = t.resume(etat.indices, essaisTotaux(), etat.fin === 'gagne');
+      const texte = t.partage(numero, carresScore(etat.indices, etat.fin === 'gagne'), resume, url);
+      const ok = await copier(texte);
+      boutonPartager.textContent = ok ? t.copie : t.partager;
+      window.clearTimeout(minuteur);
+      if (ok) {
+        minuteur = window.setTimeout(() => {
+          boutonPartager.textContent = t.partager;
+        }, 2000);
+      }
+    });
+
+    afficherTout();
+  }
+</script>
+
+<style>
+  .jeu { display: grid; gap: 32px; margin-top: 28px; }
+  @media (min-width: 920px) {
+    .jeu { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: 48px; }
+    .cote { position: sticky; top: 24px; }
+  }
+  .plateau { background: #fff; border: 1px solid var(--trait); border-radius: 12px; padding: 22px 24px; }
+  .entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; padding-bottom: 14px; border-bottom: 1px solid var(--trait); }
+  .numero { font: 800 26px/1.1 var(--titre); color: var(--bleu); }
+  .compteurs { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; font-weight: 600; color: var(--gris); }
+  .indices { list-style: none; margin: 18px 0 16px; padding: 0; display: grid; gap: 12px; }
+  :global(.indice) { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; background: var(--fond); border: 1px solid var(--trait); border-radius: 8px; padding: 12px 14px; }
+  :global(.indice.apres) { background: #fff; }
+  :global(.indice-num) { width: 28px; height: 28px; border-radius: 50%; background: var(--bleu); color: #fff; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+  :global(.indice-titre) { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gris); }
+  :global(.indice-valeur) { margin: 3px 0 0; font-size: 18px; font-weight: 600; line-height: 1.35; max-width: none; }
+  .btn { min-height: 48px; padding: 0 20px; border: 2px solid var(--bleu); border-radius: 6px; background: var(--bleu); color: #fff; font: 700 17px Barlow, system-ui, sans-serif; cursor: pointer; }
+  .btn:hover { background: var(--encre); border-color: var(--encre); }
+  .btn.secondaire { background: #fff; color: var(--encre); border-color: var(--trait); }
+  .btn.secondaire:hover { background: var(--jaune); border-color: var(--encre); color: var(--encre); }
+  .btn:disabled { opacity: 0.55; cursor: default; background: var(--fond); color: var(--gris); border-color: var(--trait); }
+  .devinette { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .recherche { position: relative; flex: 1 1 240px; min-width: 0; }
+  input { width: 100%; height: 52px; padding: 0 14px; border: 2px solid var(--encre); border-radius: 6px; background: #fff; color: var(--encre); font: 600 18px Barlow, system-ui, sans-serif; }
+  .suggestions { position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none; background: #fff; border: 1px solid var(--trait); border-radius: 8px; box-shadow: 0 8px 24px rgba(16, 20, 38, 0.14); max-height: 300px; overflow-y: auto; }
+  .suggestions :global(li) { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+  .suggestions :global(li:hover), .suggestions :global(li.actif) { background: var(--jaune); }
+  :global(.suggestion-debut) { font-size: 13px; font-weight: 500; color: var(--gris); white-space: nowrap; }
+  .statut { min-height: 1.5em; margin: 12px 0 0; font-weight: 600; max-width: none; }
+  .tentatives { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tentatives :global(li) { background: var(--fond); border: 1px solid var(--trait); border-radius: 999px; padding: 3px 10px; font-size: 14px; color: var(--gris); }
+  .fin { margin-top: 18px; border-top: 1px solid var(--trait); padding-top: 16px; }
+  .fin h2 { margin: 0 0 4px; font-size: 28px; }
+  .fin-reponse { font-weight: 600; margin-bottom: 12px; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  .cote h2 { margin-top: 0; font-size: 24px; }
+  .cote section + section { margin-top: 28px; }
+  .cote ol { margin: 0 0 12px; padding-left: 20px; }
+  .cote li { margin-bottom: 8px; }
+  .liens { margin: 0; padding-left: 18px; }
+  .liens li { margin-bottom: 6px; }
+  @media (max-width: 520px) {
+    .plateau { padding: 16px; }
+    .numero { font-size: 22px; }
+    :global(.indice-valeur) { font-size: 17px; }
+    .btn { width: 100%; }
+    .devinette .recherche { flex-basis: 100%; }
+  }
+</style>

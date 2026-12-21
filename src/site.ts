@@ -13,8 +13,11 @@ export const ROUTES = {
   accueil: { en: '', fr: 'fr/' },
   glossaire: { en: 'glossary/', fr: 'fr/glossaire/' },
   'true-shooting': { en: 'glossary/true-shooting/', fr: 'fr/glossaire/true-shooting/' },
+  efg: { en: 'glossary/effective-field-goal/', fr: 'fr/glossaire/efg/' },
+  per: { en: 'glossary/player-efficiency-rating/', fr: 'fr/glossaire/per/' },
   analyses: { en: 'analysis/', fr: 'fr/analyses/' },
   'mi-distance': { en: 'analysis/midrange-shot/', fr: 'fr/analyses/tir-mi-distance/' },
+  jeu: { en: 'game/', fr: 'fr/jeu/' },
   legal: { en: 'legal/', fr: 'fr/mentions-legales/' },
 } as const;
 export type Page = keyof typeof ROUTES;
@@ -30,6 +33,7 @@ export const TEXTES = {
     rubriques: 'Rubriques',
     glossaire: 'Glossaire',
     analyses: 'Analyses',
+    jeu: 'Jeu',
     langue: 'Langue',
     nomLangue: 'Français',
     sousTitre: 'glossaire, calculateurs et analyses NBA',
@@ -45,6 +49,7 @@ export const TEXTES = {
     rubriques: 'Sections',
     glossaire: 'Glossary',
     analyses: 'Analysis',
+    jeu: 'Game',
     langue: 'Language',
     nomLangue: 'English',
     sousTitre: 'NBA stats glossary, calculators and analysis',
@@ -58,7 +63,16 @@ export const TEXTES = {
 };
 
 // Ajoute une ligne ici (et la page dans les deux langues) pour qu'elle apparaisse dans l'accueil et les rubriques.
-export const PAGES: { page: Page; rubrique: 'glossaire' | 'analyses'; titre: Record<Lang, string>; resume: Record<Lang, string> }[] = [
+export const PAGES: { page: Page; rubrique: 'glossaire' | 'analyses' | 'jeu'; titre: Record<Lang, string>; resume: Record<Lang, string> }[] = [
+  {
+    page: 'jeu',
+    rubrique: 'jeu',
+    titre: { fr: 'Le Profil, le jeu quotidien', en: 'The Stat Sheet, the daily game' },
+    resume: {
+      fr: 'Un joueur et une saison cachés, six indices statistiques. Moins tu en ouvres, mieux c’est.',
+      en: 'A hidden player and season, six stat clues. The fewer you open, the better.',
+    },
+  },
   {
     page: 'true-shooting',
     rubrique: 'glossaire',
@@ -66,6 +80,24 @@ export const PAGES: { page: Page; rubrique: 'glossaire' | 'analyses'; titre: Rec
     resume: {
       fr: 'L’efficacité au tir, lancers francs compris. Avec un calculateur pour mesurer la tienne.',
       en: 'Shooting efficiency that counts free throws too. Comes with a calculator to check your own.',
+    },
+  },
+  {
+    page: 'efg',
+    rubrique: 'glossaire',
+    titre: { fr: 'Effective Field Goal (eFG%)', en: 'Effective Field Goal (eFG%)' },
+    resume: {
+      fr: 'L’efficacité au tir qui donne aux 3 points leur vraie valeur, sans les lancers francs.',
+      en: 'Shooting efficiency that gives 3-pointers their true weight, without free throws.',
+    },
+  },
+  {
+    page: 'per',
+    rubrique: 'glossaire',
+    titre: { fr: 'Player Efficiency Rating (PER)', en: 'Player Efficiency Rating (PER)' },
+    resume: {
+      fr: 'Une note par minute qui résume la production de box score, avec ses biais.',
+      en: 'A per-minute box-score rating, with a few important blind spots.',
     },
   },
   {

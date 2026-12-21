@@ -62,6 +62,7 @@ const ici = (p: Page) => (Astro.url.pathname.startsWith(adresse(p, lang)) ? 'pag
       <nav class="rubriques" aria-label={t.rubriques}>
         <a href={adresse('glossaire', lang)} aria-current={ici('glossaire')}>{t.glossaire}</a>
         <a href={adresse('analyses', lang)} aria-current={ici('analyses')}>{t.analyses}</a>
+        <a href={adresse('jeu', lang)} aria-current={ici('jeu')}>{t.jeu}</a>
       </nav>
       <nav class="langues" aria-label={t.langue}>
         {LANGUES.map((l, i) => <>

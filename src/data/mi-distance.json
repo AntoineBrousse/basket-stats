@@ -11,7 +11,7 @@
   "trois_par_equipe_et_par_match": { "avant": 12.7, "apres": 37.0 },
   "plus_gros_volume_apres": { "joueur": "DeMar DeRozan", "tirs": 487 },
   "plus_gros_volume_avant": { "joueur": "Michael Jordan", "tirs": 1101 },
-  "plus_efficace_apres": { "joueur": "Shai Gilgeous-Alexander", "reussite": 54.9, "points_par_tir": 1.10 },
+  "plus_efficace_apres": { "joueur": "Shai Gilgeous-Alexander", "joueur_id": 1628983, "reussite": 54.9, "points_par_tir": 1.10 },
   "houston": {
     "coupe": 2012,
     "plus_bas": 2018,
@@ -40,18 +40,18 @@
     "griffin": { "joueur": "Blake Griffin", "mi": [34.1, 7.9], "trois": [3.2, 38.9] }
   },
   "debutants": [{ "an": 2000, "part": 37.4 }, { "an": 2024, "part": 6.9 }],
-  "derozan": { "part_de_ses_tirs": 48.5, "reussite": 47.6, "equipe_en_tete_depuis": 2018, "saisons_de_suite": 9 },
+  "derozan": { "joueur_id": 201942, "part_de_ses_tirs": 48.5, "reussite": 47.6, "equipe_en_tete_depuis": 2018, "saisons_de_suite": 9 },
   "dix_plus_gros_volumes_apres": [
-    { "joueur": "DeMar DeRozan", "equipe": "SAC", "tentatives": 487, "reussite": 47.6, "part": 48.5 },
-    { "joueur": "Kevin Durant", "equipe": "HOU", "tentatives": 419, "reussite": 48.2, "part": 30.5 },
-    { "joueur": "Brandon Ingram", "equipe": "TOR", "tentatives": 418, "reussite": 47.1, "part": 32.5 },
-    { "joueur": "Jaylen Brown", "equipe": "BOS", "tentatives": 366, "reussite": 41.3, "part": 23.7 },
-    { "joueur": "Shai Gilgeous-Alexander", "equipe": "OKC", "tentatives": 355, "reussite": 54.9, "part": 26.9 },
-    { "joueur": "Devin Booker", "equipe": "PHX", "tentatives": 325, "reussite": 45.8, "part": 27.1 },
-    { "joueur": "Jalen Brunson", "equipe": "NYK", "tentatives": 313, "reussite": 50.2, "part": 21.2 },
-    { "joueur": "Jamal Murray", "equipe": "DEN", "tentatives": 266, "reussite": 45.5, "part": 19.6 },
-    { "joueur": "Kawhi Leonard", "equipe": "LAC", "tentatives": 261, "reussite": 46.4, "part": 20.7 },
-    { "joueur": "Cooper Flagg", "equipe": "DAL", "tentatives": 242, "reussite": 38.0, "part": 20.3 }
+    { "joueur": "DeMar DeRozan", "equipe": "SAC", "equipe_id": 1610612758, "tentatives": 487, "reussite": 47.6, "part": 48.5 },
+    { "joueur": "Kevin Durant", "equipe": "HOU", "equipe_id": 1610612745, "tentatives": 419, "reussite": 48.2, "part": 30.5 },
+    { "joueur": "Brandon Ingram", "equipe": "TOR", "equipe_id": 1610612761, "tentatives": 418, "reussite": 47.1, "part": 32.5 },
+    { "joueur": "Jaylen Brown", "equipe": "BOS", "equipe_id": 1610612738, "tentatives": 366, "reussite": 41.3, "part": 23.7 },
+    { "joueur": "Shai Gilgeous-Alexander", "equipe": "OKC", "equipe_id": 1610612760, "tentatives": 355, "reussite": 54.9, "part": 26.9 },
+    { "joueur": "Devin Booker", "equipe": "PHX", "equipe_id": 1610612756, "tentatives": 325, "reussite": 45.8, "part": 27.1 },
+    { "joueur": "Jalen Brunson", "equipe": "NYK", "equipe_id": 1610612752, "tentatives": 313, "reussite": 50.2, "part": 21.2 },
+    { "joueur": "Jamal Murray", "equipe": "DEN", "equipe_id": 1610612743, "tentatives": 266, "reussite": 45.5, "part": 19.6 },
+    { "joueur": "Kawhi Leonard", "equipe": "LAC", "equipe_id": 1610612746, "tentatives": 261, "reussite": 46.4, "part": 20.7 },
+    { "joueur": "Cooper Flagg", "equipe": "DAL", "equipe_id": 1610612742, "tentatives": 242, "reussite": 38.0, "part": 20.3 }
   ],
   "saison_en_cours": { "an": 2026, "date": "2026-12-18", "matchs": 410, "part_ligue": 10.14, "meneur_reussite": 41.9 },
   "money_time": { "an": 2025, "part": 12.3, "reste": 10.0, "depuis": 2018, "points_par_tir": { "mi": 0.79, "trois": 0.96 } },

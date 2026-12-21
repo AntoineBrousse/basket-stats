@@ -1,0 +1,56 @@
+---
+// Calculateur d'eFG%, le même dans les deux langues (seuls les textes changent).
+import donnees from '../data/efg.json';
+import { affiche, joueurProche, verdict } from '../efg';
+import type { Lang } from '../site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = donnees.calculateur;
+const textes = {
+  fr: { titre: 'Calcule le tien', sous: 'Sur un match ou sur toute une saison.', reussis: 'Tirs réussis', trois: '3 pts réussis', tentes: 'Tirs tentés' },
+  en: { titre: 'Calculate yours', sous: 'For a single game or a full season.', reussis: 'FGM', trois: '3PM', tentes: 'FGA' },
+}[lang];
+---
+<form class="calcul" id="efg-calc" data-lang={lang}>
+  <h2 id="calc">{textes.titre}</h2>
+  <p>{textes.sous}</p>
+  <div class="champs">
+    <label>{textes.reussis}<input name="fgm" type="number" min="0" step="1" inputmode="numeric" value={d.reussis} /></label>
+    <label>{textes.trois}<input name="tpm" type="number" min="0" step="1" inputmode="numeric" value={d.trois} /></label>
+    <label>{textes.tentes}<input name="fga" type="number" min="0" step="1" inputmode="numeric" value={d.tentes} /></label>
+  </div>
+  <output for="fgm tpm fga" aria-live="polite">
+    <strong>{affiche(lang, d.reussis, d.trois, d.tentes)}</strong>
+    <span class="verdict">{verdict(lang, d.reussis, d.trois, d.tentes)}</span>
+    <span class="joueur">{joueurProche(lang, d.reussis, d.trois, d.tentes)}</span>
+  </output>
+</form>
+<script>
+  import { affiche, joueurProche, verdict } from '../efg';
+  import type { Lang } from '../format';
+  const f = document.querySelector<HTMLFormElement>('#efg-calc');
+  if (f) {
+    const lang = (f.dataset.lang === 'fr' ? 'fr' : 'en') as Lang;
+    const n = (nom: string) => Math.max(0, Number((f.elements.namedItem(nom) as HTMLInputElement).value) || 0);
+    const calcul = () => {
+      const fgm = n('fgm'), tpm = n('tpm'), fga = n('fga');
+      f.querySelector('strong')!.textContent = affiche(lang, fgm, tpm, fga);
+      f.querySelector('.verdict')!.textContent = verdict(lang, fgm, tpm, fga);
+      f.querySelector('.joueur')!.textContent = joueurProche(lang, fgm, tpm, fga);
+    };
+    f.addEventListener('input', calcul);
+    f.addEventListener('submit', (e) => { e.preventDefault(); calcul(); });
+    calcul();
+  }
+</script>
+<style>
+  .calcul { background: var(--bleu); color: #fff; border-radius: 10px; padding: 28px; margin-bottom: 20px; }
+  .calcul h2 { margin: 0 0 4px; font-size: 32px; }
+  .champs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }
+  label { flex: 1 1 110px; font-weight: 600; }
+  input { display: block; width: 100%; height: 52px; margin-top: 6px; padding: 0 12px; border: 2px solid var(--encre); border-radius: 6px; background: #fff; color: var(--encre); font: 700 26px var(--titre); }
+  output { display: block; margin-top: 28px; }
+  strong { display: block; font: 800 clamp(80px, 10vw, 112px)/0.9 var(--titre); color: var(--jaune); }
+  .verdict { display: block; margin-top: 12px; font-weight: 600; font-size: 19px; }
+  .joueur { display: block; margin-top: 6px; min-height: 1.5em; font-size: 16px; color: rgba(255, 255, 255, 0.88); }
+</style>

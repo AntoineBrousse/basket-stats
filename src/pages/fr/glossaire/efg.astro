@@ -1,0 +1,83 @@
+---
+import Page from '../../../layouts/Page.astro';
+import CalculEFG from '../../../components/CalculEFG.astro';
+import Reperes from '../../../components/Reperes.astro';
+import donnees from '../../../data/efg.json';
+import { effectiveFG, fieldGoalPct } from '../../../efg';
+import { nombre, pct } from '../../../format';
+import { adresse } from '../../../site';
+
+const n = (v: number, d = 0) => nombre('fr', v, d);
+const p = (v: number, d = 1) => pct('fr', v, d);
+
+const { reperes: r, duel } = donnees;
+const curry = duel.curry;
+const derozan = duel.derozan;
+
+const paliers = [
+  { valeur: `< ${p(r.bas, 0)}`, label: 'Faible' },
+  { valeur: p(r.moyenne), label: `Moyenne NBA (${donnees.saison})`, accent: true },
+  { valeur: `≥ ${p(r.haut)}`, label: 'Très efficace (top 25 %)' },
+  { valeur: `≥ ${p(r.elite)}`, label: 'Élite (top 10 %)' },
+];
+
+const description = 'L’eFG% (Effective Field Goal) mesure l’efficacité au tir en donnant aux 3 points leur vraie valeur, sans les lancers francs. Définition, formule et calculateur.';
+---
+<Page lang="fr" page="efg" titre="Effective Field Goal (eFG%) : définition, formule et calcul" description={description}
+  donnees={{ '@type': 'DefinedTerm', name: 'Effective Field Goal Percentage', termCode: 'eFG%', description }}>
+  <div class="fiche">
+    <div class="haut">
+      <h1>Effective Field Goal (eFG%)</h1>
+      <p class="chapo">L’Effective Field Goal (eFG%, pourcentage au tir ajusté) mesure l’efficacité au tir en tenant compte d’une règle simple : un tir à 3 points rapporte plus qu’un tir à 2 points.</p>
+      <p>Contrairement au pourcentage classique (<strong>FG%</strong>), qui compte tous les paniers de la même façon, l’eFG% donne un bonus à chaque 3 points réussi. Il répond à une question directe : combien de points ce joueur produit-il par tir tenté, sans compter les lancers francs ?</p>
+      <h2>La formule</h2>
+      <p class="formule">(tirs réussis + {n(0.5, 1)} × 3 points réussis) ÷ tirs tentés</p>
+      <p class="note">Sur les feuilles de stats en anglais : <strong>FGM</strong> (tirs réussis), <strong>3PM</strong> (3 points réussis) et <strong>FGA</strong> (tirs tentés).</p>
+    </div>
+
+    <section aria-labelledby="calc">
+      <CalculEFG lang="fr" />
+      <Reperes
+        titre="Comment lire le chiffre ?"
+        note={`Repères sur la saison NBA ${donnees.saison}.`}
+        paliers={paliers}
+      />
+      <p>À lire ensuite : <a href={adresse('true-shooting', 'fr')}>le True Shooting (qui ajoute les lancers francs)</a> · <a href={adresse('per', 'fr')}>le PER, la production par minute</a>.</p>
+    </section>
+
+    <div class="suite">
+      <h2>Pourquoi {n(0.5, 1)} ?</h2>
+      <p>Un panier à 3 points vaut {n(50)} % de points en plus qu’un panier à 2 points ({n(3)} contre {n(2)}). Dans la formule, chaque panier vaut {n(1)}, et on ajoute {n(0.5, 1)} de plus pour chaque tir à 3 points réussi : il compte donc pour {n(1.5, 1)} panier.</p>
+      <p>Sur {n(10)} tirs, un joueur à {n(4)} sur {n(10)} uniquement à 3 points marque {n(12)} points : son eFG% est de {p(effectiveFG(4, 4, 10)!, 0)}. Un joueur à {n(5)} sur {n(10)} uniquement à 2 points marque {n(10)} points : son eFG% est de {p(effectiveFG(5, 0, 10)!, 0)}.</p>
+
+      <h2>Pourquoi ne pas juste regarder le FG% ?</h2>
+      <p>Parce que le pourcentage au tir classique met tous les paniers sur le même plan. Sur notre exemple à {n(10)} tirs, il avantage le joueur à {n(5)} sur {n(10)} à 2 points, alors que celui qui tire à 3 points a marqué deux points de plus sur le même nombre de tirs.</p>
+
+      <h2>Un exemple en NBA</h2>
+      <p>En {donnees.saison}, {derozan.joueur} réussit une plus grande part de ses tirs que {curry.joueur}. Mais une fois les 3 points revalorisés, l’écart s’inverse.</p>
+      <div class="duel">
+        <div>
+          <h3>{curry.joueur}</h3>
+          <p>{p(fieldGoalPct(curry.reussis, curry.tentes)!)} au tir → <strong>{p(effectiveFG(curry.reussis, curry.trois, curry.tentes)!)} eFG%</strong></p>
+        </div>
+        <div>
+          <h3>{derozan.joueur}</h3>
+          <p>{p(fieldGoalPct(derozan.reussis, derozan.tentes)!)} au tir → <strong>{p(effectiveFG(derozan.reussis, derozan.trois, derozan.tentes)!)} eFG%</strong></p>
+        </div>
+      </div>
+      <p>À nombre de tirs égal, Curry rapporte nettement plus de points par possession parce qu’une grande partie de ses paniers vient de derrière l’arc.</p>
+
+      <h2>Ce que l’eFG% ne dit pas</h2>
+      <p>Il ignore les lancers francs : un attaquant qui provoque beaucoup de fautes produit plus de points que son eFG% ne le montre. Pour tout compter, il faut regarder le <a href={adresse('true-shooting', 'fr')}>True Shooting (TS%)</a>.</p>
+      <p>Il ignore aussi la difficulté des tirs et qui les crée. Un pivot qui ne prend que des dunks près du cercle aura presque toujours un meilleur eFG% que le meneur qui lui fait la passe.</p>
+
+      <h2>Au prochain match</h2>
+      <p>Si un shooteur finit à {n(4)} sur {n(10)} à 3 points pendant qu’un intérieur est à {n(5)} sur {n(10)} près du cercle, le premier paraît moins adroit sur la feuille de stats mais vient pourtant d’être plus rentable.</p>
+
+      <div class="liens-fiche">
+        <p class="note">Source : NBA.com (saison régulière {donnees.saison}).</p>
+        <p>Sur le même thème : <a href={adresse('true-shooting', 'fr')}>True Shooting (TS%)</a> · <a href={adresse('mi-distance', 'fr')}>Pourquoi le tir à mi-distance a presque disparu</a></p>
+      </div>
+    </div>
+  </div>
+</Page>

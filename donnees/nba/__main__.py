@@ -6,6 +6,7 @@
     uv run python -m nba vues                           # recrée nba.duckdb (vues sur les Parquet)
     uv run python -m nba tests
     uv run python -m nba exemples                       # les questions d'exemple (exemples.sql)
+    uv run python -m nba jeu                            # les données du jeu quotidien (src/data/jeu.json)
 
 Relancer ne retélécharge rien : les fichiers GitHub et les réponses NBA.com sont gardés
 dans donnees-brutes/. Seule `maj` redemande à NBA.com ce qui change pendant la saison.
@@ -16,7 +17,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import cinq, tests, vues
+from . import cinq, jeu, tests, vues
 from .config import DUCKDB, PREMIERE_SAISON, PREMIERE_SAISON_DETAIL, SAISON_EN_COURS, saison_txt
 from .stockage import connexion
 from .tables import actions, boxscores, duels, possessions, referentiels, tirs, tracking
@@ -88,6 +89,7 @@ def main(argv=None):
     sous.add_parser("vues")
     sous.add_parser("tests")
     sous.add_parser("exemples")
+    sous.add_parser("jeu")
     args = p.parse_args(argv)
 
     if args.commande == "construire":
@@ -101,6 +103,8 @@ def main(argv=None):
         sys.exit(0 if tests.lancer() else 1)
     elif args.commande == "exemples":
         exemples()
+    elif args.commande == "jeu":
+        jeu.construire()
 
 
 if __name__ == "__main__":

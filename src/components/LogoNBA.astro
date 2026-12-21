@@ -1,0 +1,11 @@
+---
+interface Props {
+  equipeId: number;
+  equipe: string;
+  lang: 'en' | 'fr';
+}
+const { equipeId, equipe, lang } = Astro.props;
+const source = `https://cdn.nba.com/logos/nba/${equipeId}/primary/L/logo.svg`;
+const alt = lang === 'fr' ? `Logo des ${equipe}` : `${equipe} logo`;
+---
+<img class="logo-nba" src={source} width="28" height="28" alt={alt} loading="lazy" />

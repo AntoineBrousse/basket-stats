@@ -1,9 +1,31 @@
 """Tables `joueurs` et `equipes` (une seule saison de fichier chacune)."""
 
-from nba_api.stats.endpoints import franchisehistory, playerindex
+import pandas as pd
+import requests
+from nba_api.stats.endpoints import commonplayerinfo, franchisehistory, playerindex
 
 from ..sources import nbacom
 from ..stockage import connexion, ecrire, motif
+
+
+def _biographies(joueur_ids: list[int], rafraichir: bool) -> pd.DataFrame:
+    lignes = []
+    for i, joueur_id in enumerate(joueur_ids, 1):
+        try:
+            reponse = nbacom.stats(
+                commonplayerinfo.CommonPlayerInfo,
+                str(joueur_id),
+                rafraichir=rafraichir,
+                player_id=joueur_id,
+            )
+            biographies = nbacom.tableau(reponse, "CommonPlayerInfo")
+            if not biographies.empty:
+                lignes.append(biographies.iloc[0].to_dict())
+        except (requests.RequestException, ValueError, IndexError, KeyError) as e:
+            print(f"  joueur {joueur_id} : biographie indisponible ({type(e).__name__})")
+        if i % 500 == 0:
+            print(f"  biographies : {i}/{len(joueur_ids)}", flush=True)
+    return pd.DataFrame(lignes)
 
 
 def construire(rafraichir: bool = False) -> dict[str, int]:
@@ -12,6 +34,15 @@ def construire(rafraichir: bool = False) -> dict[str, int]:
         nbacom.stats(playerindex.PlayerIndex, "historique", rafraichir=rafraichir, historical_nullable=1)
     )
     con.register("idx", index)
+    joueur_ids = [
+        ligne[0]
+        for ligne in con.execute(
+            f"SELECT DISTINCT joueur_id FROM '{motif('stats_match')}' ORDER BY joueur_id"
+        ).fetchall()
+    ]
+    print(f"  biographies à vérifier : {len(joueur_ids)}")
+    biographies = _biographies(joueur_ids, rafraichir)
+    con.register("bios", biographies)
     franchises = nbacom.stats(franchisehistory.FranchiseHistory, "toutes", rafraichir=rafraichir)
     periodes = []
     for rs in franchises["resultSets"]:
@@ -43,10 +74,17 @@ def construire(rafraichir: bool = False) -> dict[str, int]:
                nullif(i.COUNTRY, '') AS pays, nullif(i.COLLEGE, '') AS universite,
                i.DRAFT_YEAR::INTEGER AS draft_annee, i.DRAFT_ROUND::INTEGER AS draft_tour,
                i.DRAFT_NUMBER::INTEGER AS draft_rang,
-               c.premiere_saison, c.derniere_saison, c.matchs_saison
+               c.premiere_saison, c.derniere_saison, c.matchs_saison,
+               try_cast(substr(b.BIRTHDATE, 1, 10) AS DATE) AS date_naissance,
+               nullif(b.JERSEY, '') AS maillot,
+               try_cast(b.SEASON_EXP AS INTEGER) AS experience_saison,
+               nullif(b.POSITION, '') AS poste_detail,
+               'https://cdn.nba.com/headshots/nba/latest/1040x760/' ||
+               c.joueur_id::VARCHAR || '.png' AS portrait_url
         FROM carriere c
         LEFT JOIN idx i ON i.PERSON_ID = c.joueur_id
         LEFT JOIN noms n ON n.joueur_id = c.joueur_id
+        LEFT JOIN bios b ON b.PERSON_ID = c.joueur_id
         ORDER BY c.joueur_id
         """,
         "joueurs",
@@ -69,7 +107,9 @@ def construire(rafraichir: bool = False) -> dict[str, int]:
         fr AS (SELECT * FROM fr1 UNION ALL SELECT * FROM fr2)
         SELECT r.equipe_id, min(r.annee) AS annee_debut, max(r.annee) AS annee_fin,
                any_value(r.sigle) AS sigle, any_value(r.nom_complet) AS nom_complet,
-               any_value(f.TEAM_CITY) AS ville, any_value(f.TEAM_NAME) AS nom
+               any_value(f.TEAM_CITY) AS ville, any_value(f.TEAM_NAME) AS nom,
+               'https://cdn.nba.com/logos/nba/' || r.equipe_id::VARCHAR ||
+               '/primary/L/logo.svg' AS logo_url
         FROM ruptures r
         LEFT JOIN fr f ON f.TEAM_ID = r.equipe_id
              AND r.annee BETWEEN f.START_YEAR::INTEGER AND f.END_YEAR::INTEGER

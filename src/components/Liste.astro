@@ -1,6 +1,6 @@
 ---
 import { PAGES, adresse, type Lang } from '../site';
-interface Props { lang: Lang; rubrique?: 'glossaire' | 'analyses' }
+interface Props { lang: Lang; rubrique?: 'glossaire' | 'analyses' | 'jeu' }
 const { lang, rubrique } = Astro.props;
 const pages = PAGES.filter((p) => !rubrique || p.rubrique === rubrique);
 ---
