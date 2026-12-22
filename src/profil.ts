@@ -10,12 +10,12 @@ export type Profil = [number, string, string, string, number, number, number, nu
 export interface Donnees {
   source: string;
   date_debut: string;
+  programme: number[]; // index du profil de chaque jour, à partir de date_debut
   joueurs: Joueur[];
   profils: Profil[];
 }
 
-export const NB_INDICES = 6;
-export const NB_ESSAIS = 8;
+export const NB_INDICES = 6; // et autant d'essais : une erreur ouvre l'indice suivant
 
 export const normaliser = (texte: string) =>
   texte
@@ -25,6 +25,25 @@ export const normaliser = (texte: string) =>
     .replace(/[.'’]/g, '')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
+
+// Joueurs à suggérer pour une saisie : ceux dont c'est le nom de famille, puis les débuts de mot, puis le reste.
+// Toujours par ordre alphabétique : l'ordre des données ne doit jamais trahir le calendrier.
+export const suggerer = <T extends { cle: string }>(joueurs: T[], saisie: string, max = 20): T[] => {
+  const q = normaliser(saisie);
+  if (!q) return [];
+  const rang = (cle: string) => {
+    const famille = cle.replace(/ (jr|sr|ii|iii|iv)$/, '').replace(/^\S+ /, '');
+    if (famille === q) return 0;
+    if (` ${cle}`.includes(` ${q}`)) return 1;
+    return cle.includes(q) ? 2 : 3;
+  };
+  return joueurs
+    .map((joueur) => ({ joueur, rang: rang(joueur.cle) }))
+    .filter((r) => r.rang < 3)
+    .sort((a, b) => a.rang - b.rang || a.joueur.cle.localeCompare(b.joueur.cle))
+    .slice(0, max)
+    .map((r) => r.joueur);
+};
 
 // Date du jour à Paris (AAAA-MM-JJ), pour que tout le monde bascule en même temps.
 export const dateParis = (maintenant = new Date()) => {
@@ -38,7 +57,7 @@ export const dateParis = (maintenant = new Date()) => {
   return `${morceau('year')}-${morceau('month')}-${morceau('day')}`;
 };
 
-// Numéro du jour (1 = date_debut) et index du profil du jour dans la liste.
+// Numéro du jour (1 = date_debut) et index dans le calendrier, qui repart du début une fois fini.
 export const jourDuJeu = (dateDebut: string, total: number, maintenant = new Date()) => {
   const [a1, m1, j1] = dateDebut.split('-').map(Number);
   const [a2, m2, j2] = dateParis(maintenant).split('-').map(Number);
@@ -147,6 +166,70 @@ export const draft = (lang: Lang, d: Draft) => {
 export const portrait = (joueurId: number) =>
   `https://cdn.nba.com/headshots/nba/latest/260x190/${joueurId}.png`;
 
+// Identifiants NBA utilisés par les logos officiels du CDN, qui ne donne que le logo d'aujourd'hui.
+// Les équipes qui ont changé de nom (Seattle, Vancouver, New Jersey…) n'en ont donc pas ici.
+const LOGOS_EQUIPE: Record<string, number> = {
+  ATL: 1610612737,
+  BOS: 1610612738,
+  BKN: 1610612751,
+  BRK: 1610612751,
+  CHA: 1610612766,
+  CHH: 1610612766,
+  CHI: 1610612741,
+  CHO: 1610612766,
+  CLE: 1610612739,
+  DAL: 1610612742,
+  DEN: 1610612743,
+  DET: 1610612765,
+  GSW: 1610612744,
+  GOS: 1610612744,
+  HOU: 1610612745,
+  IND: 1610612754,
+  LAC: 1610612746,
+  LAL: 1610612747,
+  MEM: 1610612763,
+  MIA: 1610612748,
+  MIL: 1610612749,
+  MIN: 1610612750,
+  NOP: 1610612740,
+  NYK: 1610612752,
+  OKC: 1610612760,
+  ORL: 1610612753,
+  PHI: 1610612755,
+  PHL: 1610612755,
+  PHX: 1610612756,
+  PHO: 1610612756,
+  POR: 1610612757,
+  SAC: 1610612758,
+  SAS: 1610612759,
+  SAN: 1610612759,
+  SFO: 1610612744,
+  TOR: 1610612761,
+  UTA: 1610612762,
+  UTH: 1610612762,
+  WAS: 1610612764,
+};
+
+export const ajouterLogos = (conteneur: HTMLElement, sigles: string[], saison = '') => {
+  const bloc = document.createElement('span');
+  bloc.className = 'logos-equipes';
+  for (const sigle of new Set(sigles)) {
+    const id = LOGOS_EQUIPE[sigle];
+    if (!id || (sigle === 'CHA' && saison && saison < '2014-15')) continue; // CHA : les Bobcats jusqu'en 2014
+    const logo = document.createElement('img');
+    logo.className = 'logo-equipe';
+    logo.width = 50;
+    logo.height = 50;
+    logo.loading = 'lazy';
+    logo.alt = sigle;
+    logo.title = sigle;
+    logo.src = `https://cdn.nba.com/logos/nba/${id}/primary/L/logo.svg`;
+    logo.addEventListener('error', () => logo.remove());
+    bloc.append(logo);
+  }
+  if (bloc.childElementCount > 0) conteneur.append(bloc);
+};
+
 export interface Indice {
   titre: string;
   valeur: string;
@@ -159,7 +242,7 @@ export interface Fiche {
   faits: { label: string; valeur: string }[];
 }
 
-// La fiche du joueur, affichée une fois la partie terminée (trouvé, perdu ou solution affichée).
+// La fiche du joueur, affichée une fois la partie terminée.
 export const fiche = (lang: Lang, joueur: Joueur, profil: Profil): Fiche => {
   const fr = lang === 'fr';
   const [, , posteCode, cm, pieds, paysCode, universite, draftData, debut, carriere] = joueur;
@@ -242,23 +325,29 @@ export const TEXTES = {
   fr: {
     titre: 'Le Profil',
     chapo:
-      'Un joueur et une saison cachés. Six indices, du plus statistique au plus évident. Moins tu en ouvres, mieux c’est.',
+      'Un joueur et une saison cachés, six essais. Chaque erreur ouvre un nouvel indice, du plus statistique au plus évident.',
     commentTitre: 'Comment jouer',
     etapes: [
-      'Lis le premier indice, puis cherche un joueur par son nom complet.',
-      'Si ce n’est pas lui, ouvre l’indice suivant. Tu peux proposer un joueur à tout moment.',
-      'Tu as droit à 6 indices et 8 essais. Ton score est le nombre d’indices ouverts quand tu trouves.',
-      'Une fois les 6 indices ouverts, tu peux afficher la solution : la fiche du joueur apparaît et la partie se termine.',
+      'Lis le premier indice, puis propose un joueur.',
+      'Raté ? L’indice suivant s’ouvre. Pas d’idée ? Passe : ça l’ouvre aussi.',
+      'Tu as six essais, un par indice. Ton score est le nombre d’indices ouverts quand tu trouves.',
+      'Après le sixième essai, la solution et la fiche du joueur s’affichent.',
       'Un nouveau profil chaque jour à minuit, heure de Paris. Le même pour tout le monde, en français comme en anglais.',
     ],
-    note: 'Les profils viennent de la base NBA locale d’Extra Pass : saison régulière depuis 1997-98, au moins 50 matchs et 25 minutes par match. Les pourcentages de tir sont arrondis.',
+    note: 'Le défi du jour ne retient que des joueurs connus. L’entraînement pioche dans tous les profils de la base NBA d’Extra Pass : saison régulière depuis 1997-98, au moins 50 matchs et 25 minutes par match. Les pourcentages de tir sont arrondis.',
     liensTitre: 'Pour aller plus loin',
     lienTS: 'Comprendre le True Shooting (TS%)',
     lienMiDistance: 'Pourquoi le tir à mi-distance a presque disparu',
     charger: 'Chargement du profil…',
     noscript: 'Active JavaScript pour jouer.',
-    suivant: (n: number) => `Indice suivant (${n}/${NB_INDICES})`,
-    tousOuvets: 'Tous les indices sont ouverts.',
+    indiceEnCours: (n: number) => `Indice ${n} sur ${NB_INDICES}`,
+    indicesTous: 'Les six indices',
+    reponseTitre: 'À toi de jouer',
+    reponseAide: 'Une erreur ouvre l’indice suivant.',
+    dernierEssai: 'C’est ton dernier essai.',
+    passerAide: 'Pas d’idée ?',
+    passer: (n: number) => `Passer et ouvrir l’indice ${n}`,
+    passe: 'Passé',
     statsBouton: 'Statistiques',
     statsTitre: 'Statistiques',
     statsFermer: 'Fermer',
@@ -269,65 +358,62 @@ export const TEXTES = {
     statsMeilleureSerie: 'Meilleure série',
     statsIndicesMoyens: 'Indices moyens',
     statsIndicesLegende: 'quand tu trouves',
-    statsPremierCoup: 'Du premier coup',
-    statsPremierCoupLegende: 'trouvé au 1er essai',
     statsRepartition: 'Victoires par nombre d’indices',
     statsIndice: (n: number) => (n === 1 ? '1 indice' : `${n} indices`),
     statsNonTrouvees: (n: number) => `Parties non trouvées : ${n}`,
     statsVide: 'Aucune partie terminée pour l’instant. Ton premier résultat s’affichera ici.',
     statsNote: 'Tes statistiques restent dans ce navigateur, sans compte.',
+    entrainement: 'Entraînement illimité',
+    entrainementTitre: 'Entraînement',
+    entrainementSuivant: 'Profil suivant',
+    entrainementInfo: 'Mode entraînement : aucun résultat n’est ajouté aux statistiques du défi quotidien.',
+    defiDuJour: 'Revenir au défi du jour',
     voirSolution: 'Voir la solution',
+    confirmerSolution: 'Vraiment voir la solution ?',
     autreJeuTitre: 'Autre jeu',
     autreJeu: 'Le Portrait : la grille quotidienne d’attributs',
-    solutionTitre: (nom: string) => `La solution : ${nom}`,
-    scoreRevele: `Solution affichée après les ${NB_INDICES} indices.`,
     placeholders: 'Tape le nom d’un joueur…',
     proposer: 'Proposer',
-    indicesOuverts: (n: number) => `Indices : ${n}/${NB_INDICES}`,
-    essaisUtilises: (n: number) => `Essais : ${n}/${NB_ESSAIS}`,
     pasDansListe: 'Choisis un joueur dans la liste.',
     dejaPropose: 'Tu as déjà proposé ce joueur.',
     faux: (nom: string) => `Ce n’est pas ${nom}.`,
     gagne: (nom: string) => `C’est ${nom} !`,
-    perdu: (nom: string) => `Perdu ! C’était ${nom}.`,
-    scoreGagne: (indices: number, essais: number) =>
-      `Trouvé avec ${indices} indice${indices > 1 ? 's' : ''} et ${essais} essai${essais > 1 ? 's' : ''}.`,
-    scorePerdu: `Les ${NB_ESSAIS} essais sont épuisés.`,
-    reponse: 'Réponse',
+    perdu: (nom: string) => `C’était ${nom}.`,
+    scoreGagne: (n: number) => `Trouvé à l’indice ${n} sur ${NB_INDICES}.`,
+    scorePerdu: 'Pas trouvé en six essais.',
     partager: 'Partager mon résultat',
     copie: 'Copié !',
     reviens: 'Nouveau profil demain.',
-    resume: (indices: number, essais: number, fin: Fin) =>
-      fin === 'gagne'
-        ? `${indices}/${NB_INDICES} indices · ${essais} essai${essais === 1 ? '' : 's'}`
-        : fin === 'revele'
-          ? `solution affichée · ${essais} essai${essais === 1 ? '' : 's'}`
-          : `${NB_ESSAIS} essais épuisés`,
-    partage: (numero: number, carres: string, resume: string, url: string) =>
-      `Extra Pass · Le Profil n° ${numero}\n${carres}\n${resume}\n${url}`,
+    partage: (numero: number | null, score: string, carres: string, url: string) =>
+      `Extra Pass · ${numero === null ? 'Entraînement — Le Profil' : `Le Profil n° ${numero}`} · ${score}\n${carres}\n${url}`,
     ariaListe: 'Suggestions de joueurs',
-    ariaEtat: 'Résultat de l’essai',
   },
   en: {
     titre: 'The Stat Sheet',
     chapo:
-      'A hidden player and season. Six clues, from most statistical to most obvious. The fewer you open, the better.',
+      'A hidden player and season, six guesses. Every miss opens a new clue, from the most statistical to the most obvious.',
     commentTitre: 'How to play',
     etapes: [
-      'Read the first clue, then search for a player by full name.',
-      'If it’s not him, open the next clue. You can guess at any time.',
-      'You get 6 clues and 8 guesses. Your score is the number of clues open when you find him.',
-      'Once all 6 clues are open, you can show the answer: the player’s profile card appears and the game ends.',
+      'Read the first clue, then guess a player.',
+      'Wrong? The next clue opens. No idea? Pass: that opens it too.',
+      'You get six guesses, one per clue. Your score is the number of clues open when you find him.',
+      'After the sixth guess, you see the answer and the player’s card.',
       'A new profile every day at midnight, Paris time. The same for everyone, in English and in French.',
     ],
-    note: 'Profiles come from Extra Pass’s local NBA database: regular season from 1997-98, at least 50 games and 25 minutes per game. Shot percentages are rounded.',
+    note: 'The daily challenge sticks to well-known players. Practice draws from every profile in Extra Pass’s NBA database: regular season from 1997-98, at least 50 games and 25 minutes per game. Shot percentages are rounded.',
     liensTitre: 'Go deeper',
     lienTS: 'Understand True Shooting (TS%)',
     lienMiDistance: 'Why the midrange shot has nearly vanished',
     charger: 'Loading today’s profile…',
     noscript: 'Turn on JavaScript to play.',
-    suivant: (n: number) => `Next clue (${n}/${NB_INDICES})`,
-    tousOuvets: 'All clues are open.',
+    indiceEnCours: (n: number) => `Clue ${n} of ${NB_INDICES}`,
+    indicesTous: 'All six clues',
+    reponseTitre: 'Make your guess',
+    reponseAide: 'A miss opens the next clue.',
+    dernierEssai: 'This is your last guess.',
+    passerAide: 'No idea?',
+    passer: (n: number) => `Pass and open clue ${n}`,
+    passe: 'Passed',
     statsBouton: 'Stats',
     statsTitre: 'Statistics',
     statsFermer: 'Close',
@@ -338,69 +424,64 @@ export const TEXTES = {
     statsMeilleureSerie: 'Best streak',
     statsIndicesMoyens: 'Average clues',
     statsIndicesLegende: 'when you find',
-    statsPremierCoup: 'One-shots',
-    statsPremierCoupLegende: 'found on the first guess',
     statsRepartition: 'Wins by number of clues',
     statsIndice: (n: number) => (n === 1 ? '1 clue' : `${n} clues`),
     statsNonTrouvees: (n: number) => `Games not found: ${n}`,
     statsVide: 'No finished game yet. Your first result will show up here.',
     statsNote: 'Your stats stay in this browser, with no account.',
+    entrainement: 'Unlimited practice',
+    entrainementTitre: 'Practice',
+    entrainementSuivant: 'Next profile',
+    entrainementInfo: 'Practice mode: results are not added to your daily challenge stats.',
+    defiDuJour: 'Return to today’s challenge',
     voirSolution: 'Show the answer',
+    confirmerSolution: 'Really show the answer?',
     autreJeuTitre: 'Another game',
     autreJeu: 'The Portrait: the daily attribute grid',
-    solutionTitre: (nom: string) => `The answer: ${nom}`,
-    scoreRevele: `Answer revealed after all ${NB_INDICES} clues.`,
     placeholders: 'Type a player’s name…',
     proposer: 'Guess',
-    indicesOuverts: (n: number) => `Clues: ${n}/${NB_INDICES}`,
-    essaisUtilises: (n: number) => `Guesses: ${n}/${NB_ESSAIS}`,
     pasDansListe: 'Pick a player from the list.',
     dejaPropose: 'You already guessed that player.',
     faux: (nom: string) => `Not ${nom}.`,
     gagne: (nom: string) => `It’s ${nom}!`,
-    perdu: (nom: string) => `Out of guesses! It was ${nom}.`,
-    scoreGagne: (indices: number, essais: number) =>
-      `Found with ${indices} clue${indices > 1 ? 's' : ''} and ${essais} guess${essais > 1 ? 'es' : ''}.`,
-    scorePerdu: `All ${NB_ESSAIS} guesses used.`,
-    reponse: 'Answer',
+    perdu: (nom: string) => `It was ${nom}.`,
+    scoreGagne: (n: number) => `Found on clue ${n} of ${NB_INDICES}.`,
+    scorePerdu: 'Not found in six guesses.',
     partager: 'Share my result',
     copie: 'Copied!',
     reviens: 'New profile tomorrow.',
-    resume: (indices: number, essais: number, fin: Fin) =>
-      fin === 'gagne'
-        ? `${indices}/${NB_INDICES} clues · ${essais} guess${essais === 1 ? '' : 'es'}`
-        : fin === 'revele'
-          ? `answer revealed · ${essais} guess${essais === 1 ? '' : 'es'}`
-          : `${NB_ESSAIS} guesses used`,
-    partage: (numero: number, carres: string, resume: string, url: string) =>
-      `Extra Pass · The Stat Sheet #${numero}\n${carres}\n${resume}\n${url}`,
+    partage: (numero: number | null, score: string, carres: string, url: string) =>
+      `Extra Pass · ${numero === null ? 'Practice — The Stat Sheet' : `The Stat Sheet #${numero}`} · ${score}\n${carres}\n${url}`,
     ariaListe: 'Player suggestions',
-    ariaEtat: 'Guess result',
   },
 } as const;
 
-export type Fin = 'gagne' | 'perdu' | 'revele';
+export type Fin = 'gagne' | 'perdu';
 
+// Un tour manqué par indice, dans l'ordre : l'identifiant du joueur proposé à tort, ou PASSE.
+export const PASSE = 0;
 export interface Etat {
-  indices: number;
-  essais: number[];
+  tours: number[];
   fin: Fin | null;
 }
 
-export const carresScore = (indices: number, gagne: boolean) =>
-  gagne ? '🟦'.repeat(indices) + '⬜'.repeat(NB_INDICES - indices) : '⬛'.repeat(NB_INDICES);
+export const indicesOuverts = (etat: Etat) => Math.min(etat.tours.length + 1, NB_INDICES);
 
+export const scoreCourt = (etat: Etat) => `${etat.fin === 'gagne' ? indicesOuverts(etat) : 'X'}/${NB_INDICES}`;
+
+// 🟥 erreur, ⬛ indice passé, 🟩 trouvé, ⬜ indice resté fermé.
+export const carresScore = ({ tours, fin }: Etat) =>
+  [...tours.map((id) => (id === PASSE ? '⬛' : '🟥')), ...(fin === 'gagne' ? ['🟩'] : [])].join('').concat(
+    '⬜'.repeat(NB_INDICES - tours.length - (fin === 'gagne' ? 1 : 0)),
+  );
+
+// Renvoie null si rien n'est sauvegardé, ou si la partie date de l'ancienne règle (indices et essais séparés).
 export const lireEtat = (cle: string): Etat | null => {
   try {
-    const brut = localStorage.getItem(cle);
-    if (!brut) return null;
-    const etat = JSON.parse(brut) as Etat;
-    if (typeof etat.indices !== 'number' || !Array.isArray(etat.essais)) return null;
-    return {
-      indices: Math.min(Math.max(1, etat.indices), NB_INDICES),
-      essais: etat.essais.filter((n) => typeof n === 'number'),
-      fin: etat.fin === 'gagne' || etat.fin === 'perdu' || etat.fin === 'revele' ? etat.fin : null,
-    };
+    const etat = JSON.parse(localStorage.getItem(cle) ?? 'null') as Partial<Etat> | null;
+    if (!Array.isArray(etat?.tours)) return null;
+    const tours = etat.tours.filter((n) => typeof n === 'number').slice(0, NB_INDICES);
+    return { tours, fin: tours.length >= NB_INDICES ? 'perdu' : etat.fin === 'gagne' ? 'gagne' : null };
   } catch {
     return null;
   }
@@ -422,8 +503,6 @@ export interface Stats {
   meilleureSerie: number;
   dernierJour: number;
   totalIndices: number;
-  totalEssais: number;
-  premierCoup: number;
   parIndices: number[]; // 6 entrées : index 0 = victoire avec 1 indice ouvert
 }
 
@@ -436,8 +515,6 @@ export const statsVides = (): Stats => ({
   meilleureSerie: 0,
   dernierJour: 0,
   totalIndices: 0,
-  totalEssais: 0,
-  premierCoup: 0,
   parIndices: Array.from({ length: NB_INDICES }, () => 0),
 });
 
@@ -456,8 +533,6 @@ export const lireStats = (): Stats => {
       meilleureSerie: Math.max(n(s.meilleureSerie), serie),
       dernierJour: n(s.dernierJour),
       totalIndices: n(s.totalIndices),
-      totalEssais: n(s.totalEssais),
-      premierCoup: n(s.premierCoup),
       parIndices: Array.from({ length: NB_INDICES }, (_, i) => n(s.parIndices?.[i])),
     };
   } catch {
@@ -480,7 +555,6 @@ export const enregistrerPartie = (
   numero: number,
   fin: Fin,
   indices: number,
-  essais: number,
 ): Stats => {
   if (stats.dernierJour === numero) return stats;
   const s: Stats = {
@@ -493,9 +567,7 @@ export const enregistrerPartie = (
     const idx = Math.min(Math.max(1, Math.floor(indices)), NB_INDICES);
     s.gagnees += 1;
     s.totalIndices += idx;
-    s.totalEssais += Math.max(1, Math.floor(essais));
     s.parIndices[idx - 1] += 1;
-    if (essais === 1) s.premierCoup += 1;
     s.serie = stats.dernierJour === numero - 1 ? stats.serie + 1 : 1;
     s.meilleureSerie = Math.max(stats.meilleureSerie, s.serie);
   } else {
@@ -509,3 +581,15 @@ export const serieActive = (stats: Stats, numero: number) =>
   stats.dernierJour >= numero - 1 ? stats.serie : 0;
 
 export const indicesMoyens = (stats: Stats) => (stats.gagnees > 0 ? stats.totalIndices / stats.gagnees : 0);
+
+// Pour les boutons qui terminent la partie : le premier appui demande confirmation, le second renvoie true.
+// Sans second appui, le bouton reprend son libellé au bout de quatre secondes.
+export const confirme = (bouton: HTMLButtonElement, question: string) => {
+  if (bouton.textContent === question) return true;
+  const libelle = bouton.textContent;
+  bouton.textContent = question;
+  window.setTimeout(() => {
+    if (bouton.textContent === question) bouton.textContent = libelle;
+  }, 4000);
+  return false;
+};

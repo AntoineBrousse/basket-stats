@@ -1,6 +1,6 @@
 # Le Profil / The Stat Sheet — le jeu quotidien
 
-Un joueur **et une saison** cachés. Six indices, révélés un par un, du plus statistique au plus évident. Huit essais par jour. Un nouveau profil chaque jour à minuit, heure de Paris.
+Un joueur **et une saison** cachés. Six indices, du plus statistique au plus évident, et six essais : une erreur ouvre l’indice suivant. Un nouveau profil chaque jour à minuit, heure de Paris.
 
 - Anglais : `/game/` (`src/pages/game/index.astro`)
 - Français : `/fr/jeu/` (`src/pages/fr/jeu/index.astro`)
@@ -8,13 +8,15 @@ Un joueur **et une saison** cachés. Six indices, révélés un par un, du plus 
 - Deuxième mode, français : `/fr/jeu/portrait/`
 - Pistes de nouveaux modes (inspirées de LoLdle) : `JEU-PISTES.md`
 
+Les deux modes proposent aussi un **entraînement illimité** : les réponses sont tirées au hasard parmi tous les joueurs, alors que le défi du jour ne retient que des joueurs connus. L’entraînement ne modifie ni l’état du défi du jour, ni les statistiques locales. Recharger la page ramène au défi du jour.
+
 ## Le deuxième mode : Le Portrait / The Portrait
 
 Un joueur caché, des propositions illimitées et une ligne de feedback par nom proposé. La grille compare dix attributs : poste, taille, pays, université, année de draft, première et dernière saisons, âge, maillot et équipe(s) de la dernière saison régulière. Les comparaisons exactes sont vertes, les correspondances partielles (poste ou équipes en commun) orange, les valeurs ordonnées indiquent une flèche, et les autres sont rouges. Un maillot absent de la base est signalé en gris, jamais comme une correspondance.
 
-L’état de la partie est sauvegardé localement sous `extrapass:portrait:<numéro>`. Le bouton « Voir la solution » permet de terminer la partie ; la fiche de fin donne le portrait NBA.com et les attributs du joueur. Les deux langues partagent le même joueur et les mêmes données.
+L’état de la partie est sauvegardé localement sous `extrapass:portrait:<numéro>`. Le bouton « Voir la solution » termine la partie, après confirmation ; la fiche de fin donne le portrait NBA.com et les attributs du joueur. Les deux langues partagent le même joueur et les mêmes données.
 
-Les attributs sont figés à partir de la base locale : première et dernière saisons régulières jusqu’à la dernière saison complète, âge au 1er février de la dernière saison, et équipes de cette saison. Le joueur du jour suit un ordre déterministe et append-only, distinct de celui du Profil.
+Les attributs sont figés à partir de la base locale : première et dernière saisons régulières jusqu’à la dernière saison complète, âge au 1er février de la dernière saison, et équipes de cette saison. Le joueur du jour vient d’un calendrier, distinct de celui du Profil.
 
 ## Fichiers
 
@@ -32,17 +34,20 @@ Les attributs sont figés à partir de la base locale : première et dernière s
 Pour régénérer les données (depuis `donnees/`) :
 
 ```
-uv run python -m nba jeu
+uv run python -m nba jeu                  # met à jour les données, garde le calendrier
+uv run python -m nba jeu --replanifier    # refait aussi le calendrier, à partir de demain
 ```
+
+La mise à jour des jeux n’est pas quotidienne : régénérer les JSON après avoir reconstruit la base pour une nouvelle saison complète (changer alors `DERNIERE_SAISON`), puis vérifier le build et les liens avant publication. Ne pas intégrer une saison en cours au Portrait. Le calendrier a un an d’avance : sans régénération d’ici là, il repart du premier jour.
 
 ## Comment se joue une partie
 
-1. Le joueur lit l'indice 1 (profil de tir), puis tape un nom dans le champ de recherche.
-2. À chaque proposition, un essai est consommé. S'il est faux, il peut ouvrir l'indice suivant ou retenter.
-3. Il gagne en trouvant le joueur caché. Le score est le nombre d'indices ouverts au moment de la victoire. Au 8e essai raté, la partie est perdue et les six indices sont révélés.
-4. Quand les six indices sont ouverts, un bouton « Voir la solution » apparaît : il affiche la réponse, termine la partie (comptée comme abandonnée) et montre la fiche du joueur.
-5. La fin de partie (victoire, défaite ou solution affichée) montre toujours la fiche du joueur : portrait, équipe et saison, stats de la saison cachée, profil de tir, puis poste, taille, pays, université, draft, première saison, matchs joués et clubs en carrière.
-6. Le bouton de partage copie un texte court : `Extra Pass · Le Profil n° N`, des carrés (🟦 indices non ouverts, ⬜ indices restants, ⬛ en cas de défaite ou de solution affichée), le score (`solution affichée · N essais`) et l'adresse de la page.
+1. Le joueur lit l'indice 1 (profil de tir), puis propose un nom.
+2. Si c'est faux, l'indice suivant s'ouvre. Le bouton « Passer » l'ouvre aussi, sans proposer de nom. Chaque carte d'indice garde la trace de ce qu'a donné son tour.
+3. Il gagne en trouvant le joueur caché. Le score est le nombre d'indices ouverts à ce moment-là, de 1 à 6.
+4. Au sixième indice, c'est le dernier essai. « Passer » devient « Voir la solution », avec confirmation. Une erreur ou un abandon termine la partie.
+5. La fin de partie montre toujours les six indices et la fiche du joueur : portrait, équipe et saison, stats de la saison cachée, profil de tir, puis poste, taille, pays, université, draft, première saison, matchs joués et clubs en carrière.
+6. Le bouton de partage copie trois lignes : `Extra Pass · Le Profil n° N · 3/6` (ou `X/6`), un carré par indice (🟥 erreur, ⬛ passé, 🟩 trouvé, ⬜ resté fermé) et l'adresse de la page.
 
 Ordre des indices :
 
@@ -64,23 +69,34 @@ Un profil est un couple joueur × saison, en saison régulière, entre 1997-98 (
 - au moins 300 tirs tentés (pour que le profil de tir ait du sens) ;
 - un poste, une taille, un pays et une université renseignés.
 
-Au 21 décembre 2026 : **4 141 profils pour 918 joueurs**, soit environ 11 ans de quotidien sans répétition.
+Au 22 décembre 2026 : **4 141 profils pour 918 joueurs**. L’entraînement pioche dedans, et tous ces joueurs peuvent être proposés.
 
 Chaque profil contient : joueur, saison, sigles et noms des équipes, matchs, points, rebonds, passes, TS%, et la part des tirs par zone (3 points / mi-distance / intérieur, arrondis à l'entier). Les pourcentages sont recalculés à partir de `tirs_zones` pour que les trois parts fassent toujours 100 %.
 
-### Stabilité dans le temps
+### Le défi du jour : des joueurs connus
 
-- L'ordre des profils est figé dès la première publication : l'index du jour est `nombre de jours depuis date_debut modulo nombre de profils`. Réordonner décalerait toutes les réponses déjà jouées.
-- `jeu.py` relit `jeu.json` s'il existe et conserve la place des profils déjà présents ; les nouveaux profils (saisons ajoutées plus tard) sont ajoutés à la fin, mélangés une fois pour toutes par une empreinte SHA-256 déterministe.
-- Pour Le Portrait, `jeu.py` conserve séparément l'ordre de `portrait.json` ; les joueurs ajoutés plus tard viennent à la fin, eux aussi mélangés une fois par empreinte déterministe.
+Plus de la moitié des 918 joueurs n’ont jamais atteint 15 points de moyenne sur une saison. Le défi du jour des deux jeux ne retient donc que **461 joueurs connus** (`_connus` dans `jeu.py`) :
+
+- trois saisons à 15 points de moyenne ou plus, ou une seule si le joueur était encore actif lors de la dernière saison complète ;
+- ou huit saisons de titulaire (50 matchs et 25 minutes par match), comme Draymond Green ou Ben Wallace ;
+- ou un nom de la liste `AUSSI_CONNUS`, tenue à la main, pour ceux qui sont connus pour autre chose (Rodman, Horry, Caruso…).
+
+Pour Le Profil, la saison cachée est une saison à 15 points ou plus. Si le joueur n’en a pas dans la base du jeu, toutes ses saisons comptent. Cela donne 2 258 profils possibles.
+
+### Le calendrier
+
+- `programme`, dans chaque JSON, donne la réponse de chaque jour depuis `date_debut` : un index de profil pour Le Profil, un identifiant de joueur pour Le Portrait. C’est lui qui fait foi, pas l’ordre des joueurs dans le fichier.
+- `jeu.py` garde les jours déjà planifiés et complète jusqu’à un an d’avance. Une réponse ne revient qu’une fois toutes les autres passées. Un même joueur attend au moins 60 jours dans Le Profil, et ne tombe pas dans les deux jeux la même semaine.
+- `--replanifier` garde les jours déjà joués, aujourd’hui compris, et refait la suite. À utiliser après avoir changé les critères ou la liste `AUSSI_CONNUS`.
+- Si une réponse planifiée n’existe plus dans la base, la régénération s’arrête avec une erreur au lieu de changer le calendrier en silence.
+- Les joueurs sont rangés par ordre alphabétique dans les deux fichiers, et les suggestions sont triées par `suggerer`. L’ordre affiché ne doit jamais suivre le calendrier : c’était le cas dans Le Portrait, et il suffisait de taper la première lettre du prénom pour voir la réponse en tête de liste.
 - `DATE_DEBUT = 2026-12-21` est le jour n° 1. Ne pas la modifier après publication.
-- Le pool est une photographie : un profil publié reste même si le joueur change d'équipe ensuite.
 
 ### Données du Portrait
 
-`portrait.json` contient **918 joueurs** au 21 décembre 2026. Le générateur conserve les joueurs déjà publiés dans leur ordre, puis ajoute les nouveaux joueurs par empreinte déterministe. L’ordre ne doit pas être modifié après la mise en ligne. Les deux joueurs sans numéro de maillot restent dans le pool : la case Maillot est grise quand l’un des deux côtés n’a pas de valeur.
+`portrait.json` contient les mêmes **918 joueurs**. Les deux joueurs sans numéro de maillot restent dans le pool : la case Maillot est grise quand l’un des deux côtés n’a pas de valeur.
 
-Pour ce mode, la première saison, la dernière saison et les équipes sont calculées uniquement sur les saisons régulières terminées au plus tard en 2025-26. L’âge correspond au 1er février de la dernière saison ; le maillot vient du référentiel NBA.com et peut être vide. Le jeu reste séparé du Profil : il a son JSON, son index quotidien et sa clé `localStorage`.
+Pour ce mode, la première saison, la dernière saison et les équipes sont calculées uniquement sur les saisons régulières terminées au plus tard en 2025-26. L’âge correspond au 1er février de la dernière saison ; le maillot vient du référentiel NBA.com et peut être vide. Le jeu reste séparé du Profil : il a son JSON, son calendrier quotidien et sa clé `localStorage`.
 
 ## Choix techniques et pourquoi
 
@@ -89,45 +105,42 @@ Pour ce mode, la première saison, la dernière saison et les équipes sont calc
 - **Deux formats complémentaires.** Le Profil met en avant le profil de tir et le True Shooting. Le Portrait reprend la grille de feedback familière, avec des saisons NBA, des équipes et des données de carrière propres à Extra Pass.
 - **Données partagées entre les langues.** Chaque mode lit son JSON dans `src/data/` ; les textes et libellés sont traduits dans `profil.ts` ou `portrait.ts`, et les nombres passent par `src/format.ts`. Les noms de joueurs ne sont pas traduits. Les versions EN et FR ne peuvent pas avoir des réponses différentes.
 - **Date en heure de Paris.** Le numéro du jour est calculé depuis l'horloge du navigateur (`Intl` en `Europe/Paris`), sans serveur : tout le monde bascule au même moment.
-- **Saisie par nom complet, avec recherche tolérante.** Le champ normalise accents, casse et apostrophes. Les suggestions sont filtrées côté client (préfixe puis inclusion), navigables aux flèches et à Entrée, avec les rôles ARIA `combobox` / `listbox`. Un nom qui ne correspond à aucun joueur n'est pas compté comme essai ; un doublon non plus.
-- **Sauvegarde en `localStorage`** sous la clé `extrapass:profil:<numéro>`. Pas de compte : l'état survit au rechargement sur le même navigateur, et le jeu fonctionne quand même si le stockage est indisponible (mode privé).
-- **Statistiques locales** sous la clé `extrapass:profil:stats`, ouvertes par le bouton « Statistiques » de l'en-tête (modale native `<dialog>`) : victoires sur parties jouées, série en cours, meilleure série, indices moyens quand on trouve, victoires au premier essai, répartition des victoires par nombre d'indices et parties non trouvées. Une partie terminée n'est comptée qu'une fois par jour (`dernierJour` dans l'état) : un rechargement ne recompte pas, et une partie finie avant l'ajout des stats est comptabilisée à la première ouverture. La série ne continue que si la veille a été gagnée ; si un jour a été manqué ou si la partie précédente est perdue, elle retombe à zéro (affichage) ou repart à 1 à la prochaine victoire. Rien ne sort du navigateur.
+- **Une seule règle : une erreur ouvre l’indice suivant.** La première version comptait à part six indices et huit essais. Il fallait deux compteurs, une barre de progression et un texte d’aide pour l’expliquer, et une erreur ne coûtait rien au score. Un tour vaut maintenant un indice, et la barre à six cases suffit.
+- **Saisie par nom, avec recherche tolérante.** Le champ normalise accents, casse et apostrophes. Les suggestions (`suggerer` dans `profil.ts`, commune aux deux jeux) montrent d’abord les joueurs dont c’est le nom de famille, puis les débuts de mot, puis le reste, jusqu’à vingt noms. Elles sont navigables aux flèches et à Entrée, avec les rôles ARIA `combobox` / `listbox`. Un nom qui ne correspond à aucun joueur n'est pas compté comme essai ; un doublon non plus.
+- **Sauvegarde en `localStorage`** sous la clé `extrapass:profil:<numéro>` : `tours` (l’identifiant de chaque joueur proposé à tort, ou 0 pour un indice passé) et `fin`. Une partie enregistrée sous l’ancienne règle est ignorée et repart de zéro. Pas de compte : l'état survit au rechargement sur le même navigateur, et le jeu fonctionne quand même si le stockage est indisponible (mode privé).
+- **Entraînement illimité** : chaque mode permet de quitter le défi du jour pour enchaîner des réponses aléatoires du pool. Le défi quotidien reste en mémoire et peut être repris à tout moment. Les résultats d’entraînement ne sont ni sauvegardés, ni comptés dans la série et les statistiques ; recharger la page ramène au défi du jour.
+- **Statistiques locales** sous la clé `extrapass:profil:stats`, ouvertes par le bouton « Statistiques » de l'en-tête (modale native `<dialog>`) : victoires sur parties jouées, série en cours, meilleure série, indices moyens quand on trouve, répartition des victoires par nombre d'indices et parties non trouvées. Une partie terminée n'est comptée qu'une fois par jour (`dernierJour` dans l'état) : un rechargement ne recompte pas, et une partie finie avant l'ajout des stats est comptabilisée à la première ouverture. La série ne continue que si la veille a été gagnée ; si un jour a été manqué ou si la partie précédente est perdue, elle retombe à zéro (affichage) ou repart à 1 à la prochaine victoire. Rien ne sort du navigateur.
 - **Partage par copie de texte** (presse-papiers puis repli `execCommand`), sans image à générer ni réseau.
-- **La solution après les six indices.** Sans ce bouton, un joueur qui a tout ouvert mais ne trouve pas devait brûler ses 8 essais pour voir la réponse. Le bouton n'apparaît qu'à 6/6, termine la partie (`fin: 'revele'`, sauvegardé comme les autres fins) et le partage l'indique (`solution affichée`). Il reste possible de continuer à proposer un nom tant qu'on n'a pas cliqué.
+- **Un abandon se confirme.** Dans les deux jeux, « Voir la solution » demande un second appui (`confirme` dans `profil.ts`) : un appui involontaire perdait la partie du jour et la série.
 - **La fiche du joueur en fin de partie.** Pour toutes les fins, on affiche le portrait, l'équipe et la saison, les stats (points, rebonds, passes, TS), la répartition des tirs et huit faits : poste, taille, pays, université, draft, première saison, matchs joués, clubs en carrière. Les textes sont dans `fiche()` (`profil.ts`) et réutilisent les mêmes formats et traductions que les indices, donc les deux langues ne peuvent pas se contredire. C'est la récompense du jeu et le lien naturel avec le glossaire (TS%, mi-distance).
 - **Portraits hébergés par NBA.com.** L'image est chargée depuis le CDN de NBA.com, variante 260×190 (environ 16 Ko), comme le fait déjà `PortraitNBA.astro` pour l'article mi-distance : aucune image n'est copiée dans le dépôt public. Le numéro dans l'URL est le `joueur_id` NBA, déjà présent dans `jeu.json`. Si l'image manque (joueur ancien ou CDN indisponible), le cadre est masqué et la fiche prend toute la largeur, sans trou ni icône cassée.
+- **Logos d’équipe.** Les sigles du Profil et du Portrait sont reliés à l’identifiant NBA de leur franchise. Les logos officiels sont chargés depuis le CDN NBA.com dans les indices, les fiches de fin et les lignes de propositions ; ils restent masqués si leur fichier manque. Le CDN ne donne que le logo d’aujourd’hui : les équipes qui ont changé de nom depuis (Seattle, Vancouver, New Jersey, New Orleans Hornets, Charlotte Bobcats) n’en affichent donc pas.
 - **Bilingue et accessible** : une page par langue avec canonical et hreflang habituels, `role="status"` pour les annonces, focus géré, contrastes de la charte ; pas de logo NBA. Les portraits viennent du CDN de NBA.com (voir le choix ci-dessus).
 - **Réutilisation de l'identité visuelle** : couleurs et polices existantes (`--bleu`, `--jaune`, Barlow), bloc « Comment jouer » et liens vers la fiche TS% et l'article mi-distance.
 - **Styles des éléments créés en JS en `:global()`.** Astro ajoute un attribut de portée aux éléments du gabarit ; ceux créés dynamiquement (indices, lignes de suggestions, essais) ne le reçoivent pas. Les sélecteurs concernés sont donc globaux dans `JeuProfil.astro`.
 - **Contrôles au build** : unicité des couples joueur-saison, somme des parts de tir égale à 100, noms de joueurs uniques (la recherche par nom doit être univoque), profils rattachés à un joueur.
 - **Le Portrait comme second mode** : grille scrollable sur petit écran, navigation clavier des suggestions, feedback par couleur et par symbole, une case grise pour les maillots absents, portrait CDN masqué si l’image ne charge pas. L’ordre quotidien et l’état local sont indépendants du Profil.
+- **Un mode d’entraînement plutôt que plusieurs défis quotidiens** : les défis du jour restent communs à tous et servent au partage ; l’entraînement répond au besoin de rejouer sans multiplier les rendez-vous quotidiens ni consommer le pool officiel plus vite.
 
-## Vérifié lors du prototype
+## Vérifié le 22 décembre 2026
 
-- `npm run build`, puis `python3 outils/verifier_site.py` : liens, sitemap, hreflang, canonical OK.
-- Test navigateur (Chromium headless, non conservé dans le dépôt) :
-  - anglais desktop : victoire au 1er indice et 1er essai, score, réponse, partage, persistance ;
-  - français mobile 390 px : nom inconnu refusé, mauvais joueur compté, doublon refusé, indice suivant, persistance, défaite au 8e essai avec les six indices, partage ;
-  - clavier (flèches, Entrée, Échap), `aria-expanded`, aucun débordement horizontal, aucune erreur console.
-- Test navigateur après ajout de la solution et de la fiche (49 assertions) :
-  - le bouton « Voir la solution » est caché avant 6/6, apparaît à 6/6, termine la partie, persiste au rechargement et produit un partage `⬛⬛⬛⬛⬛⬛` / `answer revealed · 0 guesses` ;
-  - EN et FR : titre, score, équipe et saison, stats, tirs, 8 faits, portrait (URL, `alt`, image chargée), sur victoire, défaite et solution affichée ;
-  - photo indisponible (requête coupée) : cadre masqué, classe `sans-photo`, fiche intacte ;
-  - pas de débordement mobile à 390 px, aucune erreur console.
-  - Le CDN NBA.com renvoyait une erreur HTTP/2 dans le Chromium headless du bac à sable : l'affichage a été testé avec un vrai portrait téléchargé servi par interception, et l'URL réelle vérifiée séparément (HTTP 200, image/png).
-- Test navigateur des statistiques locales (47 assertions) :
-  - modale vide au départ, fermeture par le bouton et par Échap, pas de débordement à 390 px ;
-  - victoire au 1er essai : 1 victoire, série 1, moyenne 1,0, premier coup 1, barre « 1 indice » à 1, pas de double comptage au rechargement ;
-  - solution affichée : 0 victoire, série 0, « Parties non trouvées : 1 » ;
-  - série : 2 jours avant, victoire le jour 5 → série 3 et record 3 ; jour manqué → série affichée 0 puis repart à 1 ; défaite → série 0, record conservé ;
-  - partie terminée avant l'ajout des stats : comptée une seule fois à la première ouverture.
+Après le passage à la règle unique et au nouveau calendrier, dans Chromium sans interface (test non conservé dans le dépôt) :
+
+- **Le Profil**, en français et en anglais : erreur, nom inconnu, doublon, indice passé, rechargement, victoire, défaite, abandon confirmé, partage, statistiques, série, entraînement, clavier seul, ancienne sauvegarde.
+- **Le Portrait** : suggestions sur 30 jours, confirmation de la solution, solution gardée au rechargement, victoire.
+- **Recherche** dans les deux jeux : « anthony » donne Carmelo Anthony en premier, « johnson » contient Joe Johnson.
+- **Largeurs** de 375, 390, 768 et 1 440 px : aucun débordement, et le nom du joueur est visible au moment de la victoire.
+- **Calendrier** : les jours 1 et 2 n’ont pas changé, aucune répétition en un an, et relancer `jeu` le même jour ne modifie rien.
+
+Le CDN de NBA.com renvoie une erreur HTTP/2 dans ce navigateur : les images sont servies par interception pour le test.
 
 ## Axes d'amélioration
 
 - **Taille du script.** `jeu.json` entier est inliné sur les deux pages de jeu. Pistes : charger le JSON à part et le mettre en cache, réduire les profils (par exemple ne garder que les champs nécessaires au jour courant n'est pas possible en statique, mais on peut raccourcir les chaînes : sigles seulement, noms d'équipes dérivés, université en code), ou découper le paquet par jour. Gains à mesurer avant de complexifier.
 - **Triche.** La réponse est accessible dans le source ; rien ne peut l'empêcher en statique. Un serverless ou un hash vérifié côté serveur serait nécessaire pour un vrai classement.
-- **Calibrage de la difficulté.** Le pool actuel mélange stars et role players (le jour 1 est un profil peu connu). On peut choisir un jour d'ouverture plus fédérateur, resserrer (par exemple All-Stars, ou minutes ≥ 30) ou élargir (matchs ≥ 40). Toute modification du pool après publication doit respecter la règle de stabilité de l'ordre.
-- **Pas de rejouer / archives.** Les jours précédents ne sont pas accessibles (l'index est fixé par la date). Pistes : page archive par numéro de jour, ou un mode entraînement « profil aléatoire » avec un tirage séparé de l'état quotidien — sans casser la stabilité du jour.
+- **Calibrage de la difficulté.** Le défi du jour ne retient plus que des joueurs connus. On pourrait aller plus loin avec une difficulté qui monte du lundi au dimanche.
+- **Ordre des indices.** L’indice 4 (pays, formation, draft) suffit à identifier 97 % des joueurs. Le placer en dernier rendrait les indices 5 et 6 utiles.
+- **Archives.** Les jours précédents ne sont pas accessibles (l'index est fixé par la date). Une page archive par numéro de jour permettrait de rejouer sans modifier le défi quotidien.
 - **Aller plus loin dans les statistiques.** La série, la moyenne d'indices et la répartition par nombre d'indices sont là ; on pourrait ajouter le partage de la carte de stats (texte), le taux de réussite par jour de la semaine ou un historique des scores jour par jour.
 - **Indices plus visuels.** Mini-carte de tir dessinée (comme l'article mi-distance) à la place ou en plus des pourcentages. La fiche de fin existe maintenant ; on pourrait y ajouter un lien vers la page NBA.com du joueur ou renvoyer vers une future page saison du site.
 - **Portraits : dépendance au CDN.** Les photos ne sont pas dans le dépôt et dépendent de `cdn.nba.com` (même choix que `PortraitNBA.astro`). Si le CDN change d'URL ou bloque les requêtes, la fiche reste lisible sans photo. Pour aller plus loin : image de repli neutre par poste, ou cache local si les conditions d'utilisation le permettent — à vérifier avant de télécharger quoi que ce soit.

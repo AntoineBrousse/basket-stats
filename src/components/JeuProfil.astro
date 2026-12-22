@@ -1,8 +1,9 @@
 ---
 // Le jeu quotidien « Le Profil » / « The Stat Sheet » : un joueur et une saison cachés,
-// six indices révélés un par un. Tout se passe dans le navigateur (données : src/data/jeu.json).
+// six indices et six essais : une erreur ouvre l'indice suivant. Tout se passe dans le navigateur
+// (données : src/data/jeu.json).
 import { adresse, type Lang } from '../site';
-import { NB_ESSAIS, NB_INDICES, TEXTES } from '../profil';
+import { NB_INDICES, TEXTES } from '../profil';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = TEXTES[lang];
@@ -11,34 +12,46 @@ const t = TEXTES[lang];
   <section class="plateau" aria-label={t.titre}>
     <div class="entete">
       <strong class="numero" id="profil-numero">{t.titre}</strong>
-      <div class="outils">
-        <div class="compteurs">
-          <span id="profil-compteur-indices">{t.indicesOuverts(1)}</span>
-          <span id="profil-compteur-essais">{t.essaisUtilises(0)}</span>
-        </div>
+      <div class="actions-entete">
+        <button type="button" class="stats-ouvrir mode-bouton" id="profil-entrainement">{t.entrainement}</button>
+        <button type="button" class="stats-ouvrir mode-bouton" id="profil-quotidien" hidden>{t.defiDuJour}</button>
         <button type="button" class="stats-ouvrir" id="profil-stats-bouton">{t.statsBouton}</button>
+        <button type="button" class="aide-bouton" id="profil-aide-bouton" aria-label={t.commentTitre} title={t.commentTitre}>?</button>
       </div>
     </div>
-    <ol class="indices" id="profil-liste"></ol>
-    <p class="statut" id="profil-statut" role="status" aria-live="polite"></p>
-    <div id="profil-zone-jeu">
-      <div class="commandes">
-        <button type="button" class="btn secondaire" id="profil-suivant">{t.suivant(2)}</button>
-        <button type="button" class="btn secondaire" id="profil-solution" hidden>{t.voirSolution}</button>
+    <section class="indices-section" aria-labelledby="profil-indices-titre">
+      <div class="avancee">
+        <h2 id="profil-indices-titre">{t.indiceEnCours(1)}</h2>
+        <ol class="tours" id="profil-tours" aria-hidden="true">
+          {Array.from({ length: NB_INDICES }, (_, i) => <li class={i === 0 ? 'en-cours' : undefined}></li>)}
+        </ol>
       </div>
-      <form id="profil-form" class="devinette" autocomplete="off">
-        <div class="recherche">
-          <input id="profil-champ" type="text" role="combobox" aria-expanded="false"
-            aria-autocomplete="list" aria-controls="profil-suggestions"
-            aria-label={t.placeholders} placeholder={t.placeholders} />
-          <ul id="profil-suggestions" class="suggestions" role="listbox" aria-label={t.ariaListe} hidden></ul>
+      <ol class="indices" id="profil-liste"></ol>
+    </section>
+    <div id="profil-zone-jeu">
+      <section class="reponse-section" aria-labelledby="profil-reponse-titre">
+        <div class="section-intro">
+          <h2 id="profil-reponse-titre">{t.reponseTitre}</h2>
+          <p id="profil-reponse-aide">{t.reponseAide}</p>
         </div>
-        <button type="submit" class="btn" id="profil-valider">{t.proposer}</button>
-      </form>
-      <ol class="tentatives" id="profil-tentatives"></ol>
+        <form id="profil-form" class="devinette" autocomplete="off">
+          <div class="recherche">
+            <input id="profil-champ" type="text" role="combobox" aria-expanded="false"
+              aria-autocomplete="list" aria-controls="profil-suggestions"
+              aria-label={t.placeholders} placeholder={t.placeholders} />
+            <ul id="profil-suggestions" class="suggestions" role="listbox" aria-label={t.ariaListe} hidden></ul>
+          </div>
+          <button type="submit" class="btn" id="profil-valider">{t.proposer}</button>
+        </form>
+        <p class="statut" id="profil-statut" role="status" aria-live="polite"></p>
+        <div class="commandes">
+          <span>{t.passerAide}</span>
+          <button type="button" class="btn secondaire" id="profil-passer" aria-live="polite">{t.passer(2)}</button>
+        </div>
+      </section>
     </div>
     <div class="fin" id="profil-fin" hidden>
-      <h2 id="profil-fin-titre"></h2>
+      <h2 id="profil-fin-titre" tabindex="-1"></h2>
       <p id="profil-fin-score"></p>
       <div class="fiche-joueur">
         <figure class="fiche-photo" id="profil-photo-bloc" hidden>
@@ -53,31 +66,31 @@ const t = TEXTES[lang];
       <dl class="faits" id="profil-faits"></dl>
       <div class="actions">
         <button type="button" class="btn" id="profil-partager">{t.partager}</button>
-        <span class="note">{t.reviens}</span>
+        <button type="button" class="btn secondaire" id="profil-entrainement-suivant" hidden>{t.entrainementSuivant}</button>
+        <span class="note" id="profil-fin-note">{t.reviens}</span>
       </div>
     </div>
     <noscript><p class="statut">{t.noscript}</p></noscript>
   </section>
-  <aside class="cote">
+  <dialog id="profil-aide" class="aide-boite" aria-labelledby="profil-aide-titre">
+    <div class="aide-entete">
+      <h2 id="profil-aide-titre">{t.commentTitre}</h2>
+      <button type="button" class="stats-fermer" id="profil-aide-fermer" aria-label={t.statsFermer}>×</button>
+    </div>
+    <ol>{t.etapes.map((etape) => <li>{etape}</li>)}</ol>
+    <p class="note">{t.note}</p>
     <section>
-      <h2>{t.commentTitre}</h2>
-      <ol>{t.etapes.map((etape) => <li>{etape}</li>)}</ol>
-      <p class="note">{t.note}</p>
+      <h3>{t.autreJeuTitre}</h3>
+      <ul class="liens"><li><a href={adresse('portrait', lang)}>{t.autreJeu}</a></li></ul>
     </section>
     <section>
-      <h2>{t.autreJeuTitre}</h2>
-      <ul class="liens">
-        <li><a href={adresse('portrait', lang)}>{t.autreJeu}</a></li>
-      </ul>
-    </section>
-    <section>
-      <h2>{t.liensTitre}</h2>
+      <h3>{t.liensTitre}</h3>
       <ul class="liens">
         <li><a href={adresse('true-shooting', lang)}>{t.lienTS}</a></li>
         <li><a href={adresse('mi-distance', lang)}>{t.lienMiDistance}</a></li>
       </ul>
     </section>
-  </aside>
+  </dialog>
   <dialog id="profil-stats" class="stats-boite" aria-labelledby="profil-stats-titre">
     <div class="stats-entete">
       <h2 id="profil-stats-titre">{t.statsTitre}</h2>
@@ -103,11 +116,6 @@ const t = TEXTES[lang];
         <span>{t.statsIndicesMoyens}</span>
         <small>{t.statsIndicesLegende}</small>
       </div>
-      <div class="stats-carte">
-        <strong id="profil-stats-premier">0</strong>
-        <span>{t.statsPremierCoup}</span>
-        <small>{t.statsPremierCoupLegende}</small>
-      </div>
     </div>
     <div class="stats-repartition" id="profil-stats-repartition">
       <h3>{t.statsRepartition}</h3>
@@ -123,9 +131,10 @@ const t = TEXTES[lang];
   import donneesBrutes from '../data/jeu.json';
   import { nombre } from '../format';
   import {
-    NB_ESSAIS, NB_INDICES, TEXTES, carresScore, ecrireEtat, ecrireStats, enregistrerPartie, fiche,
-    indice, indicesMoyens, jourDuJeu, lireEtat, lireStats, normaliser, portrait, serieActive,
-    type Donnees, type Etat, type Joueur, type Stats,
+    NB_INDICES, PASSE, TEXTES, ajouterLogos, carresScore, confirme, ecrireEtat, ecrireStats,
+    enregistrerPartie, fiche, indice, indicesMoyens, indicesOuverts, jourDuJeu, lireEtat, lireStats,
+    normaliser, portrait, scoreCourt, serieActive, suggerer,
+    type Donnees, type Etat, type Fin, type Joueur, type Stats,
   } from '../profil';
 
   const donnees = donneesBrutes as unknown as Donnees;
@@ -138,16 +147,15 @@ const t = TEXTES[lang];
 
     const zoneJeu = chercher<HTMLDivElement>('profil-zone-jeu');
     const numeroEl = chercher<HTMLElement>('profil-numero');
-    const compteurIndices = chercher<HTMLElement>('profil-compteur-indices');
-    const compteurEssais = chercher<HTMLElement>('profil-compteur-essais');
+    const indicesTitre = chercher<HTMLHeadingElement>('profil-indices-titre');
+    const barreTours = chercher<HTMLOListElement>('profil-tours');
     const listeIndices = chercher<HTMLOListElement>('profil-liste');
+    const reponseAide = chercher<HTMLParagraphElement>('profil-reponse-aide');
     const statut = chercher<HTMLParagraphElement>('profil-statut');
-    const boutonSuivant = chercher<HTMLButtonElement>('profil-suivant');
-    const boutonSolution = chercher<HTMLButtonElement>('profil-solution');
+    const boutonPasser = chercher<HTMLButtonElement>('profil-passer');
     const form = chercher<HTMLFormElement>('profil-form');
     const champ = chercher<HTMLInputElement>('profil-champ');
     const suggestions = chercher<HTMLUListElement>('profil-suggestions');
-    const tentatives = chercher<HTMLOListElement>('profil-tentatives');
     const fin = chercher<HTMLDivElement>('profil-fin');
     const finTitre = chercher<HTMLHeadingElement>('profil-fin-titre');
     const finScore = chercher<HTMLParagraphElement>('profil-fin-score');
@@ -159,6 +167,13 @@ const t = TEXTES[lang];
     const photo = chercher<HTMLImageElement>('profil-photo');
     const boutonPartager = chercher<HTMLButtonElement>('profil-partager');
     const boutonStats = chercher<HTMLButtonElement>('profil-stats-bouton');
+    const boutonEntrainement = chercher<HTMLButtonElement>('profil-entrainement');
+    const boutonQuotidien = chercher<HTMLButtonElement>('profil-quotidien');
+    const boutonEntrainementSuivant = chercher<HTMLButtonElement>('profil-entrainement-suivant');
+    const finNote = chercher<HTMLSpanElement>('profil-fin-note');
+    const boutonAide = chercher<HTMLButtonElement>('profil-aide-bouton');
+    const boiteAide = chercher<HTMLDialogElement>('profil-aide');
+    const fermerAide = chercher<HTMLButtonElement>('profil-aide-fermer');
     const boiteStats = chercher<HTMLDialogElement>('profil-stats');
     const fermerStats = chercher<HTMLButtonElement>('profil-stats-fermer');
     const grilleStats = chercher<HTMLDivElement>('profil-stats-grille');
@@ -169,7 +184,6 @@ const t = TEXTES[lang];
     const statsSerie = chercher<HTMLElement>('profil-stats-serie');
     const statsRecord = chercher<HTMLElement>('profil-stats-record');
     const statsMoyenne = chercher<HTMLElement>('profil-stats-moyenne');
-    const statsPremier = chercher<HTMLElement>('profil-stats-premier');
     const statsNonTrouvees = chercher<HTMLParagraphElement>('profil-stats-nontrouvees');
     const statsVide = chercher<HTMLParagraphElement>('profil-stats-vide');
 
@@ -180,33 +194,48 @@ const t = TEXTES[lang];
     }));
     const parCle = new Map(tousJoueurs.map((j) => [j.cle, j]));
 
-    const { numero, index } = jourDuJeu(donnees.date_debut, donnees.profils.length);
-    const profil = donnees.profils[index];
-    const joueur = joueursParId.get(profil[0])!;
+    const { numero, index } = jourDuJeu(donnees.date_debut, donnees.programme.length);
+    const profilQuotidien = donnees.profils[donnees.programme[index]];
+    const joueurQuotidien = joueursParId.get(profilQuotidien[0])!;
+    let profil = profilQuotidien;
+    let joueur = joueurQuotidien;
     const cleStockage = `extrapass:profil:${numero}`;
-    let etat: Etat = lireEtat(cleStockage) ?? { indices: 1, essais: [], fin: null };
-    if (etat.essais.length >= NB_ESSAIS && !etat.fin) etat.fin = 'perdu';
+    const etatQuotidien: Etat = lireEtat(cleStockage) ?? { tours: [], fin: null };
+    let etat = etatQuotidien;
+    let entrainement = false;
+    let dernierProfilEntrainement = donnees.profils.indexOf(profilQuotidien);
 
-    const sauver = () => ecrireEtat(cleStockage, etat);
-    const essaisTotaux = () => etat.essais.length + (etat.fin === 'gagne' ? 1 : 0);
+    const sauver = () => {
+      if (!entrainement) ecrireEtat(cleStockage, etat);
+    };
 
     // Statistiques locales : une partie terminée est enregistrée une seule fois par jour.
     let stats: Stats = lireStats();
     const majStats = () => {
-      if (!etat.fin) return stats;
+      if (entrainement || !etat.fin) return stats;
       const avant = stats;
-      stats = enregistrerPartie(stats, numero, etat.fin, etat.indices, essaisTotaux());
+      stats = enregistrerPartie(stats, numero, etat.fin, indicesOuverts(etat));
       if (stats !== avant) ecrireStats(stats);
       return stats;
     };
 
+    // Ce qu'a donné chaque tour : une erreur, un indice passé, ou le bon joueur au dernier.
+    const resultatTour = (n: number) => {
+      const id = n === etat.tours.length + 1 && etat.fin === 'gagne' ? joueur[0] : etat.tours[n - 1];
+      if (id === undefined) return null;
+      if (id === PASSE) return { classe: 'passe', texte: t.passe };
+      const nom = joueursParId.get(id)?.[1] ?? '?';
+      return id === joueur[0] ? { classe: 'trouve', texte: `✓ ${nom}` } : { classe: 'erreur', texte: `✗ ${nom}` };
+    };
+
+    let indiceAAnimer: number | null = null;
     const afficherIndices = () => {
-      const montres = etat.fin ? NB_INDICES : etat.indices;
+      const ouverts = indicesOuverts(etat);
       listeIndices.replaceChildren();
-      for (let n = 1; n <= montres; n++) {
+      for (let n = 1; n <= (etat.fin ? NB_INDICES : ouverts); n++) {
         const info = indice(lang, joueur, profil, n);
         const li = document.createElement('li');
-        li.className = 'indice' + (n > etat.indices ? ' apres' : '');
+        li.className = `indice${n > ouverts ? ' apres' : ''}${n === indiceAAnimer ? ' indice-nouveau' : ''}`;
         const num = document.createElement('span');
         num.className = 'indice-num';
         num.textContent = String(n);
@@ -217,35 +246,37 @@ const t = TEXTES[lang];
         const valeur = document.createElement('p');
         valeur.className = 'indice-valeur';
         valeur.textContent = info.valeur;
+        if (n === 5) ajouterLogos(valeur, profil[2].split('/'), profil[1]);
+        if (n === 6) ajouterLogos(valeur, joueur[9]);
         corps.append(titre, valeur);
+        const resultat = resultatTour(n);
+        if (resultat) {
+          const tour = document.createElement('p');
+          tour.className = `indice-tour ${resultat.classe}`;
+          tour.textContent = resultat.texte;
+          corps.append(tour);
+        }
         li.append(num, corps);
         listeIndices.append(li);
       }
+      indiceAAnimer = null;
     };
 
-    const afficherCompteurs = () => {
-      numeroEl.textContent = lang === 'fr' ? `${t.titre} n° ${numero}` : `${t.titre} #${numero}`;
-      compteurIndices.textContent = t.indicesOuverts(etat.indices);
-      compteurEssais.textContent = t.essaisUtilises(essaisTotaux());
-      const tousOuvets = etat.indices >= NB_INDICES;
-      if (tousOuvets || etat.fin) {
-        boutonSuivant.disabled = true;
-        boutonSuivant.textContent = t.tousOuvets;
-      } else {
-        boutonSuivant.disabled = false;
-        boutonSuivant.textContent = t.suivant(etat.indices + 1);
-      }
-      boutonSolution.hidden = !tousOuvets || etat.fin !== null;
-    };
-
-    const afficherTentatives = () => {
-      tentatives.replaceChildren();
-      for (const id of etat.essais) {
-        const li = document.createElement('li');
-        const nom = joueursParId.get(id)?.[1] ?? '?';
-        li.textContent = `${nom} ✗`;
-        tentatives.append(li);
-      }
+    const afficherAvancee = () => {
+      numeroEl.textContent = entrainement
+        ? t.entrainementTitre
+        : lang === 'fr' ? `${t.titre} n° ${numero}` : `${t.titre} #${numero}`;
+      boutonEntrainement.hidden = entrainement;
+      boutonQuotidien.hidden = !entrainement;
+      boutonStats.hidden = entrainement;
+      const ouverts = indicesOuverts(etat);
+      const dernier = ouverts === NB_INDICES;
+      indicesTitre.textContent = etat.fin ? t.indicesTous : t.indiceEnCours(ouverts);
+      Array.from(barreTours.children).forEach((li, i) => {
+        li.className = resultatTour(i + 1)?.classe ?? (!etat.fin && i + 1 === ouverts ? 'en-cours' : '');
+      });
+      reponseAide.textContent = dernier ? t.dernierEssai : t.reponseAide;
+      boutonPasser.textContent = dernier ? t.voirSolution : t.passer(ouverts + 1);
     };
 
     // La photo vient du CDN de NBA.com : si elle manque (joueur ancien), on masque le cadre.
@@ -262,7 +293,8 @@ const t = TEXTES[lang];
 
     const afficherFiche = () => {
       const f = fiche(lang, joueur, profil);
-      finReponse.textContent = f.equipeSaison;
+      finReponse.replaceChildren(document.createTextNode(f.equipeSaison));
+      ajouterLogos(finReponse, profil[2].split('/'), profil[1]);
       finStats.textContent = f.stats;
       finTirs.textContent = f.tirs;
       faits.replaceChildren(
@@ -292,28 +324,88 @@ const t = TEXTES[lang];
       }
       zoneJeu.hidden = true;
       fin.hidden = false;
-      finTitre.textContent =
-        etat.fin === 'gagne'
-          ? t.gagne(joueur[1])
-          : etat.fin === 'revele'
-            ? t.solutionTitre(joueur[1])
-            : t.perdu(joueur[1]);
-      finScore.textContent =
-        etat.fin === 'gagne'
-          ? t.scoreGagne(etat.indices, essaisTotaux())
-          : etat.fin === 'revele'
-            ? t.scoreRevele
-            : t.scorePerdu;
+      finTitre.textContent = etat.fin === 'gagne' ? t.gagne(joueur[1]) : t.perdu(joueur[1]);
+      finScore.textContent = etat.fin === 'gagne' ? t.scoreGagne(indicesOuverts(etat)) : t.scorePerdu;
       afficherFiche();
       boutonPartager.textContent = t.partager;
+      boutonEntrainementSuivant.hidden = !entrainement;
+      finNote.textContent = entrainement ? t.entrainementInfo : t.reviens;
     };
 
     const afficherTout = () => {
       afficherIndices();
-      afficherCompteurs();
-      afficherTentatives();
+      afficherAvancee();
       afficherFin();
     };
+
+    // Après un tour manqué : l'indice suivant s'ouvre, ou la partie se termine au sixième.
+    const manquer = (id: number) => {
+      etat.tours.push(id);
+      if (etat.tours.length >= NB_INDICES) {
+        terminer('perdu');
+        return;
+      }
+      indiceAAnimer = indicesOuverts(etat);
+      sauver();
+      afficherTout();
+      listeIndices.lastElementChild?.scrollIntoView({ block: 'nearest' });
+    };
+
+    // La page descend jusqu'au résultat, pas jusqu'au bouton de partage qui est plus bas.
+    const terminer = (resultat: Fin) => {
+      etat.fin = resultat;
+      statut.textContent = '';
+      sauver();
+      majStats();
+      afficherTout();
+      fin.scrollIntoView({ block: 'start' });
+      finTitre.focus({ preventScroll: true });
+    };
+
+    const choisirProfilEntrainement = () => {
+      if (donnees.profils.length < 2) return;
+      let prochain = dernierProfilEntrainement;
+      while (prochain === dernierProfilEntrainement) {
+        prochain = Math.floor(Math.random() * donnees.profils.length);
+      }
+      dernierProfilEntrainement = prochain;
+      profil = donnees.profils[prochain];
+      joueur = joueursParId.get(profil[0])!;
+    };
+
+    const commencerEntrainement = () => {
+      entrainement = true;
+      choisirProfilEntrainement();
+      etat = { tours: [], fin: null };
+      fermerSuggestions();
+      champ.value = '';
+      selectionId = null;
+      statut.textContent = '';
+      photoChargee = false;
+      photoBloc.hidden = true;
+      ficheJoueur.classList.remove('sans-photo');
+      afficherTout();
+      champ.focus();
+    };
+
+    boutonEntrainement.addEventListener('click', commencerEntrainement);
+    boutonEntrainementSuivant.addEventListener('click', commencerEntrainement);
+    boutonQuotidien.addEventListener('click', () => {
+      entrainement = false;
+      profil = profilQuotidien;
+      joueur = joueurQuotidien;
+      etat = etatQuotidien;
+      fermerSuggestions();
+      champ.value = '';
+      selectionId = null;
+      statut.textContent = '';
+      photoChargee = false;
+      photoBloc.hidden = true;
+      ficheJoueur.classList.remove('sans-photo');
+      afficherTout();
+      if (etat.fin) finTitre.focus();
+      else champ.focus();
+    });
 
     // --- Recherche et propositions ---
     let suggestionsAffichees: Entree[] = [];
@@ -350,15 +442,8 @@ const t = TEXTES[lang];
     };
 
     const ouvrirSuggestions = () => {
-      const q = normaliser(champ.value);
       selectionId = null;
-      if (!q) {
-        fermerSuggestions();
-        return;
-      }
-      const debut = tousJoueurs.filter((j) => j.cle.startsWith(q));
-      const dedans = tousJoueurs.filter((j) => !j.cle.startsWith(q) && j.cle.includes(q));
-      const resultats = [...debut, ...dedans].slice(0, 7);
+      const resultats = suggerer(tousJoueurs, champ.value);
       if (resultats.length === 0) {
         fermerSuggestions();
         return;
@@ -372,7 +457,18 @@ const t = TEXTES[lang];
         li.setAttribute('role', 'option');
         li.setAttribute('aria-selected', 'false');
         const nom = document.createElement('span');
-        nom.textContent = entree.nom;
+        nom.className = 'suggestion-joueur';
+        const photo = document.createElement('img');
+        photo.className = 'suggestion-photo';
+        photo.width = 44;
+        photo.height = 32;
+        photo.loading = 'lazy';
+        photo.alt = '';
+        photo.src = portrait(entree.id);
+        photo.addEventListener('error', () => photo.remove());
+        const texteNom = document.createElement('span');
+        texteNom.textContent = entree.nom;
+        nom.append(photo, texteNom);
         const debutSaison = document.createElement('span');
         debutSaison.className = 'suggestion-debut';
         debutSaison.textContent = entree.debut;
@@ -394,7 +490,9 @@ const t = TEXTES[lang];
     champ.addEventListener('focus', () => {
       if (champ.value.trim()) ouvrirSuggestions();
     });
-    champ.addEventListener('blur', () => setTimeout(fermerSuggestions, 120));
+    champ.addEventListener('blur', () => setTimeout(() => {
+      if (document.activeElement !== champ) fermerSuggestions();
+    }, 120));
     champ.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         fermerSuggestions();
@@ -443,7 +541,7 @@ const t = TEXTES[lang];
         champ.focus();
         return;
       }
-      if (etat.essais.includes(cible.id)) {
+      if (etat.tours.includes(cible.id)) {
         statut.textContent = t.dejaPropose;
         return;
       }
@@ -451,45 +549,20 @@ const t = TEXTES[lang];
       selectionId = null;
       fermerSuggestions();
       if (cible.id === joueur[0]) {
-        etat.fin = 'gagne';
-        statut.textContent = '';
-        sauver();
-        majStats();
-        afficherTout();
-        boutonPartager.focus();
-      } else {
-        etat.essais.push(cible.id);
-        if (etat.essais.length >= NB_ESSAIS) {
-          etat.fin = 'perdu';
-          statut.textContent = '';
-        } else {
-          statut.textContent = t.faux(cible.nom);
-        }
-        sauver();
-        majStats();
-        afficherTout();
-        if (!etat.fin) champ.focus();
+        terminer('gagne');
+        return;
       }
+      statut.textContent = t.faux(cible.nom);
+      manquer(cible.id);
+      if (!etat.fin) champ.focus({ preventScroll: true });
     });
 
-    boutonSuivant.addEventListener('click', () => {
-      if (etat.fin || etat.indices >= NB_INDICES) return;
-      etat.indices += 1;
-      sauver();
+    // Au dernier indice, passer revient à voir la solution : on demande confirmation.
+    boutonPasser.addEventListener('click', () => {
+      if (etat.fin) return;
+      if (indicesOuverts(etat) === NB_INDICES && !confirme(boutonPasser, t.confirmerSolution)) return;
       statut.textContent = '';
-      afficherTout();
-      if (!etat.fin && etat.indices >= NB_INDICES) champ.focus();
-    });
-
-    // Afficher la solution n'est possible qu'une fois les six indices ouverts.
-    boutonSolution.addEventListener('click', () => {
-      if (etat.fin || etat.indices < NB_INDICES) return;
-      etat.fin = 'revele';
-      sauver();
-      majStats();
-      statut.textContent = '';
-      afficherTout();
-      boutonPartager.focus();
+      manquer(PASSE);
     });
 
     // --- Statistiques locales (modale) ---
@@ -509,7 +582,6 @@ const t = TEXTES[lang];
       statsSerie.textContent = nombre(lang, serieActive(s, numero));
       statsRecord.textContent = nombre(lang, s.meilleureSerie);
       statsMoyenne.textContent = nombre(lang, indicesMoyens(s), 1);
-      statsPremier.textContent = nombre(lang, s.premierCoup);
       const max = Math.max(1, ...s.parIndices);
       barresStats.replaceChildren(
         ...s.parIndices.map((n, i) => {
@@ -548,6 +620,25 @@ const t = TEXTES[lang];
       if (!dedans) boiteStats.close();
     });
 
+    boutonAide.addEventListener('click', () => {
+      if (typeof boiteAide.showModal === 'function') boiteAide.showModal();
+      else boiteAide.setAttribute('open', '');
+      fermerAide.focus();
+    });
+    fermerAide.addEventListener('click', () => {
+      if (typeof boiteAide.close === 'function') boiteAide.close();
+      else boiteAide.removeAttribute('open');
+    });
+    boiteAide.addEventListener('click', (e) => {
+      if (e.target !== boiteAide) return;
+      const r = boiteAide.getBoundingClientRect();
+      const dedans = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (!dedans) {
+        if (typeof boiteAide.close === 'function') boiteAide.close();
+        else boiteAide.removeAttribute('open');
+      }
+    });
+
     // --- Partage ---
     const copier = async (texte: string) => {
       try {
@@ -576,8 +667,7 @@ const t = TEXTES[lang];
     boutonPartager.addEventListener('click', async () => {
       if (!etat.fin) return;
       const url = new URL(lien, location.origin).href;
-      const resume = t.resume(etat.indices, essaisTotaux(), etat.fin);
-      const texte = t.partage(numero, carresScore(etat.indices, etat.fin === 'gagne'), resume, url);
+      const texte = t.partage(entrainement ? null : numero, scoreCourt(etat), carresScore(etat), url);
       const ok = await copier(texte);
       boutonPartager.textContent = ok ? t.copie : t.partager;
       window.clearTimeout(minuteur);
@@ -594,88 +684,538 @@ const t = TEXTES[lang];
 </script>
 
 <style>
-  .jeu { display: grid; gap: 32px; margin-top: 28px; }
+  .jeu {
+    --jeu-surface: #fff;
+    --jeu-relief: #f5f7fc;
+    --jeu-ligne: #d8deee;
+    display: grid;
+    gap: 28px;
+    margin-top: 32px;
+  }
   @media (min-width: 920px) {
-    .jeu { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: 48px; }
+    .jeu { grid-template-columns: minmax(0, 1.7fr) minmax(250px, 0.72fr); align-items: start; gap: 36px; }
     .cote { position: sticky; top: 24px; }
   }
-  .plateau { background: #fff; border: 1px solid var(--trait); border-radius: 12px; padding: 22px 24px; }
-  .entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; padding-bottom: 14px; border-bottom: 1px solid var(--trait); }
-  .numero { font: 800 26px/1.1 var(--titre); color: var(--bleu); }
-  .outils { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
-  .compteurs { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; font-weight: 600; color: var(--gris); }
-  .stats-ouvrir { min-height: 34px; padding: 0 12px; border: 1px solid var(--trait); border-radius: 999px; background: #fff; color: var(--encre); font: 600 14px Barlow, system-ui, sans-serif; cursor: pointer; }
+  .plateau {
+    min-width: 0;
+    padding: clamp(20px, 3vw, 34px);
+    border: 1px solid var(--jeu-ligne);
+    border-radius: 16px;
+    background: var(--jeu-surface);
+    box-shadow: 0 12px 36px rgba(16, 20, 38, 0.07);
+  }
+  .entete {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px 20px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--jeu-ligne);
+  }
+  .numero { font: 800 clamp(24px, 3vw, 30px)/1.05 var(--titre); color: var(--encre); }
+  .stats-ouvrir {
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--jeu-ligne);
+    border-radius: 999px;
+    background: var(--jeu-surface);
+    color: var(--encre);
+    font: 700 14px Barlow, system-ui, sans-serif;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
   .stats-ouvrir:hover { background: var(--jaune); border-color: var(--encre); }
-  .stats-boite { width: min(520px, calc(100vw - 32px)); max-height: min(90vh, 720px); overflow-y: auto; margin: auto; padding: 20px 22px 18px; border: 1px solid var(--trait); border-radius: 12px; background: #fff; color: var(--encre); box-shadow: 0 18px 48px rgba(16, 20, 38, 0.28); }
-  .stats-boite::backdrop { background: rgba(16, 20, 38, 0.5); }
-  .stats-entete { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
-  .stats-entete h2 { margin: 0; font-size: 26px; }
-  .stats-fermer { width: 40px; height: 40px; border: 1px solid var(--trait); border-radius: 50%; background: #fff; color: var(--encre); font: 600 24px/1 Barlow, system-ui, sans-serif; cursor: pointer; }
+  .stats-boite {
+    width: min(680px, calc(100vw - 32px));
+    max-height: min(90vh, 760px);
+    overflow-y: auto;
+    margin: auto;
+    padding: clamp(20px, 4vw, 32px);
+    border: 1px solid var(--jeu-ligne);
+    border-radius: 18px;
+    background: var(--jeu-surface);
+    color: var(--encre);
+    box-shadow: 0 24px 72px rgba(16, 20, 38, 0.3);
+  }
+  .stats-boite::backdrop { background: rgba(16, 20, 38, 0.58); }
+  .stats-entete { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .stats-entete h2 { margin: 0; font-size: 30px; }
+  .stats-fermer {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--jeu-ligne);
+    border-radius: 50%;
+    background: var(--jeu-relief);
+    color: var(--encre);
+    font: 600 24px/1 Barlow, system-ui, sans-serif;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
   .stats-fermer:hover { background: var(--jaune); border-color: var(--encre); }
-  .stats-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .stats-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 24px; }
   .stats-grille[hidden] { display: none; }
-  .stats-carte { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--trait); border-radius: 8px; background: var(--fond); }
-  .stats-carte strong { font: 800 30px/1.1 var(--titre); color: var(--bleu); }
-  .stats-carte span { font-size: 14px; font-weight: 700; }
-  .stats-carte small { font-size: 12px; color: var(--gris); }
-  .stats-repartition h3 { margin: 0 0 10px; font-size: 18px; }
-  #profil-stats-barres { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; }
-  :global(.stats-ligne) { display: grid; grid-template-columns: 78px minmax(0, 1fr) 28px; gap: 10px; align-items: center; font-size: 14px; font-weight: 600; }
-  :global(.stats-piste) { display: block; height: 14px; border: 1px solid var(--trait); border-radius: 999px; background: var(--fond); overflow: hidden; }
-  :global(.stats-barre) { display: block; height: 100%; background: var(--bleu); }
-  :global(.stats-compte) { text-align: right; color: var(--gris); }
-  .stats-note { margin: 6px 0 0; font-size: 13px; }
-  .indices { list-style: none; margin: 18px 0 16px; padding: 0; display: grid; gap: 12px; }
-  :global(.indice) { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; background: var(--fond); border: 1px solid var(--trait); border-radius: 8px; padding: 12px 14px; }
-  :global(.indice.apres) { background: #fff; }
-  :global(.indice-num) { width: 28px; height: 28px; border-radius: 50%; background: var(--bleu); color: #fff; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; }
-  :global(.indice-titre) { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gris); }
-  :global(.indice-valeur) { margin: 3px 0 0; font-size: 18px; font-weight: 600; line-height: 1.35; max-width: none; }
-  .btn { min-height: 48px; padding: 0 20px; border: 2px solid var(--bleu); border-radius: 6px; background: var(--bleu); color: #fff; font: 700 17px Barlow, system-ui, sans-serif; cursor: pointer; }
-  .btn:hover { background: var(--encre); border-color: var(--encre); }
-  .btn.secondaire { background: #fff; color: var(--encre); border-color: var(--trait); }
+  .stats-carte {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-height: 108px;
+    padding: 14px 16px;
+    border: 1px solid var(--jeu-ligne);
+    border-radius: 12px;
+    background: var(--jeu-relief);
+  }
+  .stats-carte:first-child { border-color: var(--bleu); background: #f0f3ff; }
+  .stats-carte strong { font: 800 34px/1 var(--titre); color: var(--bleu); font-variant-numeric: tabular-nums; }
+  .stats-carte:first-child strong { font-size: 42px; }
+  .stats-carte span { font-size: 14px; font-weight: 700; line-height: 1.25; }
+  .stats-carte small { font-size: 12px; line-height: 1.35; color: var(--gris); }
+  .stats-repartition { padding-top: 18px; border-top: 1px solid var(--jeu-ligne); }
+  .stats-repartition h3 { margin: 0 0 14px; font-size: 21px; }
+  #profil-stats-barres { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 10px; }
+  :global(.stats-ligne) { display: grid; grid-template-columns: minmax(76px, 0.5fr) minmax(0, 1fr) 28px; gap: 12px; align-items: center; font-size: 14px; font-weight: 600; }
+  :global(.stats-piste) { display: block; height: 12px; border-radius: 999px; background: #e8ebf3; overflow: hidden; }
+  :global(.stats-barre) { display: block; height: 100%; min-width: 2px; border-radius: inherit; background: var(--bleu); }
+  :global(.stats-compte) { text-align: right; color: var(--gris); font-variant-numeric: tabular-nums; }
+  .stats-note { margin: 8px 0 0; font-size: 13px; }
+  .indices { list-style: none; margin: 20px 0 18px; padding: 0; display: grid; gap: 10px; }
+  :global(.indice) {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 14px;
+    padding: 15px 16px;
+    border: 1px solid var(--jeu-ligne);
+    border-left: 3px solid var(--bleu);
+    border-radius: 10px;
+    background: var(--jeu-relief);
+  }
+  :global(.indice.apres) { border-left-color: var(--jaune); background: #fffdf2; }
+  :global(.indice-num) {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--bleu);
+    color: #fff;
+    font: 700 15px/1 Barlow, system-ui, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+  }
+  :global(.indice.apres .indice-num) { background: var(--jaune); color: var(--encre); }
+  :global(.indice-titre) { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--bleu); }
+  :global(.indice-valeur) { margin: 3px 0 0; font-size: 18px; font-weight: 600; line-height: 1.35; font-variant-numeric: tabular-nums; max-width: none; }
+  :global(.logos-equipes) { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-left: 8px; vertical-align: middle; }
+  :global(.logo-equipe) { display: inline-block; width: 50px; height: 50px; object-fit: contain; vertical-align: middle; }
+  .btn {
+    min-height: 48px;
+    padding: 0 20px;
+    border: 2px solid var(--bleu);
+    border-radius: 8px;
+    background: var(--bleu);
+    color: #fff;
+    font: 700 16px Barlow, system-ui, sans-serif;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+  }
+  .btn:hover { background: var(--encre); border-color: var(--encre); transform: translateY(-1px); }
+  .btn:active { transform: translateY(1px); }
+  .btn.secondaire { background: var(--jeu-surface); color: var(--encre); border-color: var(--jeu-ligne); }
   .btn.secondaire:hover { background: var(--jaune); border-color: var(--encre); color: var(--encre); }
-  .btn:disabled { opacity: 0.55; cursor: default; background: var(--fond); color: var(--gris); border-color: var(--trait); }
+  .btn:disabled { opacity: 0.65; cursor: default; background: var(--jeu-relief); color: var(--gris); border-color: var(--jeu-ligne); transform: none; }
   .commandes { display: flex; flex-wrap: wrap; gap: 10px; }
-  .devinette { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .devinette { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
   .recherche { position: relative; flex: 1 1 240px; min-width: 0; }
-  input { width: 100%; height: 52px; padding: 0 14px; border: 2px solid var(--encre); border-radius: 6px; background: #fff; color: var(--encre); font: 600 18px Barlow, system-ui, sans-serif; }
-  .suggestions { position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none; background: #fff; border: 1px solid var(--trait); border-radius: 8px; box-shadow: 0 8px 24px rgba(16, 20, 38, 0.14); max-height: 300px; overflow-y: auto; }
-  .suggestions :global(li) { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; }
-  .suggestions :global(li:hover), .suggestions :global(li.actif) { background: var(--jaune); }
+  input {
+    width: 100%;
+    height: 54px;
+    padding: 0 16px;
+    border: 2px solid #aeb8d4;
+    border-radius: 8px;
+    background: var(--jeu-surface);
+    color: var(--encre);
+    font: 600 18px Barlow, system-ui, sans-serif;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+  }
+  input:hover { border-color: var(--bleu); }
+  input:focus-visible { border-color: var(--bleu); outline: 3px solid rgba(35, 64, 224, 0.2); outline-offset: 1px; box-shadow: none; }
+  .suggestions {
+    position: absolute;
+    z-index: 10;
+    left: 0;
+    right: 0;
+    top: calc(100% + 6px);
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    background: var(--jeu-surface);
+    border: 1px solid var(--jeu-ligne);
+    border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(16, 20, 38, 0.16);
+    max-height: 300px;
+    overflow-y: auto;
+  }
+  .suggestions :global(li) { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 11px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+  .suggestions :global(li) { transition: background-color 120ms ease, color 120ms ease; }
+  .suggestions :global(li:hover), .suggestions :global(li.actif) { background: #eef1ff; color: #1834c5; }
   :global(.suggestion-debut) { font-size: 13px; font-weight: 500; color: var(--gris); white-space: nowrap; }
   .statut { min-height: 1.5em; margin: 12px 0 0; font-weight: 600; max-width: none; }
-  .tentatives { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .tentatives :global(li) { background: var(--fond); border: 1px solid var(--trait); border-radius: 999px; padding: 3px 10px; font-size: 14px; color: var(--gris); }
-  .fin { margin-top: 18px; border-top: 1px solid var(--trait); padding-top: 16px; }
-  .fin h2 { margin: 0 0 4px; font-size: 28px; }
-  .fiche-joueur { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 16px; align-items: start; margin: 14px 0 16px; }
+  .fin { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--jeu-ligne); }
+  .fin h2 { margin: 0 0 6px; font-size: clamp(28px, 4vw, 36px); }
+  #profil-fin-score { color: var(--gris); font-weight: 600; }
+  .fiche-joueur {
+    display: grid;
+    grid-template-columns: 144px minmax(0, 1fr);
+    gap: 20px;
+    align-items: center;
+    margin: 18px 0;
+    padding: 16px;
+    border: 1px solid var(--jeu-ligne);
+    border-radius: 12px;
+    background: var(--jeu-relief);
+  }
   .fiche-joueur.sans-photo { grid-template-columns: minmax(0, 1fr); }
-  .fiche-photo { margin: 0; width: 130px; overflow: hidden; border-radius: 10px; border: 1px solid var(--trait); background: var(--fond-secondaire); }
+  .fiche-photo { margin: 0; width: 144px; overflow: hidden; border-radius: 9px; border: 1px solid var(--jeu-ligne); background: #e8ebf3; }
   .fiche-photo img { display: block; width: 100%; height: auto; aspect-ratio: 260 / 190; object-fit: cover; object-position: top; }
   .fiche-texte { min-width: 0; }
-  .fin-reponse { margin: 0 0 4px; font-weight: 700; }
-  .fiche-stats { margin: 0 0 4px; font-weight: 600; max-width: none; }
-  .fiche-tirs { margin: 0; font-size: 15px; color: var(--gris); max-width: none; }
-  .faits { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 24px; margin: 0 0 18px; }
-  :global(.fait) { border-top: 1px solid var(--trait); padding-top: 6px; }
-  :global(.fait dt) { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gris); }
-  :global(.fait dd) { margin: 2px 0 0; font-weight: 600; line-height: 1.3; }
+  .fin-reponse { margin: 0 0 6px; font: 700 20px/1.2 var(--titre); }
+  .fiche-stats { margin: 0 0 5px; font-weight: 700; line-height: 1.45; max-width: none; }
+  .fiche-tirs { margin: 0; font-size: 14px; color: var(--gris); max-width: none; }
+  .faits { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 0 0 20px; }
+  :global(.fait) { min-width: 0; padding: 11px 12px; border: 1px solid var(--jeu-ligne); border-radius: 9px; background: var(--jeu-surface); }
+  :global(.fait dt) { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gris); }
+  :global(.fait dd) { margin: 4px 0 0; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-  .cote h2 { margin-top: 0; font-size: 24px; }
-  .cote section + section { margin-top: 28px; }
-  .cote ol { margin: 0 0 12px; padding-left: 20px; }
+  .cote section {
+    padding: 22px;
+    border: 1px solid var(--jeu-ligne);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.76);
+  }
+  .cote section + section { margin-top: 14px; }
+  .cote h2 { margin: 0 0 12px; font-size: 23px; }
+  .cote ol { margin: 0 0 12px; padding-left: 22px; }
   .cote li { margin-bottom: 8px; }
   .liens { margin: 0; padding-left: 18px; }
   .liens li { margin-bottom: 6px; }
-  @media (max-width: 520px) {
-    .plateau { padding: 16px; }
-    .numero { font-size: 22px; }
+  .liens a { font-weight: 600; text-underline-offset: 3px; }
+  @keyframes indice-arrive {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @media (max-width: 600px) {
+    .jeu { gap: 20px; margin-top: 24px; }
+    .plateau { padding: 18px 16px; border-radius: 13px; }
+    .entete { align-items: flex-start; }
+    .indices { gap: 8px; margin-top: 16px; }
+    :global(.indice) { grid-template-columns: 32px minmax(0, 1fr); gap: 11px; padding: 13px 12px; }
+    :global(.indice-num) { width: 30px; height: 30px; }
     :global(.indice-valeur) { font-size: 17px; }
     .btn { width: 100%; }
     .devinette .recherche { flex-basis: 100%; }
-    .fiche-joueur { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; }
+    .fiche-joueur { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 12px; }
     .fiche-photo { width: 96px; }
-    .faits { grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+    .faits { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    :global(.fait) { padding: 9px; }
+    .stats-grille { gap: 8px; }
+    .stats-carte { min-height: 94px; padding: 11px; }
+    .stats-carte strong { font-size: 30px; }
+    .stats-carte:first-child strong { font-size: 38px; }
+    :global(.stats-ligne) { grid-template-columns: minmax(66px, 0.55fr) minmax(0, 1fr) 24px; gap: 8px; font-size: 13px; }
+    .cote section { padding: 18px; }
+  }
+  @media (max-width: 380px) {
+    .fiche-joueur { grid-template-columns: 1fr; }
+    .fiche-photo { width: 112px; }
+    .faits { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .stats-ouvrir, .stats-fermer, input { transition: none; }
+    :global(.indice) { animation: none; }
+  }
+
+  /* Pleine largeur : la grille reste le point focal, l'aide devient optionnelle. */
+  .jeu {
+    display: block;
+    width: 100%;
+    margin: 28px auto 40px;
+  }
+  .plateau {
+    padding: clamp(20px, 3vw, 34px);
+    border: 1px solid #dce2f1;
+    border-top: 5px solid var(--bleu);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 16px 42px rgba(16, 20, 38, 0.09);
+  }
+  .entete {
+    align-items: center;
+    gap: 18px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--jeu-ligne);
+  }
+  .numero {
+    font: 800 clamp(28px, 3.5vw, 38px)/1 var(--titre);
+    letter-spacing: -0.025em;
+    color: var(--encre);
+  }
+  .actions-entete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid #e4e8f2;
+    border-radius: 13px;
+    background: #f6f7fb;
+  }
+  .stats-ouvrir {
+    min-height: 38px;
+    padding: 0 13px;
+    border: 1px solid #dce2f1;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--encre);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+  }
+  .stats-ouvrir:hover { background: #eef1ff; border-color: #aebaff; transform: translateY(-1px); }
+  .actions-entete .stats-ouvrir {
+    min-height: 34px;
+    padding-inline: 11px;
+    border-color: transparent;
+    background: transparent;
+  }
+  .actions-entete .stats-ouvrir:hover { background: #e9edff; border-color: transparent; transform: none; }
+  .actions-entete .mode-bouton { border-color: #dce2f1; background: #fff; }
+  .actions-entete .mode-bouton:hover { border-color: #aebaff; }
+  .actions-entete .aide-bouton { border-color: transparent; background: transparent; }
+  .aide-bouton {
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    border: 1px solid #dce2f1;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--bleu);
+    font: 800 20px/1 Barlow, system-ui, sans-serif;
+    cursor: pointer;
+    transition: color 140ms ease, background-color 140ms ease, transform 140ms ease;
+  }
+  .aide-bouton:hover { color: var(--encre); background: var(--jaune); transform: translateY(-1px); }
+  .aide-bouton:focus-visible, .stats-ouvrir:focus-visible, .btn:focus-visible, .stats-fermer:focus-visible {
+    outline: 3px solid rgba(35, 64, 224, 0.35);
+    outline-offset: 2px;
+  }
+  .indices-section { margin-top: 22px; }
+  /* Une case par essai : elle montre l'indice en cours et ce qu'ont donné les précédents. */
+  .avancee { display: flex; align-items: center; gap: 12px 20px; margin-bottom: 14px; }
+  .avancee h2 { flex: none; font-variant-numeric: tabular-nums; }
+  .tours { list-style: none; flex: 1 1 auto; max-width: 360px; margin: 0; padding: 0; display: flex; gap: 6px; }
+  .tours li { flex: 1; height: 8px; border-radius: 999px; background: #e3e8f4; transition: background-color 180ms ease; }
+  .tours li.en-cours { background: var(--bleu); }
+  .tours li.erreur { background: #d64545; }
+  .tours li.passe { background: #8f9ab8; }
+  .tours li.trouve { background: #1f8a4c; }
+  .section-intro { display: flex; align-items: baseline; justify-content: space-between; gap: 12px 24px; margin-bottom: 12px; }
+  .section-intro h2, .avancee h2 { margin: 0; font: 800 24px/1.1 var(--titre); }
+  .section-intro p { max-width: 560px; margin: 0; color: #626a80; font-size: 14px; }
+  .indices { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; align-items: stretch; }
+  .indices > :global(.indice):nth-child(odd):last-child {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 6px);
+  }
+  :global(.indice) {
+    min-height: 116px;
+    grid-template-columns: 34px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    padding: 17px 18px;
+    border: 1px solid #dce2f1;
+    border-left: 4px solid var(--bleu);
+    border-radius: 13px;
+    background: #fbfcff;
+    box-shadow: 0 3px 10px rgba(16, 20, 38, 0.035);
+    transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+  }
+  :global(.indice:hover) { border-color: #bdc8f4; box-shadow: 0 6px 16px rgba(16, 20, 38, 0.06); transform: translateY(-1px); }
+  :global(.indice.apres) {
+    border-color: #f0dfa0;
+    border-left-color: #e5b900;
+    background: #fffdf5;
+    box-shadow: none;
+  }
+  :global(.indice-num) { width: 34px; height: 34px; background: var(--bleu); font-size: 14px; }
+  :global(.indice.apres .indice-num) { background: var(--jaune); color: var(--encre); }
+  :global(.indice-titre) { margin-top: 1px; color: #2843c4; font-size: 11px; letter-spacing: 0.075em; }
+  :global(.indice-valeur) { margin-top: 5px; font-size: clamp(17px, 1.7vw, 20px); line-height: 1.32; }
+  :global(.indice-tour) {
+    display: inline-block;
+    margin: 10px 0 0;
+    padding: 4px 11px;
+    border: 1px solid #dce2f1;
+    border-radius: 999px;
+    background: #f1f3f9;
+    color: #535c75;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  :global(.indice-tour.erreur) { border-color: #f0caca; background: #fff3f3; color: #8a3434; }
+  :global(.indice-tour.trouve) { border-color: #b7dfc6; background: #effaf3; color: #17663a; }
+  :global(.indice-nouveau) { animation: indice-arrive 210ms cubic-bezier(0.2, 0.7, 0.25, 1) both; }
+  :global(.logos-equipes) { gap: 4px; margin-left: 6px; }
+  :global(.logo-equipe) { width: 44px; height: 44px; }
+  .reponse-section {
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px solid #dce2f1;
+    border-radius: 14px;
+    background: #f7f8fc;
+  }
+  .reponse-section .section-intro { display: block; margin-bottom: 14px; }
+  .reponse-section .section-intro p { margin-top: 4px; }
+  .commandes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #dce2f1;
+  }
+  .commandes > span { flex: 1 1 220px; color: #626a80; font-size: 14px; font-weight: 600; }
+  .btn {
+    border-radius: 10px;
+    box-shadow: 0 3px 0 #172cb1;
+  }
+  .btn:hover { box-shadow: 0 3px 0 #101426; }
+  .btn:active { box-shadow: 0 1px 0 #101426; }
+  .btn.secondaire { box-shadow: none; }
+  .btn.secondaire:active { box-shadow: none; }
+  .btn:disabled { box-shadow: none; }
+  .devinette { align-items: stretch; gap: 10px; margin-top: 14px; }
+  .recherche { flex-basis: 300px; }
+  input {
+    height: 56px;
+    border-color: #aeb9d3;
+    border-radius: 11px;
+    background: #fff;
+    transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+  }
+  input:hover { border-color: #6478ed; background: #fdfdff; }
+  input:focus-visible {
+    border-color: var(--bleu);
+    outline: 3px solid rgba(35, 64, 224, 0.16);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 1px var(--bleu);
+  }
+  #profil-passer {
+    border-color: #cbd4ff;
+    background: #eef1ff;
+    color: #1834c5;
+    font-weight: 700;
+  }
+  #profil-passer:hover { border-color: var(--jaune); background: #fff8d8; color: var(--encre); }
+  .suggestions { padding: 7px; border-radius: 12px; }
+  .suggestions :global(li) { align-items: center; min-height: 52px; padding: 7px 10px; border-radius: 8px; }
+  :global(.suggestion-joueur) { display: flex; min-width: 0; align-items: center; gap: 10px; }
+  :global(.suggestion-joueur > span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :global(.suggestion-photo) {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 34px;
+    border-radius: 6px;
+    background: #e8ebf3;
+    object-fit: cover;
+    object-position: top;
+  }
+  .statut { margin-top: 12px; color: #39425e; }
+  .statut:empty { display: none; }
+  .statut:not(:empty) { animation: feedback-arrive 170ms ease-out both; }
+  .fin { margin-top: 28px; padding-top: 24px; }
+  .fin h2 { font-size: clamp(30px, 4vw, 42px); }
+  .fin h2:focus { outline: none; }
+  .fiche-joueur {
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 24px;
+    padding: 20px;
+    border-radius: 16px;
+    background: linear-gradient(120deg, #f1f3ff 0%, #fafbfe 72%);
+  }
+  .fiche-photo { width: 180px; border-radius: 12px; }
+  .fiche-texte { max-width: 760px; }
+  .fin-reponse { font-size: 25px; }
+  .aide-boite {
+    width: min(520px, calc(100vw - 32px));
+    max-height: min(88vh, 720px);
+    overflow-y: auto;
+    margin: auto;
+    padding: clamp(22px, 4vw, 32px);
+    border: 1px solid var(--jeu-ligne);
+    border-radius: 20px;
+    background: #fff;
+    color: var(--encre);
+    box-shadow: 0 24px 72px rgba(16, 20, 38, 0.3);
+  }
+  .aide-boite::backdrop { background: rgba(16, 20, 38, 0.58); }
+  .aide-entete { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+  .aide-entete h2 { margin: 0; font-size: 28px; }
+  .aide-boite ol { margin: 0; padding-left: 23px; }
+  .aide-boite ol li { padding: 0 0 10px 4px; line-height: 1.5; }
+  .aide-boite .note { margin: 8px 0 22px; }
+  .aide-boite section + section { margin-top: 20px; }
+  .aide-boite h3 { margin: 0 0 8px; font-size: 20px; }
+  .liens { margin: 0; padding-left: 19px; }
+  .liens li { margin-bottom: 6px; }
+  .liens a { font-weight: 700; text-underline-offset: 3px; }
+  @keyframes feedback-arrive {
+    from { opacity: 0; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @media (max-width: 760px) {
+    .entete { align-items: flex-start; flex-direction: column; }
+    .indices { grid-template-columns: 1fr; gap: 10px; }
+    .indices > :global(.indice):nth-child(odd):last-child { grid-column: auto; justify-self: stretch; width: auto; }
+    .section-intro { align-items: flex-start; flex-direction: column; gap: 4px; }
+    .fiche-joueur { grid-template-columns: 140px minmax(0, 1fr); gap: 16px; }
+    .fiche-photo { width: 140px; }
+  }
+  @media (max-width: 600px) {
+    .jeu { margin-top: 20px; }
+    .plateau { padding: 18px 15px; border-radius: 16px; }
+    .entete { gap: 13px; padding-bottom: 14px; }
+    .indices { margin: 0; }
+    .indices-section { margin-top: 18px; }
+    .reponse-section { margin-top: 16px; padding: 15px; }
+    :global(.indice) { min-height: 92px; padding: 14px; }
+    :global(.indice-valeur) { font-size: 18px; }
+    :global(.logo-equipe) { width: 40px; height: 40px; }
+    .btn { width: auto; }
+    .devinette { gap: 8px; }
+    .devinette .recherche { flex-basis: 100%; }
+    .devinette > .btn { width: 100%; }
+    .commandes { align-items: stretch; }
+    .commandes > span { flex-basis: 100%; }
+    .commandes > .btn { width: 100%; }
+    .fiche-joueur { grid-template-columns: 104px minmax(0, 1fr); gap: 12px; padding: 12px; }
+    .fiche-photo { width: 104px; }
+    .actions > .btn { flex: 1 1 100%; }
+    .stats-ouvrir { min-height: 36px; padding-inline: 11px; }
+  }
+  @media (max-width: 380px) {
+    .fiche-joueur { grid-template-columns: 1fr; }
+    .fiche-photo { width: 112px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stats-ouvrir, .aide-bouton, .stats-fermer, .btn, input, .tours li, .suggestions :global(li), :global(.indice) {
+      transition: none;
+    }
+    :global(.indice), .statut:not(:empty) { animation: none; }
   }
 </style>
