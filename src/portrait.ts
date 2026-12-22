@@ -53,8 +53,8 @@ export const ENTETES: Record<Lang, Record<Entete, string>> = {
   },
 };
 
-// exact = vert, partiel = orange, plus/moins = rouge avec flèche, faux = rouge,
-// indisponible = gris quand la base ne renseigne pas un maillot.
+// exact = vert, partiel = orange, faux = gris-bleu, plus/moins = gris-bleu avec une flèche,
+// indisponible = case blanche en pointillés, quand la base ne renseigne pas un maillot.
 export type Issue = 'exact' | 'partiel' | 'faux' | 'plus' | 'moins' | 'indisponible';
 
 export const SIGNES: Record<Issue, string> = {
@@ -80,10 +80,10 @@ export const DESCRIPTIONS: Record<Lang, Record<Issue, string>> = {
 const CLASSE: Record<Issue, string> = {
   exact: 'vert',
   partiel: 'orange',
-  plus: 'rouge',
-  moins: 'rouge',
-  faux: 'rouge',
-  indisponible: 'gris',
+  plus: 'faux',
+  moins: 'faux',
+  faux: 'faux',
+  indisponible: 'absent',
 };
 
 export const classe = (issue: Issue) => CLASSE[issue];
@@ -184,7 +184,7 @@ export const cases = (lang: Lang, cible: JoueurPortrait, essai: JoueurPortrait):
   });
 
 export const carre = (issue: Issue) =>
-  issue === 'exact' ? '🟩' : issue === 'partiel' ? '🟨' : issue === 'indisponible' ? '⬜' : '🟥';
+  issue === 'exact' ? '🟩' : issue === 'partiel' ? '🟨' : issue === 'indisponible' ? '⬜' : '⬛';
 
 // Grille de partage : une ligne d'émojis par proposition, dans l'ordre des colonnes.
 export const grillePartage = (cible: JoueurPortrait, essais: JoueurPortrait[]) =>
@@ -228,7 +228,7 @@ export const TEXTES = {
     commentTitre: 'Comment jouer',
     etapes: [
       'Cherche un joueur par son nom complet et propose-le.',
-      'Chaque proposition ajoute une ligne : vert quand c’est exact, orange quand c’est partiel (poste ou équipe en commun), rouge sinon.',
+      'Chaque proposition ajoute une ligne : vert quand c’est exact, orange quand c’est partiel (poste ou équipe en commun), gris-bleu sinon.',
       'Une flèche signifie que la réponse est plus haute (↑) ou plus basse (↓) que ta proposition.',
       'Tu peux proposer autant de joueurs que tu veux. Tu gagnes en trouvant le joueur caché.',
       'Un nouveau portrait chaque jour à minuit, heure de Paris. Le même pour tout le monde, en français comme en anglais.',
@@ -240,7 +240,7 @@ export const TEXTES = {
     lienTS: 'Comprendre le True Shooting (TS%)',
     lienMiDistance: 'Pourquoi le tir à mi-distance a presque disparu',
     vide: 'Tape un premier nom pour remplir la grille.',
-    legende: 'Vert : exact · Orange : partiel · Flèche : plus haut ou plus bas · Gris : donnée non renseignée.',
+    legende: 'Vert : exact · Orange : partiel · Gris-bleu : faux, avec une flèche si la réponse est plus haut ou plus bas · Tiret en pointillés : donnée non renseignée.',
     placeholders: 'Tape le nom d’un joueur…',
     proposer: 'Proposer',
     essais: (n: number) => `Essais : ${n}`,
@@ -281,7 +281,7 @@ export const TEXTES = {
     commentTitre: 'How to play',
     etapes: [
       'Search for a player by full name and guess.',
-      'Each guess adds a row: green when exact, orange when partial (a shared position or team), red otherwise.',
+      'Each guess adds a row: green when exact, orange when partial (a shared position or team), blue-gray otherwise.',
       'An arrow means the answer is higher (↑) or lower (↓) than your guess.',
       'You can guess as many players as you want. Find the hidden player to win.',
       'A new portrait every day at midnight, Paris time. The same for everyone, in English and in French.',
@@ -293,7 +293,7 @@ export const TEXTES = {
     lienTS: 'Understand True Shooting (TS%)',
     lienMiDistance: 'Why the midrange shot has nearly vanished',
     vide: 'Type a first name to fill the grid.',
-    legende: 'Green: exact · Orange: partial · Arrow: higher or lower · Gray: data unavailable.',
+    legende: 'Green: exact · Orange: partial · Blue-gray: wrong, with an arrow when the answer is higher or lower · Dashed box: data unavailable.',
     placeholders: 'Type a player’s name…',
     proposer: 'Guess',
     essais: (n: number) => `Guesses: ${n}`,

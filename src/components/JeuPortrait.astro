@@ -208,7 +208,7 @@ const entetes = ENTETES[lang];
           const signe = document.createElement('span');
           signe.className = 'grille-signe';
           signe.setAttribute('aria-hidden', 'true');
-          signe.textContent = c.signe;
+          signe.textContent = c.signe === c.valeur ? '' : c.signe; // un seul tiret quand le maillot manque
           const sr = document.createElement('span');
           sr.className = 'grille-sr';
           sr.textContent = c.titre ? ` ${c.titre} (${c.description})` : ` (${c.description})`;
@@ -595,13 +595,14 @@ const entetes = ENTETES[lang];
   :global(.grille-case) { min-width: 72px; max-width: 150px; padding: 8px 6px; border-radius: 6px; color: #fff; font: 700 14px/1.2 Barlow, system-ui, sans-serif; text-align: center; vertical-align: middle; }
   :global(.grille-case.vert) { background: #166534; }
   :global(.grille-case.orange) { background: #b45309; }
-  :global(.grille-case.rouge) { background: #b91c1c; }
-  :global(.grille-case.gris) { background: #596275; }
+  :global(.grille-case.faux) { background: var(--trait); color: var(--encre); }
+  :global(.grille-case.absent) { background: #fff; color: var(--gris); outline: 2px dashed #7c86ae; outline-offset: -2px; }
   :global(.grille-libelle) { display: none; }
   :global(.grille-valeur) { display: block; overflow-wrap: break-word; }
   :global(.logos-equipes) { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
   :global(.logo-equipe) { display: inline-block; width: 50px; height: 50px; object-fit: contain; }
-  :global(.grille-signe) { display: block; font-size: 12px; line-height: 1.1; }
+  :global(.grille-case .logo-equipe) { width: 42px; height: 42px; padding: 5px; border-radius: 50%; background: #fff; }
+  :global(.grille-signe) { display: block; font-size: 15px; line-height: 1.1; }
   :global(.grille-sr) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .fin { margin-top: 18px; border-top: 1px solid var(--trait); padding-top: 16px; }
   .fin h2 { margin: 0 0 4px; font-size: 28px; }
