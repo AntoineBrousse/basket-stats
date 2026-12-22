@@ -6,7 +6,8 @@ import CourbeMiDistance from '../../../components/CourbeMiDistance.astro';
 import TableauZones from '../../../components/TableauZones.astro';
 import CourbeHouston from '../../../components/CourbeHouston.astro';
 import TableauVolumes from '../../../components/TableauVolumes.astro';
-import { NOM, adresse, lien } from '../../../site';
+import Signature from '../../../components/Signature.astro';
+import { adresse, lien } from '../../../site';
 import { date, nombre, pct, saison } from '../../../format';
 import saisons from '../../../data/saisons.json';
 import analyse from '../../../data/mi-distance.json';
@@ -28,11 +29,11 @@ const couverture = 'couvertures/mi-distance-fr.png';
 const alt = `Cartes des tirs NBA en ${avant.saison} et en ${apres.saison} : la mi-distance passe de ${p(avant.mi)} à ${p(apres.mi)} des tirs`;
 ---
 <Page lang="fr" page="mi-distance" titre={titre} description={description} article image={couverture} imageAlt={alt}
-  donnees={{ '@type': 'Article', headline: titre, description, image: new URL(lien(couverture), Astro.site).href,
-    datePublished: '2026-12-18', dateModified: '2026-12-20', publisher: { '@type': 'Organization', name: NOM } }}>
+  donnees={{ '@type': 'Article', headline: titre, description, image: new URL(lien(couverture), Astro.site).href }}>
   <article>
     <img class="couverture" src={lien(couverture)} width="1200" height="630" alt={alt} />
     <h1>Pourquoi le tir à <span style="white-space: nowrap">mi-distance</span> a presque disparu de la NBA</h1>
+    <Signature lang="fr" page="mi-distance" />
     <p class="chapo">En {apres.saison}, personne n’a pris plus de tirs à mi-distance que {volume.joueur} : {n(volume.tirs)}. {jordan.joueur}, en {avant.saison}, en avait pris {n(jordan.tirs)}. Plus du double. Alors, où sont passés tous ces tirs ?</p>
 
     <h2>Dix-sept ans pour glisser, quatre pour s’effondrer</h2>

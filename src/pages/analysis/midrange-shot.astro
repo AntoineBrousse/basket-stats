@@ -6,7 +6,8 @@ import CourbeMiDistance from '../../components/CourbeMiDistance.astro';
 import TableauZones from '../../components/TableauZones.astro';
 import CourbeHouston from '../../components/CourbeHouston.astro';
 import TableauVolumes from '../../components/TableauVolumes.astro';
-import { NOM, adresse, lien } from '../../site';
+import Signature from '../../components/Signature.astro';
+import { adresse, lien } from '../../site';
 import { date, nombre, pct, saison } from '../../format';
 import saisons from '../../data/saisons.json';
 import analyse from '../../data/mi-distance.json';
@@ -28,11 +29,11 @@ const couverture = 'couvertures/mi-distance-en.png';
 const alt = `NBA shot charts, ${avant.saison} and ${apres.saison}: the midrange drops from ${p(avant.mi)} to ${p(apres.mi)} of shots`;
 ---
 <Page lang="en" page="mi-distance" titre={titre} description={description} article image={couverture} imageAlt={alt}
-  donnees={{ '@type': 'Article', headline: titre, description, image: new URL(lien(couverture), Astro.site).href,
-    datePublished: '2026-12-19', dateModified: '2026-12-20', publisher: { '@type': 'Organization', name: NOM } }}>
+  donnees={{ '@type': 'Article', headline: titre, description, image: new URL(lien(couverture), Astro.site).href }}>
   <article>
     <img class="couverture" src={lien(couverture)} width="1200" height="630" alt={alt} />
     <h1>Why the <span style="white-space: nowrap">Midrange Shot</span> Has Nearly Vanished from the NBA</h1>
+    <Signature lang="en" page="mi-distance" />
     <p class="chapo">Nobody took more midrange shots in {apres.saison} than {volume.joueur}: {n(volume.tirs)}. {jordan.joueur} took {n(jordan.tirs)} of them in {avant.saison}. More than twice as many. So where did all those shots go?</p>
 
     <h2>Seventeen years of slipping, four of free fall</h2>

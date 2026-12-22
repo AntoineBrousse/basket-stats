@@ -6,7 +6,7 @@ import '@fontsource/barlow-condensed/latin-700.css';
 import '@fontsource/barlow-condensed/latin-800.css';
 import '../styles/site.css';
 import Continuer from '../components/Continuer.astro';
-import { NOM, GOOGLE, LANGUES, TEXTES, adresse, lien, suite, type Lang, type Page } from '../site';
+import { DATES, NOM, GOOGLE, LANGUES, TEXTES, adresse, lien, suite, type Lang, type Page } from '../site';
 interface Props {
   lang: Lang;
   page?: Page; // absente pour la page 404 (pas d'adresse propre)
@@ -26,6 +26,9 @@ const versions = Object.fromEntries(LANGUES.map((l) => [l, adresse(page ?? 'accu
 const url = page ? absolue(versions[lang]) : absolue(Astro.url.pathname);
 const image = absolue(lien(imagePage ?? t.image));
 const complet = page === 'accueil' ? `${NOM}${lang === 'fr' ? ' : ' : ': '}${t.sousTitre}` : `${titre} | ${NOM}`;
+// Un article est signé par le site, avec les mêmes dates que celles affichées (Signature.astro) et que le sitemap.
+const editeur = { '@type': 'Organization', name: NOM, url: absolue(adresse('a-propos', lang)) };
+const signature = article && page && { datePublished: DATES[page].publie?.[lang], dateModified: DATES[page].modifie, author: editeur, publisher: editeur };
 const entrees = suite(page); // bloc « Continuer » : vide sur l'accueil, la 404 et les mentions légales
 const ici = (p: Page) => (Astro.url.pathname.startsWith(adresse(p, lang)) ? 'page' : undefined);
 ---
@@ -55,7 +58,7 @@ const ici = (p: Page) => (Astro.url.pathname.startsWith(adresse(p, lang)) ? 'pag
     <meta property="og:image:alt" content={imageAlt ?? t.imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     {GOOGLE && <meta name="google-site-verification" content={GOOGLE} />}
-    {donnees && <script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', inLanguage: lang, url, ...donnees }).replace(/</g, '\\u003c')} />}
+    {donnees && <script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', inLanguage: lang, url, ...signature, ...donnees }).replace(/</g, '\\u003c')} />}
   </head>
   <body>
     <a class="saut" href="#contenu">{t.saut}</a>
@@ -79,6 +82,6 @@ const ici = (p: Page) => (Astro.url.pathname.startsWith(adresse(p, lang)) ? 'pag
       <slot />
       {entrees.length > 0 && <Continuer lang={lang} entrees={entrees} />}
     </main>
-    <footer><div class="large">{t.source} <a href="https://www.nba.com/stats">NBA.com</a>. {t.independant} <a href={adresse('legal', lang)}>{t.legal}</a></div></footer>
+    <footer><div class="large">{t.source} <a href="https://www.nba.com/stats">NBA.com</a>. {t.independant} <a href={adresse('a-propos', lang)}>{t.aPropos}</a> · <a href={adresse('legal', lang)}>{t.legal}</a></div></footer>
   </body>
 </html>

@@ -1,36 +1,90 @@
 ---
 import Page from '../../layouts/Page.astro';
 import CalculTS from '../../components/CalculTS.astro';
+import Reperes from '../../components/Reperes.astro';
+import MoyenneTS from '../../components/MoyenneTS.astro';
+import Signature from '../../components/Signature.astro';
 import donnees from '../../data/true-shooting.json';
-import { trueShooting } from '../../true-shooting';
+import { tentatives, trueShooting } from '../../true-shooting';
+import { effectiveFG } from '../../efg';
+import { portrait } from '../../profil';
 import { nombre, pct } from '../../format';
 import { adresse } from '../../site';
+
 const n = (v: number, d = 0) => nombre('en', v, d);
-const e = donnees.exemple;
-const description = 'True Shooting percentage (TS%) measures scoring efficiency by accounting for twos, threes and free throws. Formula, example and calculator.';
+const p = (v: number, d = 1) => pct('en', v, d);
+const { reperes: r, duel, calcul: c, match: m } = donnees;
+const [harden, siakam] = duel;
+const t = tentatives(c.tirs, c.lancers);
+const derniere = donnees.par_saison.at(-1)!, avant = donnees.par_saison.at(-11)!; // dix ans plus tôt
+
+const paliers = [
+  { valeur: `< ${p(r.bas)}`, label: 'Bottom quarter' },
+  { valeur: p(r.moyenne), label: 'NBA average', accent: true },
+  { valeur: `≥ ${p(r.haut)}`, label: 'Top 25%' },
+  { valeur: `≥ ${p(r.elite)}`, label: 'Top 10%' },
+];
+
+const description = `True Shooting percentage (TS%) is points per scoring try, free throws included. Formula, calculator and the NBA league average: ${p(r.moyenne)} in ${donnees.saison}.`;
 ---
-<Page lang="en" page="true-shooting" titre="True Shooting (TS%): Definition, Formula and Calculator" description={description}
+<Page lang="en" page="true-shooting" image="couvertures/true-shooting-en.png" imageAlt={`True Shooting: NBA average ${donnees.saison}, ${p(donnees.reperes.moyenne)}`} titre="True Shooting (TS%): Definition, Formula and Calculator" description={description}
   donnees={{ '@type': 'DefinedTerm', name: 'True Shooting', termCode: 'TS%', description }}>
   <div class="fiche">
     <div class="haut">
       <h1>True Shooting (TS%)</h1>
-      <p class="chapo">True Shooting measures how efficiently a player scores by counting everything: twos, threes and free throws.</p>
-      <h2>The formula</h2>
-      <p class="formule">PTS ÷ (2 × (FGA + {n(0.44, 2)} × FTA))</p>
+      <p class="chapo">True Shooting (TS%) tells you how many points a player scores each time he tries to score, whether that’s a shot or a trip to the line. At {p(50, 0)}, that’s {n(1)} point per try. At {p(60, 0)}, it’s {n(1.2, 1)}.</p>
+      <p>Field goal percentage (FG%) misses the extra point on threes and everything that happens at the line. <a href={adresse('efg', 'en')}>eFG%</a> fixes the first problem. TS% fixes both.</p>
     </div>
+
     <section aria-labelledby="calc">
       <CalculTS lang="en" />
-      <p>Up next: <a href={adresse('efg', 'en')}>eFG% (without free throws)</a>, or <a href={adresse('mi-distance', 'en')}>why the midrange shot disappeared</a>.</p>
+      <Reperes
+        titre="What’s a good TS%?"
+        note={`${donnees.saison} regular season, players with at least ${n(donnees.seuil.tirs_tentes)} FGA.`}
+        paliers={paliers}
+      />
     </section>
+
     <div class="suite">
-      <h2>An example</h2>
-      <p>In {e.saison}, {e.joueur} scored {n(e.points)} points on {n(e.tirs)} FGA and {n(e.lancers)} FTA. That works out to a {pct('en', trueShooting(e.points, e.tirs, e.lancers)!)} True Shooting: massive volume, but efficiency close to the league average that season.</p>
-      <h2>Why not just use FG%?</h2>
-      <p>Because it treats every make the same. A player who goes 4-for-10, all from three, scores 12 points. A player who goes 5-for-10, all twos, scores 10. The second player has the better FG%, but the first one is more efficient: {pct('en', trueShooting(12, 10, 0)!, 0)} True Shooting vs. {pct('en', trueShooting(10, 10, 0)!, 0)}.</p>
-      <h2>Why {n(0.44, 2)}?</h2>
-      <p>Not every free throw uses up a possession: the free throw on an and-one, or after a technical, comes as a bonus. The {n(0.44, 2)} multiplier is an estimate that adjusts for that.</p>
-      <h2>What it doesn’t tell you</h2>
-      <p>True Shooting ignores shot difficulty, playmaking and turnovers. A center who only dunks will often post a better number than the point guard setting him up.</p>
+      <h2>How is TS% calculated?</h2>
+      <p class="formule">PTS ÷ (2 × (FGA + {n(0.44, 2)} × FTA))</p>
+      <p class="note"><strong>PTS</strong> = points, <strong>FGA</strong> = field goals attempted, <strong>FTA</strong> = free throws attempted.</p>
+      <p><strong>Why {n(0.44, 2)}?</strong> Two free throws replace one shot, so each one should count as half a try. But some come as a bonus, on an and-one or after a technical. On average, it works out to {n(0.44, 2)}.</p>
+      <p><strong>Why “2 ×”?</strong> So that {p(100, 0)} means scoring {n(2)} points on every try, as if a player never missed a two.</p>
+      <p><strong>An example.</strong> A player scores {n(c.points)} points on {n(c.tirs)} shots and {n(c.lancers)} free throws. That’s {n(t, 1)} tries, so {n(c.points / t, 1)} points per try: {p(trueShooting(c.points, c.tirs, c.lancers)!, 0)}.</p>
+
+      <h2>Same eFG%, almost five points apart</h2>
+      <p>In {donnees.saison}, {harden.joueur} and {siakam.joueur} had the exact same eFG%. Without free throws, you can’t tell them apart.</p>
+      <div class="duel">
+        {duel.map((j) => (
+          <div>
+            <img src={portrait(j.joueur_id)} alt="" width="56" height="56" loading="lazy" onerror="this.remove()" />
+            <h3>{j.joueur}</h3>
+            <p>{p(effectiveFG(j.reussis, j.trois, j.tirs)!)} eFG% → <strong>{p(trueShooting(j.points, j.tirs, j.lancers)!)} TS%</strong></p>
+          </div>
+        ))}
+      </div>
+      <p>Harden gets to the line more often, and hits almost nine out of ten. Siakam hits seven out of ten. eFG% had no way of seeing that.</p>
+
+      <h2>The league average is up four points in ten years</h2>
+      <p>The NBA’s league average true shooting percentage was {p(derniere.ts)} in {derniere.saison}. Ten years earlier, in {avant.saison}, it was {p(avant.ts)}. So a number that looked great back then can be ordinary today: always compare a player with his own season.</p>
+      <MoyenneTS lang="en" />
+
+      <h2>What TS% doesn’t tell you</h2>
+      <p>It doesn’t tell you who created the shot. A center who only dunks will often post a better number than the point guard setting him up.</p>
+      <p>It doesn’t tell you how often a player shoots, either. {p(60, 0)} on five shots a game or on twenty is the same number, but not the same job.</p>
+
+      <h2>Next time you watch</h2>
+      <p>A player finishes {n(m.reussis)}-for-{n(m.tirs)} and everyone calls it a bad night. Check the free throw line first: at {n(m.lancers_reussis)}-of-{n(m.lancers)} from there, with {n(m.points)} points total, he’s right at the NBA average.</p>
+
+      <div class="liens-fiche">
+        <p class="note">Source: NBA.com, {donnees.saison} regular season.</p>
+        <p>Related: <a href={adresse('efg', 'en')}>eFG%, without free throws</a> · <a href={adresse('mi-distance', 'en')}>why the midrange shot disappeared</a></p>
+        <Signature lang="en" page="true-shooting" />
+      </div>
     </div>
   </div>
 </Page>
+<style>
+  .duel img { float: right; width: 56px; height: 56px; margin: 0 0 4px 10px; border-radius: 50%; background: var(--fond); object-fit: cover; object-position: top; }
+</style>

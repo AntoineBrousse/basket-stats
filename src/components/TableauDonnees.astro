@@ -1,0 +1,21 @@
+---
+// Les chiffres d'un graphique en vrai tableau, à déplier : lisibles par tous, y compris les moteurs et les lecteurs d'écran.
+interface Props { resume: string; colonnes: string[]; lignes: string[][] }
+const { resume, colonnes, lignes } = Astro.props;
+---
+<details>
+  <summary>{resume}</summary>
+  <table>
+    <thead><tr>{colonnes.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+    <tbody>{lignes.map(([tete, ...valeurs]) => <tr><th scope="row">{tete}</th>{valeurs.map((v) => <td>{v}</td>)}</tr>)}</tbody>
+  </table>
+</details>
+<style>
+  details { max-width: 720px; margin: 0 0 24px; }
+  summary { display: list-item; padding: 10px 0; font-weight: 600; color: var(--bleu); cursor: pointer; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 8px 0 8px 12px; border-bottom: 1px solid var(--trait); text-align: right; font-variant-numeric: tabular-nums; }
+  th:first-child { padding-left: 0; text-align: left; }
+  thead th { color: var(--gris); font-weight: 600; }
+  tbody th { font-weight: 400; }
+</style>

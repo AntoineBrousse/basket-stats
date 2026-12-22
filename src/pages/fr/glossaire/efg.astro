@@ -1,5 +1,6 @@
 ---
 import Page from '../../../layouts/Page.astro';
+import Signature from '../../../components/Signature.astro';
 import CalculEFG from '../../../components/CalculEFG.astro';
 import Reperes from '../../../components/Reperes.astro';
 import donnees from '../../../data/efg.json';
@@ -23,7 +24,7 @@ const paliers = [
 
 const description = 'L’eFG% (Effective Field Goal) mesure l’efficacité au tir en donnant aux 3 points leur vraie valeur, sans les lancers francs. Définition, formule et calculateur.';
 ---
-<Page lang="fr" page="efg" titre="Effective Field Goal (eFG%) : définition, formule et calcul" description={description}
+<Page lang="fr" page="efg" image="couvertures/efg-fr.png" imageAlt={`eFG% : moyenne NBA ${donnees.saison}, ${p(donnees.reperes.moyenne)}`} titre="Effective Field Goal (eFG%) : définition, formule et calcul" description={description}
   donnees={{ '@type': 'DefinedTerm', name: 'Effective Field Goal Percentage', termCode: 'eFG%', description }}>
   <div class="fiche">
     <div class="haut">
@@ -77,6 +78,7 @@ const description = 'L’eFG% (Effective Field Goal) mesure l’efficacité au t
       <div class="liens-fiche">
         <p class="note">Source : NBA.com (saison régulière {donnees.saison}).</p>
         <p>Sur le même thème : <a href={adresse('true-shooting', 'fr')}>True Shooting (TS%)</a> · <a href={adresse('mi-distance', 'fr')}>Pourquoi le tir à mi-distance a presque disparu</a></p>
+        <Signature lang="fr" page="efg" />
       </div>
     </div>
   </div>

@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { DATES, ROUTES } from './src/routes.ts';
 
 // Nom de domaine du site (vide = adresse github.io déduite du nom du dépôt).
 const DOMAINE = 'https://extrapass.app';
@@ -19,6 +20,11 @@ const ANCIENNES = {
   '/mentions-legales/': '/fr/mentions-legales/',
 };
 
+// Date de dernière modification de chaque adresse, pour le sitemap (lue par Google et Bing).
+const MODIFIEES = Object.fromEntries(
+  Object.entries(ROUTES).flatMap(([page, adresses]) => Object.values(adresses).map((a) => [base.replace(/\/?$/, '/') + a, DATES[page].modifie])),
+);
+
 export default defineConfig({
   site: DOMAINE || (compte ? `https://${hote}` : 'http://localhost:4321'),
   base,
@@ -31,6 +37,7 @@ export default defineConfig({
         const chemin = new URL(page).pathname;
         return !chemin.startsWith('/404') && !(chemin in ANCIENNES);
       },
+      serialize: (item) => ({ ...item, lastmod: MODIFIEES[new URL(item.url).pathname] }),
     }),
   ],
 });

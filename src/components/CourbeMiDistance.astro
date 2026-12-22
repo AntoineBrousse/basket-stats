@@ -1,6 +1,7 @@
 ---
 // Courbe de la part des tirs à mi-distance et à 3 points, saison par saison (src/data/saisons.json).
 import saisons from '../data/saisons.json';
+import TableauDonnees from './TableauDonnees.astro';
 import { pct, type Lang } from '../format';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -10,8 +11,8 @@ const y = (v: number) => 480 - v * 10;
 const courbe = (cle: 'mi' | 'trois') => 'M' + saisons.map((s) => `${x(s.an).toFixed(1)} ${y(s[cle]).toFixed(1)}`).join('L');
 const reperes = saisons.filter((s) => s === premiere || [2005, 2015].includes(s.an) || s === apres);
 const textes = {
-  fr: { label: `Part des tirs à mi-distance et à 3 points, de ${saisons[0].saison} à ${apres.saison}`, mi: 'Mi-distance', trois: '3 points' },
-  en: { label: `Share of midrange and 3-point attempts, ${saisons[0].saison} to ${apres.saison}`, mi: 'Midrange', trois: '3-pointers' },
+  fr: { label: `Part des tirs à mi-distance et à 3 points, de ${saisons[0].saison} à ${apres.saison}`, mi: 'Mi-distance', trois: '3 points', donnees: `Voir les chiffres des ${saisons.length} saisons`, saison: 'Saison' },
+  en: { label: `Share of midrange and 3-point attempts, ${saisons[0].saison} to ${apres.saison}`, mi: 'Midrange', trois: '3-pointers', donnees: `See the numbers for all ${saisons.length} seasons`, saison: 'Season' },
 }[lang];
 ---
 <div class="courbe">
@@ -24,6 +25,8 @@ const textes = {
     <text class="nom" x="300" y={y(13)} fill="#101426">{textes.trois}</text>
   </svg>
 </div>
+<TableauDonnees resume={textes.donnees} colonnes={[textes.saison, textes.mi, textes.trois]}
+  lignes={[...saisons].reverse().map((s) => [s.saison, pct(lang, s.mi), pct(lang, s.trois)])} />
 <style>
   .courbe svg { display: block; width: 100%; font: 600 15px Barlow, sans-serif; fill: var(--gris); }
   .nom { font-size: 19px; font-weight: 700; }

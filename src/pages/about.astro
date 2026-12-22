@@ -1,0 +1,34 @@
+---
+import Page from '../layouts/Page.astro';
+import Signature from '../components/Signature.astro';
+import saisons from '../data/saisons.json';
+import { NOM, adresse } from '../site';
+---
+<Page lang="en" page="a-propos" titre="About and Methodology" description="What Extra Pass is, where its NBA stats come from, how they’re calculated and checked, and what they can’t tell you."
+  donnees={{ '@type': 'AboutPage', name: `About ${NOM}` }}>
+  <h1>About {NOM}</h1>
+  <p class="chapo">{NOM} explains the NBA through numbers, for people who watch the games. It’s a personal, independent site with no ads, and it’s not affiliated with the NBA.</p>
+  <Signature lang="en" page="a-propos" />
+
+  <h2>What you’ll find here</h2>
+  <ul class="methode">
+    <li><a href={adresse('glossaire', 'en')}>A glossary</a>: what a stat means, how it’s calculated and what it misses.</li>
+    <li><a href={adresse('analyses', 'en')}>Analysis</a>: one question about the game, answered with data.</li>
+    <li><a href={adresse('jeu', 'en')}>Daily games</a> where you guess the player.</li>
+  </ul>
+
+  <h2>Where the numbers come from</h2>
+  <p>Every stat comes from <a href="https://www.nba.com/stats">NBA.com</a>: official box scores and, since {saisons[0].saison}, the location of every shot. {NOM} gathers them in its own database and runs its own calculations.</p>
+  <p>When a formula comes from someone else, like the one for <a href={adresse('per', 'en')}>PER</a>, the page names its source.</p>
+
+  <h2>How they’re checked</h2>
+  <ul class="methode">
+    <li>The database goes through automated tests, including a comparison with official totals.</li>
+    <li>Key numbers are recalculated with a second method before they’re published.</li>
+    <li>The English and French pages read the same data file, so they can’t show different numbers.</li>
+    <li>The current season is always kept separate, with the date of the data.</li>
+  </ul>
+
+  <h2>What they can’t tell you</h2>
+  <p>Numbers show what changed, rarely why. When two things happen at the same time, the page says so without claiming one caused the other. Every analysis ends with its methodology and its limits.</p>
+</Page>

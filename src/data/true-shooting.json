@@ -1,5 +1,803 @@
 {
-  "source": "Base NBA locale (box scores officiels NBA.com), vérifié le 19 décembre 2026",
-  "exemple": { "joueur": "Russell Westbrook", "saison": "2016-17", "points": 2558, "tirs": 1941, "lancers": 840 },
-  "calculateur": { "points": 18, "tirs": 14, "lancers": 5 }
+  "source": "Base NBA locale (box scores officiels NBA.com), vérifié le 22 décembre 2026",
+  "saison": "2025-26",
+  "seuil": {
+    "tirs_tentes": 300
+  },
+  "joueurs": 284,
+  "reperes": {
+    "bas": 54.9,
+    "moyenne": 58.1,
+    "haut": 60.9,
+    "elite": 63.7
+  },
+  "duel": [
+    {
+      "joueur": "James Harden",
+      "joueur_id": 201935,
+      "points": 1652,
+      "reussis": 487,
+      "trois": 215,
+      "tirs": 1123,
+      "lancers": 524
+    },
+    {
+      "joueur": "Pascal Siakam",
+      "joueur_id": 1627783,
+      "points": 1485,
+      "reussis": 559,
+      "trois": 105,
+      "tirs": 1155,
+      "lancers": 378
+    }
+  ],
+  "calcul": {
+    "points": 17,
+    "tirs": 12,
+    "lancers": 5
+  },
+  "match": {
+    "points": 22,
+    "tirs": 14,
+    "reussis": 5,
+    "lancers": 11,
+    "lancers_reussis": 10
+  },
+  "calculateur": {
+    "points": 23,
+    "tirs": 16,
+    "lancers": 6
+  },
+  "par_saison": [
+    { "saison": "1979-80", "ts": 53.2 },
+    { "saison": "1980-81", "ts": 53.4 },
+    { "saison": "1981-82", "ts": 53.9 },
+    { "saison": "1982-83", "ts": 53.1 },
+    { "saison": "1983-84", "ts": 54.3 },
+    { "saison": "1984-85", "ts": 54.3 },
+    { "saison": "1985-86", "ts": 54.1 },
+    { "saison": "1986-87", "ts": 53.8 },
+    { "saison": "1987-88", "ts": 53.8 },
+    { "saison": "1988-89", "ts": 53.7 },
+    { "saison": "1989-90", "ts": 53.7 },
+    { "saison": "1990-91", "ts": 53.4 },
+    { "saison": "1991-92", "ts": 53.1 },
+    { "saison": "1992-93", "ts": 53.6 },
+    { "saison": "1993-94", "ts": 52.8 },
+    { "saison": "1994-95", "ts": 54.3 },
+    { "saison": "1995-96", "ts": 54.2 },
+    { "saison": "1996-97", "ts": 53.6 },
+    { "saison": "1997-98", "ts": 52.4 },
+    { "saison": "1998-99", "ts": 51.1 },
+    { "saison": "1999-00", "ts": 52.3 },
+    { "saison": "2000-01", "ts": 51.8 },
+    { "saison": "2001-02", "ts": 52.0 },
+    { "saison": "2002-03", "ts": 51.9 },
+    { "saison": "2003-04", "ts": 51.6 },
+    { "saison": "2004-05", "ts": 52.9 },
+    { "saison": "2005-06", "ts": 53.6 },
+    { "saison": "2006-07", "ts": 54.1 },
+    { "saison": "2007-08", "ts": 54.0 },
+    { "saison": "2008-09", "ts": 54.4 },
+    { "saison": "2009-10", "ts": 54.3 },
+    { "saison": "2010-11", "ts": 54.1 },
+    { "saison": "2011-12", "ts": 52.7 },
+    { "saison": "2012-13", "ts": 53.5 },
+    { "saison": "2013-14", "ts": 54.1 },
+    { "saison": "2014-15", "ts": 53.4 },
+    { "saison": "2015-16", "ts": 54.1 },
+    { "saison": "2016-17", "ts": 55.2 },
+    { "saison": "2017-18", "ts": 55.6 },
+    { "saison": "2018-19", "ts": 56.0 },
+    { "saison": "2019-20", "ts": 56.5 },
+    { "saison": "2020-21", "ts": 57.2 },
+    { "saison": "2021-22", "ts": 56.6 },
+    { "saison": "2022-23", "ts": 58.1 },
+    { "saison": "2023-24", "ts": 58.0 },
+    { "saison": "2024-25", "ts": 57.6 },
+    { "saison": "2025-26", "ts": 58.1 }
+  ],
+  "saison_en_cours": { "saison": "2026-27", "ts": 57.5, "matchs": 410, "date": "2026-12-18" },
+  "joueurs_simulateur": [
+    {
+      "joueur": "Tre Mann",
+      "joueur_id": 1630544,
+      "ts": 46.2
+    },
+    {
+      "joueur": "Rob Dillingham",
+      "joueur_id": 1642265,
+      "ts": 46.9
+    },
+    {
+      "joueur": "Nolan Traore",
+      "joueur_id": 1642849,
+      "ts": 47.9
+    },
+    {
+      "joueur": "Nikola Jović",
+      "joueur_id": 1631107,
+      "ts": 48.0
+    },
+    {
+      "joueur": "Ben Saraf",
+      "joueur_id": 1642879,
+      "ts": 48.6
+    },
+    {
+      "joueur": "Jamal Shead",
+      "joueur_id": 1642347,
+      "ts": 49.1
+    },
+    {
+      "joueur": "Ryan Nembhard",
+      "joueur_id": 1642948,
+      "ts": 49.2
+    },
+    {
+      "joueur": "Rayan Rupert",
+      "joueur_id": 1641712,
+      "ts": 49.3
+    },
+    {
+      "joueur": "Patrick Williams",
+      "joueur_id": 1630172,
+      "ts": 49.4
+    },
+    {
+      "joueur": "Caleb Love",
+      "joueur_id": 1631126,
+      "ts": 49.7
+    },
+    {
+      "joueur": "Keegan Murray",
+      "joueur_id": 1631099,
+      "ts": 49.9
+    },
+    {
+      "joueur": "Nique Clifford",
+      "joueur_id": 1642363,
+      "ts": 50.5
+    },
+    {
+      "joueur": "Tari Eason",
+      "joueur_id": 1631106,
+      "ts": 51.4
+    },
+    {
+      "joueur": "Jalen Green",
+      "joueur_id": 1630224,
+      "ts": 51.6
+    },
+    {
+      "joueur": "De'Anthony Melton",
+      "joueur_id": 1629001,
+      "ts": 51.8
+    },
+    {
+      "joueur": "Danny Wolf",
+      "joueur_id": 1642874,
+      "ts": 52.1
+    },
+    {
+      "joueur": "Walter Clayton Jr.",
+      "joueur_id": 1642383,
+      "ts": 52.3
+    },
+    {
+      "joueur": "Cody Williams",
+      "joueur_id": 1642262,
+      "ts": 52.4
+    },
+    {
+      "joueur": "Jeremiah Fears",
+      "joueur_id": 1642847,
+      "ts": 52.5
+    },
+    {
+      "joueur": "Dennis Schröder",
+      "joueur_id": 203471,
+      "ts": 52.6
+    },
+    {
+      "joueur": "Russell Westbrook",
+      "joueur_id": 201566,
+      "ts": 52.8
+    },
+    {
+      "joueur": "Derrick White",
+      "joueur_id": 1628401,
+      "ts": 52.9
+    },
+    {
+      "joueur": "Cam Thomas",
+      "joueur_id": 1630560,
+      "ts": 53.0
+    },
+    {
+      "joueur": "Bilal Coulibaly",
+      "joueur_id": 1641731,
+      "ts": 53.1
+    },
+    {
+      "joueur": "Ryan Dunn",
+      "joueur_id": 1642346,
+      "ts": 53.2
+    },
+    {
+      "joueur": "Ace Bailey",
+      "joueur_id": 1642846,
+      "ts": 53.3
+    },
+    {
+      "joueur": "Tre Johnson",
+      "joueur_id": 1642848,
+      "ts": 53.5
+    },
+    {
+      "joueur": "P.J. Washington",
+      "joueur_id": 1629023,
+      "ts": 53.7
+    },
+    {
+      "joueur": "Cason Wallace",
+      "joueur_id": 1641717,
+      "ts": 53.8
+    },
+    {
+      "joueur": "Andre Drummond",
+      "joueur_id": 203083,
+      "ts": 53.9
+    },
+    {
+      "joueur": "VJ Edgecombe",
+      "joueur_id": 1642845,
+      "ts": 54.0
+    },
+    {
+      "joueur": "Klay Thompson",
+      "joueur_id": 202691,
+      "ts": 54.1
+    },
+    {
+      "joueur": "Dyson Daniels",
+      "joueur_id": 1630700,
+      "ts": 54.2
+    },
+    {
+      "joueur": "Jarace Walker",
+      "joueur_id": 1641716,
+      "ts": 54.3
+    },
+    {
+      "joueur": "Alex Sarr",
+      "joueur_id": 1642259,
+      "ts": 54.4
+    },
+    {
+      "joueur": "Ausar Thompson",
+      "joueur_id": 1641709,
+      "ts": 54.5
+    },
+    {
+      "joueur": "LaMelo Ball",
+      "joueur_id": 1630163,
+      "ts": 54.6
+    },
+    {
+      "joueur": "Cooper Flagg",
+      "joueur_id": 1642843,
+      "ts": 54.8
+    },
+    {
+      "joueur": "Anthony Black",
+      "joueur_id": 1641710,
+      "ts": 54.9
+    },
+    {
+      "joueur": "Bam Adebayo",
+      "joueur_id": 1628389,
+      "ts": 55.1
+    },
+    {
+      "joueur": "Kevin Huerter",
+      "joueur_id": 1628989,
+      "ts": 55.2
+    },
+    {
+      "joueur": "Scoot Henderson",
+      "joueur_id": 1630703,
+      "ts": 55.3
+    },
+    {
+      "joueur": "Noah Clowney",
+      "joueur_id": 1641730,
+      "ts": 55.4
+    },
+    {
+      "joueur": "Bub Carrington",
+      "joueur_id": 1642267,
+      "ts": 55.6
+    },
+    {
+      "joueur": "Zaccharie Risacher",
+      "joueur_id": 1642258,
+      "ts": 55.7
+    },
+    {
+      "joueur": "Precious Achiuwa",
+      "joueur_id": 1630173,
+      "ts": 55.8
+    },
+    {
+      "joueur": "Jaylen Wells",
+      "joueur_id": 1642377,
+      "ts": 55.9
+    },
+    {
+      "joueur": "Jalen Williams",
+      "joueur_id": 1631114,
+      "ts": 56.0
+    },
+    {
+      "joueur": "Jalen Suggs",
+      "joueur_id": 1630591,
+      "ts": 56.1
+    },
+    {
+      "joueur": "Pascal Siakam",
+      "joueur_id": 1627783,
+      "ts": 56.2
+    },
+    {
+      "joueur": "Cade Cunningham",
+      "joueur_id": 1630595,
+      "ts": 56.4
+    },
+    {
+      "joueur": "Naz Reid",
+      "joueur_id": 1629675,
+      "ts": 56.5
+    },
+    {
+      "joueur": "Paolo Banchero",
+      "joueur_id": 1631094,
+      "ts": 56.6
+    },
+    {
+      "joueur": "Donte DiVincenzo",
+      "joueur_id": 1628978,
+      "ts": 56.7
+    },
+    {
+      "joueur": "Grayson Allen",
+      "joueur_id": 1628960,
+      "ts": 56.8
+    },
+    {
+      "joueur": "Alperen Sengun",
+      "joueur_id": 1630578,
+      "ts": 56.9
+    },
+    {
+      "joueur": "Miles Bridges",
+      "joueur_id": 1628970,
+      "ts": 57.0
+    },
+    {
+      "joueur": "Jake LaRavia",
+      "joueur_id": 1631222,
+      "ts": 57.1
+    },
+    {
+      "joueur": "Brandon Williams",
+      "joueur_id": 1630314,
+      "ts": 57.2
+    },
+    {
+      "joueur": "Jaylen Brown",
+      "joueur_id": 1627759,
+      "ts": 57.3
+    },
+    {
+      "joueur": "Brandon Miller",
+      "joueur_id": 1641706,
+      "ts": 57.4
+    },
+    {
+      "joueur": "Stephon Castle",
+      "joueur_id": 1642264,
+      "ts": 57.5
+    },
+    {
+      "joueur": "Jaren Jackson Jr.",
+      "joueur_id": 1628991,
+      "ts": 57.6
+    },
+    {
+      "joueur": "Scottie Barnes",
+      "joueur_id": 1630567,
+      "ts": 57.7
+    },
+    {
+      "joueur": "De'Aaron Fox",
+      "joueur_id": 1628368,
+      "ts": 57.8
+    },
+    {
+      "joueur": "Saddiq Bey",
+      "joueur_id": 1630180,
+      "ts": 57.9
+    },
+    {
+      "joueur": "Jalen Brunson",
+      "joueur_id": 1628973,
+      "ts": 58.0
+    },
+    {
+      "joueur": "Jalen Johnson",
+      "joueur_id": 1630552,
+      "ts": 58.1
+    },
+    {
+      "joueur": "Darius Garland",
+      "joueur_id": 1629636,
+      "ts": 58.2
+    },
+    {
+      "joueur": "Ryan Rollins",
+      "joueur_id": 1631157,
+      "ts": 58.3
+    },
+    {
+      "joueur": "Payton Pritchard",
+      "joueur_id": 1630202,
+      "ts": 58.4
+    },
+    {
+      "joueur": "Devin Booker",
+      "joueur_id": 1626164,
+      "ts": 58.5
+    },
+    {
+      "joueur": "Matas Buzelis",
+      "joueur_id": 1641824,
+      "ts": 58.6
+    },
+    {
+      "joueur": "Mikal Bridges",
+      "joueur_id": 1628969,
+      "ts": 58.7
+    },
+    {
+      "joueur": "Tyrese Maxey",
+      "joueur_id": 1630178,
+      "ts": 58.8
+    },
+    {
+      "joueur": "Justin Champagnie",
+      "joueur_id": 1630551,
+      "ts": 58.9
+    },
+    {
+      "joueur": "Brice Sensabaugh",
+      "joueur_id": 1641729,
+      "ts": 59.0
+    },
+    {
+      "joueur": "GG Jackson",
+      "joueur_id": 1641713,
+      "ts": 59.1
+    },
+    {
+      "joueur": "Naji Marshall",
+      "joueur_id": 1630230,
+      "ts": 59.2
+    },
+    {
+      "joueur": "Amen Thompson",
+      "joueur_id": 1641708,
+      "ts": 59.4
+    },
+    {
+      "joueur": "Michael Porter Jr.",
+      "joueur_id": 1629008,
+      "ts": 59.5
+    },
+    {
+      "joueur": "Evan Mobley",
+      "joueur_id": 1630596,
+      "ts": 59.6
+    },
+    {
+      "joueur": "Dominick Barlow",
+      "joueur_id": 1631230,
+      "ts": 59.7
+    },
+    {
+      "joueur": "Jay Huff",
+      "joueur_id": 1630643,
+      "ts": 59.8
+    },
+    {
+      "joueur": "Bones Hyland",
+      "joueur_id": 1630538,
+      "ts": 59.9
+    },
+    {
+      "joueur": "Deni Avdija",
+      "joueur_id": 1630166,
+      "ts": 60.0
+    },
+    {
+      "joueur": "Max Christie",
+      "joueur_id": 1631108,
+      "ts": 60.1
+    },
+    {
+      "joueur": "Tyler Herro",
+      "joueur_id": 1629639,
+      "ts": 60.2
+    },
+    {
+      "joueur": "Tristan Vukčević",
+      "joueur_id": 1641774,
+      "ts": 60.3
+    },
+    {
+      "joueur": "Donovan Clingan",
+      "joueur_id": 1642270,
+      "ts": 60.4
+    },
+    {
+      "joueur": "Joel Embiid",
+      "joueur_id": 203954,
+      "ts": 60.5
+    },
+    {
+      "joueur": "Desmond Bane",
+      "joueur_id": 1630217,
+      "ts": 60.7
+    },
+    {
+      "joueur": "Lauri Markkanen",
+      "joueur_id": 1628374,
+      "ts": 60.8
+    },
+    {
+      "joueur": "Keyonte George",
+      "joueur_id": 1641718,
+      "ts": 60.9
+    },
+    {
+      "joueur": "James Harden",
+      "joueur_id": 201935,
+      "ts": 61.0
+    },
+    {
+      "joueur": "Jaden McDaniels",
+      "joueur_id": 1630183,
+      "ts": 61.1
+    },
+    {
+      "joueur": "Josh Hart",
+      "joueur_id": 1628404,
+      "ts": 61.2
+    },
+    {
+      "joueur": "Donovan Mitchell",
+      "joueur_id": 1628378,
+      "ts": 61.3
+    },
+    {
+      "joueur": "Zach LaVine",
+      "joueur_id": 203897,
+      "ts": 61.4
+    },
+    {
+      "joueur": "Collin Sexton",
+      "joueur_id": 1629012,
+      "ts": 61.5
+    },
+    {
+      "joueur": "Luka Dončić",
+      "joueur_id": 1629029,
+      "ts": 61.6
+    },
+    {
+      "joueur": "Anthony Edwards",
+      "joueur_id": 1630162,
+      "ts": 61.7
+    },
+    {
+      "joueur": "Karl-Anthony Towns",
+      "joueur_id": 1626157,
+      "ts": 61.9
+    },
+    {
+      "joueur": "OG Anunoby",
+      "joueur_id": 1628384,
+      "ts": 62.0
+    },
+    {
+      "joueur": "Collin Murray-Boyles",
+      "joueur_id": 1642867,
+      "ts": 62.1
+    },
+    {
+      "joueur": "Jamal Murray",
+      "joueur_id": 1627750,
+      "ts": 62.2
+    },
+    {
+      "joueur": "Tim Hardaway Jr.",
+      "joueur_id": 203501,
+      "ts": 62.4
+    },
+    {
+      "joueur": "Victor Wembanyama",
+      "joueur_id": 1641705,
+      "ts": 62.6
+    },
+    {
+      "joueur": "AJ Green",
+      "joueur_id": 1631260,
+      "ts": 62.7
+    },
+    {
+      "joueur": "Jordan Miller",
+      "joueur_id": 1641757,
+      "ts": 62.8
+    },
+    {
+      "joueur": "Kawhi Leonard",
+      "joueur_id": 202695,
+      "ts": 62.9
+    },
+    {
+      "joueur": "Ayo Dosunmu",
+      "joueur_id": 1630245,
+      "ts": 63.0
+    },
+    {
+      "joueur": "Isaiah Stewart",
+      "joueur_id": 1630191,
+      "ts": 63.2
+    },
+    {
+      "joueur": "Kon Knueppel",
+      "joueur_id": 1642851,
+      "ts": 63.3
+    },
+    {
+      "joueur": "Oso Ighodaro",
+      "joueur_id": 1642345,
+      "ts": 63.6
+    },
+    {
+      "joueur": "Stephen Curry",
+      "joueur_id": 201939,
+      "ts": 63.7
+    },
+    {
+      "joueur": "Day'Ron Sharpe",
+      "joueur_id": 1630549,
+      "ts": 63.8
+    },
+    {
+      "joueur": "Kevin Durant",
+      "joueur_id": 201142,
+      "ts": 64.1
+    },
+    {
+      "joueur": "John Collins",
+      "joueur_id": 1628381,
+      "ts": 64.3
+    },
+    {
+      "joueur": "Zion Williamson",
+      "joueur_id": 1629627,
+      "ts": 64.4
+    },
+    {
+      "joueur": "Jimmy Butler III",
+      "joueur_id": 202710,
+      "ts": 64.6
+    },
+    {
+      "joueur": "Cam Spencer",
+      "joueur_id": 1642285,
+      "ts": 64.9
+    },
+    {
+      "joueur": "Paul Reed",
+      "joueur_id": 1630194,
+      "ts": 65.0
+    },
+    {
+      "joueur": "Chet Holmgren",
+      "joueur_id": 1631096,
+      "ts": 65.3
+    },
+    {
+      "joueur": "Isaiah Joe",
+      "joueur_id": 1630198,
+      "ts": 65.7
+    },
+    {
+      "joueur": "Giannis Antetokounmpo",
+      "joueur_id": 203507,
+      "ts": 65.8
+    },
+    {
+      "joueur": "Marvin Bagley III",
+      "joueur_id": 1628963,
+      "ts": 66.1
+    },
+    {
+      "joueur": "Olivier-Maxence Prosper",
+      "joueur_id": 1641765,
+      "ts": 66.2
+    },
+    {
+      "joueur": "Rudy Gobert",
+      "joueur_id": 203497,
+      "ts": 66.4
+    },
+    {
+      "joueur": "Shai Gilgeous-Alexander",
+      "joueur_id": 1628983,
+      "ts": 66.5
+    },
+    {
+      "joueur": "Jarrett Allen",
+      "joueur_id": 1628386,
+      "ts": 66.9
+    },
+    {
+      "joueur": "Nikola Jokić",
+      "joueur_id": 203999,
+      "ts": 67.0
+    },
+    {
+      "joueur": "Neemias Queta",
+      "joueur_id": 1629674,
+      "ts": 67.4
+    },
+    {
+      "joueur": "Deandre Ayton",
+      "joueur_id": 1629028,
+      "ts": 67.6
+    },
+    {
+      "joueur": "Daniel Gafford",
+      "joueur_id": 1629655,
+      "ts": 67.7
+    },
+    {
+      "joueur": "Mark Williams",
+      "joueur_id": 1631109,
+      "ts": 68.0
+    },
+    {
+      "joueur": "Luka Garza",
+      "joueur_id": 1630568,
+      "ts": 68.2
+    },
+    {
+      "joueur": "Jalen Duren",
+      "joueur_id": 1631105,
+      "ts": 68.8
+    },
+    {
+      "joueur": "Luke Kennard",
+      "joueur_id": 1628379,
+      "ts": 68.9
+    },
+    {
+      "joueur": "Jakob Poeltl",
+      "joueur_id": 1627751,
+      "ts": 69.8
+    }
+  ]
 }

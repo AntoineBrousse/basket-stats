@@ -1,0 +1,15 @@
+---
+// Qui publie la page et quand elle a changé pour la dernière fois (DATES, dans src/routes.ts).
+import { DATES, NOM, adresse, type Lang, type Page } from '../site';
+import { date } from '../format';
+interface Props { lang: Lang; page: Page }
+const { lang, page } = Astro.props;
+const { modifie } = DATES[page];
+---
+<p class="signature">
+  {lang === 'fr' ? 'Par' : 'By'} <a href={adresse('a-propos', lang)}>{NOM}</a> · {lang === 'fr' ? 'Mis à jour le' : 'Updated'} <time datetime={modifie}>{date(lang, modifie, true)}</time>
+</p>
+<style>
+  .signature { margin: 14px 0 0; font-size: 15px; color: var(--gris); }
+  .signature a { color: inherit; }
+</style>

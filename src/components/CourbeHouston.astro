@@ -1,6 +1,7 @@
 ---
 // Houston face à la ligue : part des tirs pris à mi-distance (src/data/mi-distance.json).
 import analyse from '../data/mi-distance.json';
+import TableauDonnees from './TableauDonnees.astro';
 import { pct, saison, type Lang } from '../format';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -13,13 +14,13 @@ const t = {
   fr: {
     titre: `En ${saison(coupe.an)}, Houston tire déjà aussi peu à mi-distance que toute la ligue en ${saison(cible.an)}`,
     label: `Part des tirs pris à mi-distance par Houston et par la ligue, de ${saison(premier.an)} à ${saison(dernier.an)}`,
-    ligue: 'Ligue', note: 'Houston coupe de moitié',
+    ligue: 'Ligue', donnees: 'Voir les chiffres de Houston et de la ligue', saison: 'Saison', note: 'Houston coupe de moitié',
     source: 'Part des tirs tentés à mi-distance, saison régulière. Source : NBA.com.',
   },
   en: {
     titre: `In ${saison(coupe.an)}, Houston was already shooting as few midrange shots as the whole league would in ${saison(cible.an)}`,
     label: `Share of shots taken from midrange by Houston and by the league, ${saison(premier.an)} to ${saison(dernier.an)}`,
-    ligue: 'League', note: 'Houston cuts it in half',
+    ligue: 'League', donnees: 'See the numbers for Houston and the league', saison: 'Season', note: 'Houston cuts it in half',
     source: 'Share of field goal attempts from midrange, regular season. Source: NBA.com.',
   },
 }[lang];
@@ -38,6 +39,8 @@ const t = {
   </svg>
   <p class="note-bas">{t.source}</p>
 </figure>
+<TableauDonnees resume={t.donnees} colonnes={[t.saison, 'Houston', t.ligue]}
+  lignes={[...serie].reverse().map((s) => [saison(s.an), pct(lang, s.houston), pct(lang, s.ligue)])} />
 <style>
   figure { margin: 32px 0 20px; }
   figcaption { font: 700 24px/1.2 var(--titre); margin-bottom: 8px; max-width: 720px; }

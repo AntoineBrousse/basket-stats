@@ -1,5 +1,6 @@
 ---
 import Page from '../../../layouts/Page.astro';
+import Signature from '../../../components/Signature.astro';
 import FormulePER from '../../../components/FormulePER.astro';
 import Reperes from '../../../components/Reperes.astro';
 import donnees from '../../../data/per.json';
@@ -21,7 +22,7 @@ const paliers = [
 const description = 'Le PER résume la production d’un joueur par minute à partir du box score. Découvre sa définition, son échelle et ce qu’il ne mesure pas.';
 const sourceFormule = 'https://www.basketball-reference.com/about/per.html';
 ---
-<Page lang="fr" page="per" titre="PER : définition du Player Efficiency Rating en NBA" description={description}
+<Page lang="fr" page="per" image="couvertures/per-fr.png" imageAlt={`PER : moyenne NBA ${donnees.saison}, ${donnees.reperes.moyenne}`} titre="PER : définition du Player Efficiency Rating en NBA" description={description}
   donnees={{ '@type': 'DefinedTerm', name: 'Player Efficiency Rating', termCode: 'PER', description }}>
   <div class="fiche">
     <div class="haut">
@@ -74,6 +75,7 @@ const sourceFormule = 'https://www.basketball-reference.com/about/per.html';
       <div class="liens-fiche">
         <p class="note">Statistiques : NBA.com, saison régulière {donnees.saison}. Calcul du PER : formule de John Hollinger publiée par <a href={sourceFormule}>Basketball-Reference</a>, recalculée par Extra Pass depuis la base locale. De légers écarts avec les valeurs d’autres sites sont possibles.</p>
         <p>Sur le même thème : <a href={adresse('efg', 'fr')}>eFG%</a> · <a href={adresse('true-shooting', 'fr')}>True Shooting (TS%)</a></p>
+        <Signature lang="fr" page="per" />
       </div>
   </div>
   <style>

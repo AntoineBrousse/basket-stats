@@ -1,0 +1,34 @@
+---
+import Page from '../../layouts/Page.astro';
+import Signature from '../../components/Signature.astro';
+import saisons from '../../data/saisons.json';
+import { NOM, adresse } from '../../site';
+---
+<Page lang="fr" page="a-propos" titre="À propos et méthode" description="Ce qu’est Extra Pass, d’où viennent ses statistiques NBA, comment elles sont calculées et vérifiées, et ce qu’elles ne disent pas."
+  donnees={{ '@type': 'AboutPage', name: `À propos d’${NOM}` }}>
+  <h1>À propos d’{NOM}</h1>
+  <p class="chapo">{NOM} explique la NBA par les chiffres, pour ceux qui regardent les matchs. Le site est personnel, indépendant, sans publicité et sans lien avec la NBA.</p>
+  <Signature lang="fr" page="a-propos" />
+
+  <h2>Ce que tu trouves ici</h2>
+  <ul class="methode">
+    <li><a href={adresse('glossaire', 'fr')}>Un glossaire</a>&nbsp;: ce que veut dire une stat, comment elle se calcule, et ce qu’elle rate.</li>
+    <li><a href={adresse('analyses', 'fr')}>Des analyses</a>&nbsp;: une question sur le jeu, et la réponse dans les données.</li>
+    <li><a href={adresse('jeu', 'fr')}>Des jeux quotidiens</a> pour deviner un joueur.</li>
+  </ul>
+
+  <h2>D’où viennent les chiffres</h2>
+  <p>Toutes les statistiques viennent de <a href="https://www.nba.com/stats">NBA.com</a>&nbsp;: les feuilles de match officielles et, depuis {saisons[0].saison}, la position de chaque tir. {NOM} les rassemble dans sa propre base, puis fait ses calculs dessus.</p>
+  <p>Quand une formule vient d’ailleurs, comme celle du <a href={adresse('per', 'fr')}>PER</a>, la page cite sa source.</p>
+
+  <h2>Comment ils sont vérifiés</h2>
+  <ul class="methode">
+    <li>La base passe des tests automatiques, dont une comparaison avec les totaux officiels.</li>
+    <li>Les chiffres clés sont recalculés par une deuxième méthode avant publication.</li>
+    <li>Les deux langues lisent le même fichier de données&nbsp;: elles ne peuvent pas donner deux chiffres différents.</li>
+    <li>La saison en cours est toujours présentée à part, avec la date des données.</li>
+  </ul>
+
+  <h2>Ce qu’ils ne disent pas</h2>
+  <p>Un chiffre montre ce qui a changé, rarement pourquoi. Quand deux choses arrivent en même temps, la page le dit sans prétendre que l’une explique l’autre. Chaque analyse se termine par sa méthode et ses limites.</p>
+</Page>

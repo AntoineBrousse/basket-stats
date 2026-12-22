@@ -1,0 +1,39 @@
+---
+// True Shooting moyen de la ligue, saison par saison (src/data/true-shooting.json) : les plus récentes, puis le reste à déplier.
+import donnees from '../data/true-shooting.json';
+import TableauDonnees from './TableauDonnees.astro';
+import { date, nombre, pct, type Lang } from '../format';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const series = [...donnees.par_saison].reverse();
+const recentes = series.slice(0, 11), anciennes = series.slice(11);
+const c = donnees.saison_en_cours;
+const ligne = (s: { saison: string; ts: number }) => [s.saison, pct(lang, s.ts)];
+const t = {
+  fr: {
+    titre: 'TS% moyen de la NBA, par saison', saison: 'Saison', ts: 'TS% moyen',
+    reste: `Voir les saisons de ${anciennes.at(-1)!.saison} à ${anciennes[0].saison}`,
+    note: `Saisons régulières. En ${c.saison}, la moyenne est de ${pct(lang, c.ts)} après ${nombre(lang, c.matchs)} matchs (au ${date(lang, c.date, true)}).`,
+  },
+  en: {
+    titre: 'NBA average TS% by season', saison: 'Season', ts: 'Average TS%',
+    reste: `See ${anciennes.at(-1)!.saison} through ${anciennes[0].saison}`,
+    note: `Regular seasons. In ${c.saison}, the average is ${pct(lang, c.ts)} through ${nombre(lang, c.matchs)} games (as of ${date(lang, c.date, true)}).`,
+  },
+}[lang];
+---
+<table>
+  <caption>{t.titre}</caption>
+  <thead><tr><th scope="col">{t.saison}</th><th scope="col">{t.ts}</th></tr></thead>
+  <tbody>{recentes.map((s) => <tr><th scope="row">{s.saison}</th><td>{pct(lang, s.ts)}</td></tr>)}</tbody>
+</table>
+<p class="note">{t.note}</p>
+<TableauDonnees resume={t.reste} colonnes={[t.saison, t.ts]} lignes={anciennes.map(ligne)} />
+<style>
+  table { width: 100%; max-width: 720px; border-collapse: collapse; margin: 0 0 12px; }
+  caption { text-align: left; font-weight: 700; padding-bottom: 6px; }
+  th, td { padding: 8px 0; border-bottom: 1px solid var(--trait); text-align: right; font-variant-numeric: tabular-nums; }
+  th:first-child { text-align: left; } thead th { color: var(--gris); font-weight: 600; } tbody th { font-weight: 400; }
+  tbody tr:first-child > * { font-weight: 700; color: var(--bleu); }
+  .note { margin-bottom: 4px; }
+</style>

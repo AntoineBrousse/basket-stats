@@ -2,28 +2,14 @@
 import type { Lang } from './format';
 import efg from './data/efg.json';
 import per from './data/per.json';
+import { ROUTES, type Page } from './routes';
 import saisons from './data/saisons.json';
 export type { Lang } from './format';
+export { ROUTES, DATES, type Page } from './routes'; // adresses et dates des pages
 
 export const NOM = 'Extra Pass';
 export const GOOGLE = ''; // code de validation Search Console (la valeur de « content »)
 export const LANGUES: Lang[] = ['en', 'fr']; // l'anglais est à la racine, le français sous /fr/
-
-// Chaque page et son adresse dans les deux langues (sans le / du début).
-// Les anciennes adresses françaises sont redirigées vers /fr/ dans astro.config.mjs.
-export const ROUTES = {
-  accueil: { en: '', fr: 'fr/' },
-  glossaire: { en: 'glossary/', fr: 'fr/glossaire/' },
-  'true-shooting': { en: 'glossary/true-shooting/', fr: 'fr/glossaire/true-shooting/' },
-  efg: { en: 'glossary/effective-field-goal/', fr: 'fr/glossaire/efg/' },
-  per: { en: 'glossary/player-efficiency-rating/', fr: 'fr/glossaire/per/' },
-  analyses: { en: 'analysis/', fr: 'fr/analyses/' },
-  'mi-distance': { en: 'analysis/midrange-shot/', fr: 'fr/analyses/tir-mi-distance/' },
-  jeu: { en: 'game/', fr: 'fr/jeu/' },
-  portrait: { en: 'game/portrait/', fr: 'fr/jeu/portrait/' },
-  legal: { en: 'legal/', fr: 'fr/mentions-legales/' },
-} as const;
-export type Page = keyof typeof ROUTES;
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 export const lien = (chemin = '') => base + chemin;
@@ -42,6 +28,7 @@ export const TEXTES = {
     sousTitre: 'glossaire, calculateurs et analyses NBA',
     source: 'Source des statistiques :',
     independant: 'Site indépendant, sans lien avec la NBA.',
+    aPropos: 'À propos',
     legal: 'Mentions légales',
     continuer: 'Continuer',
     image: 'partage.png',
@@ -59,6 +46,7 @@ export const TEXTES = {
     sousTitre: 'NBA stats glossary, calculators and analysis',
     source: 'Stats source:',
     independant: 'Independent site, not affiliated with the NBA.',
+    aPropos: 'About',
     legal: 'Legal notice',
     continuer: 'Keep going',
     image: 'share.png',
