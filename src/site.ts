@@ -170,7 +170,7 @@ export const PAGES: EntreePage[] = [
       fr: `${depart.departs} équipes ont perdu leurs quatre premiers matchs. Voici combien sont quand même allées en playoffs.`,
       en: `${depart.departs} teams lost their first four games. Here’s how many still made the playoffs.`,
     },
-    date: '2026-12-22',
+    date: '2026-12-23',
     couverture: 'depart-0-4',
   },
 ];
