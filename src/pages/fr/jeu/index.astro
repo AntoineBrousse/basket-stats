@@ -3,11 +3,28 @@ import Page from '../../../layouts/Page.astro';
 import JeuProfil from '../../../components/JeuProfil.astro';
 import OngletsJeux from '../../../components/OngletsJeux.astro';
 import { TEXTES } from '../../../profil';
+import { nombre } from '../../../format';
+import { adresse } from '../../../site';
+import donnees from '../../../data/jeu.json';
 const t = TEXTES.fr;
 ---
-<Page lang="fr" page="jeu" image="couvertures/profil-fr.png" imageAlt="Le Profil, un jeu quotidien pour deviner un joueur NBA" titre="Le Profil : devine le joueur NBA du jour" description="Un jeu quotidien pour deviner un joueur NBA : un joueur et une saison cachés, six indices statistiques. Moins tu en ouvres, mieux c’est.">
+<Page lang="fr" page="jeu" image="couvertures/profil-fr.png" imageAlt="Le Profil, un jeu quotidien pour deviner un joueur NBA" titre="Quiz NBA du jour : devine le joueur à ses stats"
+  description="Un quiz NBA gratuit chaque jour : devine le joueur et sa saison en six indices. Trois niveaux, de facile à difficile, et un mode illimité, sans compte.">
   <OngletsJeux lang="fr" page="jeu" />
-  <h1 class="accueil">{t.titre}</h1>
+  <h1 class="accueil">{t.titre}&nbsp;: le quiz NBA du jour</h1>
   <p class="chapo">{t.chapo}</p>
   <JeuProfil lang="fr" />
+  <div class="deux">
+    <div>
+      <h2>Un quiz NBA où les stats donnent la réponse</h2>
+      <p>Le premier indice montre où le joueur prend ses tirs, et avec quelle adresse. Viennent ensuite ses points, rebonds et passes, son poste et sa taille, son pays et sa draft, son équipe cette saison-là, puis sa carrière.</p>
+      <p>Commence par la part de tirs à 3 points et près du panier&nbsp;: elle sépare vite un shooteur d’un pivot. Le <a href={adresse('true-shooting', 'fr')}>True Shooting</a> dit ensuite s’il marquait avec efficacité.</p>
+    </div>
+    <div>
+      <h2>Trois niveaux, de facile à difficile</h2>
+      <p>Rookie cache une star, Confirmé un joueur connu, et Vétéran, le plus difficile, les moins connus. Chaque choix a son défi du jour, le même pour tout le monde. Il change à minuit, heure de Paris.</p>
+      <p>Tu en veux plus&nbsp;? L’entraînement est illimité, gratuit et sans compte. Au total, le jeu compte {nombre('fr', donnees.profils.length)} saisons de {nombre('fr', donnees.joueurs.length)} joueurs, depuis 1997-98.</p>
+      <p>Tu préfères chercher par équipe, taille ou numéro de maillot&nbsp;? <a href={adresse('portrait', 'fr')}>Devine le joueur NBA caché dans Le Portrait</a>.</p>
+    </div>
+  </div>
 </Page>

@@ -3,11 +3,28 @@ import Page from '../../layouts/Page.astro';
 import JeuProfil from '../../components/JeuProfil.astro';
 import OngletsJeux from '../../components/OngletsJeux.astro';
 import { TEXTES } from '../../profil';
+import { nombre } from '../../format';
+import { adresse } from '../../site';
+import donnees from '../../data/jeu.json';
 const t = TEXTES.en;
 ---
-<Page lang="en" page="jeu" image="couvertures/profil-en.png" imageAlt="The Stat Sheet, a daily NBA player guessing game" titre="The Stat Sheet: Daily NBA Player Guessing Game" description="A daily NBA guessing game: one hidden player and season, six stat clues. The fewer clues you open, the better.">
+<Page lang="en" page="jeu" image="couvertures/profil-en.png" imageAlt="The Stat Sheet, a daily NBA player guessing game" titre="Daily NBA Quiz: Guess the Player by Stats"
+  description="A free daily NBA quiz: name the hidden player and season from six stat clues. Three levels, from easy to hard, plus unlimited practice. No account needed.">
   <OngletsJeux lang="en" page="jeu" />
-  <h1 class="accueil">{t.titre}</h1>
+  <h1 class="accueil">{t.titre}: Daily NBA Quiz</h1>
   <p class="chapo">{t.chapo}</p>
   <JeuProfil lang="en" />
+  <div class="deux">
+    <div>
+      <h2>An NBA quiz where the stats are the clues</h2>
+      <p>The first clue shows where the player gets his shots and how efficient he was. Then come his points, rebounds and assists, his position and height, his country and draft slot, his team that season and, last, his career.</p>
+      <p>Start with the split between threes and shots at the rim. It quickly tells a shooter from a big man. <a href={adresse('true-shooting', 'en')}>True Shooting</a> then tells you how efficient a scorer he was.</p>
+    </div>
+    <div>
+      <h2>Three levels, from easy to hard</h2>
+      <p>Rookie hides a star, Pro a well-known player, and Veteran, the hard one, the names fewer fans remember. Each choice has its own daily challenge, the same for everyone. A new one comes out at midnight, Paris time.</p>
+      <p>Want more? Practice is unlimited and free, with no account. In all, the game covers {nombre('en', donnees.profils.length)} seasons by {nombre('en', donnees.joueurs.length)} players, going back to 1997-98.</p>
+      <p>Would you rather work from teams, height and jersey numbers? <a href={adresse('portrait', 'en')}>Guess the hidden NBA player in The Portrait</a>.</p>
+    </div>
+  </div>
 </Page>

@@ -3,11 +3,28 @@ import Page from '../../../../layouts/Page.astro';
 import JeuPortrait from '../../../../components/JeuPortrait.astro';
 import OngletsJeux from '../../../../components/OngletsJeux.astro';
 import { TEXTES } from '../../../../portrait';
+import { nombre } from '../../../../format';
+import { adresse } from '../../../../site';
+import donnees from '../../../../data/portrait.json';
 const t = TEXTES.fr;
 ---
-<Page lang="fr" page="portrait" image="couvertures/portrait-fr.png" imageAlt="Le Portrait, une grille quotidienne pour deviner un joueur NBA" titre="Le Portrait : devine le joueur NBA, une grille par jour" description="Un jeu quotidien pour deviner un joueur NBA : propose des noms et remplis une grille d’attributs, du poste et la taille au maillot et à la dernière équipe.">
+<Page lang="fr" page="portrait" image="couvertures/portrait-fr.png" imageAlt="Le Portrait, une grille quotidienne pour deviner un joueur NBA" titre="Devine le joueur NBA : jeu du jour et illimité"
+  description="Devine le joueur NBA caché grâce à son poste, sa taille, son âge, son maillot et son équipe. Trois niveaux, un défi par jour et un mode illimité, sans compte.">
   <OngletsJeux lang="fr" page="portrait" />
-  <h1 class="accueil">{t.titre}</h1>
+  <h1 class="accueil">{t.titre}&nbsp;: devine le joueur NBA</h1>
   <p class="chapo">{t.chapo}</p>
   <JeuPortrait lang="fr" />
+  <div class="deux">
+    <div>
+      <h2>Comment trouver le joueur NBA caché</h2>
+      <p>Chaque nom que tu proposes est comparé au joueur caché sur dix points&nbsp;: poste, taille, pays, université, tour de draft, première et dernière saisons, âge, maillot et équipe. Un + ou un − te dit si la réponse est au-dessus ou en dessous.</p>
+      <p>Commence par un joueur de taille moyenne, au milieu de la période. Les + et les − écartent alors beaucoup de noms d’un coup, sur la taille comme sur les dates.</p>
+    </div>
+    <div>
+      <h2>Un joueur par jour, ou sans limite</h2>
+      <p>Rookie cache une star, Confirmé un joueur connu, et Vétéran, le plus difficile, les moins connus. Chaque choix a son joueur du jour, le même pour tout le monde. Il change à minuit, heure de Paris.</p>
+      <p>L’entraînement illimité en tire un autre au hasard, autant de fois que tu veux, gratuitement et sans compte. Au total, {nombre('fr', donnees.joueurs.length)} joueurs peuvent être la réponse.</p>
+      <p>Tu connais mieux les stats que les maillots&nbsp;? Essaie <a href={adresse('jeu', 'fr')}>Le Profil, le quiz NBA du jour</a>.</p>
+    </div>
+  </div>
 </Page>

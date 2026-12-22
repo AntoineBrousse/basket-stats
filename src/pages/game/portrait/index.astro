@@ -3,11 +3,28 @@ import Page from '../../../layouts/Page.astro';
 import JeuPortrait from '../../../components/JeuPortrait.astro';
 import OngletsJeux from '../../../components/OngletsJeux.astro';
 import { TEXTES } from '../../../portrait';
+import { nombre } from '../../../format';
+import { adresse } from '../../../site';
+import donnees from '../../../data/portrait.json';
 const t = TEXTES.en;
 ---
-<Page lang="en" page="portrait" image="couvertures/portrait-en.png" imageAlt="The Portrait, a daily grid to guess an NBA player" titre="The Portrait: Guess the NBA Player, a Daily Grid" description="A daily NBA grid game: guess the hidden player and fill a grid of attributes, from position and height to draft, jersey number and last team.">
+<Page lang="en" page="portrait" image="couvertures/portrait-en.png" imageAlt="The Portrait, a daily grid to guess an NBA player" titre="Guess the NBA Player: Daily & Unlimited Game"
+  description="Guess the hidden NBA player from his position, height, age, jersey number and team. Three levels, a daily challenge and unlimited rounds, with no account.">
   <OngletsJeux lang="en" page="portrait" />
-  <h1 class="accueil">{t.titre}</h1>
+  <h1 class="accueil">{t.titre}: Guess the NBA Player</h1>
   <p class="chapo">{t.chapo}</p>
   <JeuPortrait lang="en" />
+  <div class="deux">
+    <div>
+      <h2>How to find the hidden NBA player</h2>
+      <p>Every name you guess is checked against the hidden player on ten attributes: position, height, country, college, draft round, first and last seasons, age, jersey number and team. A + or a − tells you whether the answer is above or below.</p>
+      <p>Open with a player of average height from the middle of the era. The + and − signs will rule out a lot of names at once, on both size and dates.</p>
+    </div>
+    <div>
+      <h2>One player a day, or unlimited rounds</h2>
+      <p>Rookie hides a star, Pro a well-known player, and Veteran, the hard one, the names fewer fans remember. Each choice has its own player of the day, the same for everyone. A new one comes out at midnight, Paris time.</p>
+      <p>Unlimited practice draws another at random, as many times as you like, free and with no account. In all, {nombre('en', donnees.joueurs.length)} players can be the answer.</p>
+      <p>Better with stats than with jersey numbers? Try <a href={adresse('jeu', 'en')}>The Stat Sheet, our daily NBA quiz</a>.</p>
+    </div>
+  </div>
 </Page>
