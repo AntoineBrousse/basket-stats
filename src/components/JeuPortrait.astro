@@ -3,6 +3,8 @@
 // colorée, essais illimités. Tout se passe dans le navigateur (données : src/data/portrait.json).
 import { adresse, type Lang } from '../site';
 import { COLONNES, ENTETES, TEXTES } from '../portrait';
+import { TEXTES_CHOIX } from '../profil';
+import ChoixJoueurs from './ChoixJoueurs.astro';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = TEXTES[lang];
@@ -20,6 +22,7 @@ const entetes = ENTETES[lang];
         <button type="button" class="solution-ouvrir" id="portrait-solution" aria-live="polite">{t.voirSolution}</button>
       </div>
     </div>
+    <ChoixJoueurs lang={lang} />
     <div class="fin" id="portrait-fin" hidden>
       <h2 id="portrait-fin-titre" tabindex="-1"></h2>
       <p id="portrait-fin-score"></p>
@@ -71,9 +74,9 @@ const entetes = ENTETES[lang];
       <h2 id="portrait-aide-titre">{t.commentTitre}</h2>
       <button type="button" class="aide-fermer" id="portrait-aide-fermer" aria-label={lang === 'fr' ? 'Fermer' : 'Close'}>×</button>
     </div>
-    <ol>{t.etapes.map((etape) => <li>{etape}</li>)}</ol>
+    <ol>{[...TEXTES_CHOIX[lang].etapes, ...t.etapes].map((etape) => <li>{etape}</li>)}</ol>
     <p class="legende">{t.legende}</p>
-    <p class="note">{t.note}</p>
+    <p class="note">{t.note} {TEXTES_CHOIX[lang].note}</p>
     <p class="aide-defile">{t.defiler}</p>
     <section>
       <h3>{t.autreJeuTitre}</h3>
@@ -92,7 +95,10 @@ const entetes = ENTETES[lang];
 <script>
   import donneesBrutes from '../data/portrait.json';
   import { avantMinuit, duree, surveillerMinuit } from '../minuit';
-  import { ajouterLogos, confirme, dateParis, jourDuJeu, normaliser, portrait, suggerer } from '../profil';
+  import {
+    ajouterLogos, ancreChoix, brancherChoix, calendrier, cleChoix, confirme, selonChoix, dateParis,
+    jourDuJeu, nomChoix, normaliser, portrait, proposables, suggerer, type Choix,
+  } from '../profil';
   import {
     ENTETES, TEXTES, cases, classe, ecrireEtatPortrait, fiche, grillePartage,
     lireEtatPortrait, type DonneesPortrait, type EtatPortrait, type FinPortrait, type JoueurPortrait,
@@ -140,22 +146,30 @@ const entetes = ENTETES[lang];
     const tousJoueurs: Entree[] = donnees.joueurs.map((j) => ({
       id: j[0], nom: j[1], saison: j[9], cle: normaliser(j[1]),
     }));
-    const parCle = new Map(tousJoueurs.map((j) => [j.cle, j]));
 
-    const { numero, index } = jourDuJeu(donnees.date_debut, donnees.programme.length);
-    const cibleQuotidienne = joueursParId.get(donnees.programme[index])!;
-    let cible = cibleQuotidienne;
-    const cleStockage = `extrapass:portrait:${numero}`;
-    const etatQuotidien: EtatPortrait = lireEtatPortrait(cleStockage) ?? { essais: [], fin: null };
-    etatQuotidien.essais = etatQuotidien.essais.filter((id, i, arr) => joueursParId.has(id) && arr.indexOf(id) === i);
-    if (etatQuotidien.essais.includes(cibleQuotidienne[0])) etatQuotidien.fin = 'gagne';
-    else if (etatQuotidien.fin === 'gagne') etatQuotidien.fin = null;
-    let etat = etatQuotidien;
+    // Chaque choix de joueurs et de niveau a son défi du jour et sa sauvegarde.
+    const { numero } = jourDuJeu(donnees.date_debut, donnees.programmes.tous.rookie.length);
+    const ouvrirDefi = (choix: Choix) => {
+      const jours = calendrier(donnees, choix);
+      const cible = joueursParId.get(jours[jourDuJeu(donnees.date_debut, jours.length).index])!;
+      const cle = cleChoix('portrait', choix, numero);
+      const etat: EtatPortrait = lireEtatPortrait(cle) ?? { essais: [], fin: null };
+      etat.essais = etat.essais.filter((id, i, arr) => joueursParId.has(id) && arr.indexOf(id) === i);
+      if (etat.essais.includes(cible[0])) etat.fin = 'gagne';
+      else if (etat.fin === 'gagne') etat.fin = null;
+      return { choix, cible, etat, cle, noms: proposables(donnees, choix, tousJoueurs) };
+    };
+    let defi = ouvrirDefi(brancherChoix(racine, (choix) => {
+      defi = ouvrirDefi(choix);
+      if (entrainement) choisirJoueurEntrainement();
+      nouvellePartie();
+    }));
+    let cible = defi.cible;
+    let etat = defi.etat;
     let entrainement = false;
-    let dernierJoueurEntrainement = donnees.joueurs.indexOf(cibleQuotidienne);
 
     const sauver = () => {
-      if (!entrainement) ecrireEtatPortrait(cleStockage, etat);
+      if (!entrainement) ecrireEtatPortrait(defi.cle, etat);
     };
 
     // La photo vient du CDN de NBA.com : si elle manque (joueur ancien), on masque le cadre.
@@ -216,7 +230,13 @@ const entetes = ENTETES[lang];
           const sr = document.createElement('span');
           sr.className = 'grille-sr';
           sr.textContent = c.titre ? ` ${c.titre} (${c.description})` : ` (${c.description})`;
-          td.append(libelle, valeur, signe, sr);
+          td.append(libelle, valeur, signe);
+          if (c.sens) {
+            const sens = document.createElement('span');
+            sens.className = 'grille-sens';
+            sens.textContent = c.sens;
+            td.append(sens);
+          } else td.append(sr);
           if (c.colonne === 'equipes') ajouterLogos(td, essai[12], essai[9]);
           tr.append(td);
         }
@@ -227,19 +247,15 @@ const entetes = ENTETES[lang];
     };
 
     const choisirJoueurEntrainement = () => {
-      if (donnees.joueurs.length < 2) return;
-      let prochain = dernierJoueurEntrainement;
-      while (prochain === dernierJoueurEntrainement) {
-        prochain = Math.floor(Math.random() * donnees.joueurs.length);
-      }
-      dernierJoueurEntrainement = prochain;
-      cible = donnees.joueurs[prochain];
+      const possible = selonChoix(donnees, defi.choix);
+      const tirables = donnees.joueurs.filter((j) => j !== cible && j !== defi.cible && possible(j[0]));
+      cible = tirables[Math.floor(Math.random() * tirables.length)];
     };
 
-    const commencerEntrainement = () => {
-      entrainement = true;
-      choisirJoueurEntrainement();
-      etat = { essais: [], fin: null };
+    // Affiche le défi du jour du choix en cours, ou le joueur d'entraînement qui vient d'être tiré.
+    const nouvellePartie = () => {
+      if (!entrainement) cible = defi.cible;
+      etat = entrainement ? { essais: [], fin: null } : defi.etat;
       fermerSuggestions();
       champ.value = '';
       selectionId = null;
@@ -248,6 +264,12 @@ const entetes = ENTETES[lang];
       photoBloc.hidden = true;
       ficheJoueur.classList.remove('sans-photo');
       afficherTout();
+    };
+
+    const commencerEntrainement = () => {
+      entrainement = true;
+      choisirJoueurEntrainement();
+      nouvellePartie();
       champ.focus();
     };
 
@@ -256,16 +278,7 @@ const entetes = ENTETES[lang];
     boutonFinEntrainement.addEventListener('click', commencerEntrainement);
     boutonQuotidien.addEventListener('click', () => {
       entrainement = false;
-      cible = cibleQuotidienne;
-      etat = etatQuotidien;
-      fermerSuggestions();
-      champ.value = '';
-      selectionId = null;
-      statut.textContent = '';
-      photoChargee = false;
-      photoBloc.hidden = true;
-      ficheJoueur.classList.remove('sans-photo');
-      afficherTout();
+      nouvellePartie();
       if (etat.fin) finTitre.focus();
       else champ.focus();
     });
@@ -388,7 +401,7 @@ const entetes = ENTETES[lang];
 
     const ouvrirSuggestions = () => {
       selectionId = null;
-      const resultats = suggerer(tousJoueurs, champ.value);
+      const resultats = suggerer(defi.noms, champ.value);
       if (resultats.length === 0) {
         fermerSuggestions();
         return;
@@ -480,11 +493,11 @@ const entetes = ENTETES[lang];
       }
       let trouve: Entree | undefined;
       if (selectionId !== null) {
-        const choisi = tousJoueurs.find((j) => j.id === selectionId);
+        const choisi = defi.noms.find((j) => j.id === selectionId);
         if (choisi && choisi.cle === q) trouve = choisi;
       }
       if (!trouve && actif >= 0) trouve = suggestionsAffichees[actif];
-      if (!trouve) trouve = parCle.get(q);
+      if (!trouve) trouve = defi.noms.find((j) => j.cle === q);
       if (!trouve) {
         statut.textContent = t.pasDansListe;
         champ.focus();
@@ -539,11 +552,11 @@ const entetes = ENTETES[lang];
     let minuteur: number | undefined;
     boutonPartager.addEventListener('click', async () => {
       if (!etat.fin) return;
-      const url = new URL(lien, location.href).href;
+      const url = new URL(lien + ancreChoix(defi.choix), location.href).href;
       const essais = etat.essais.map((id) => joueursParId.get(id)).filter((j): j is JoueurPortrait => !!j);
       const grille = grillePartage(cible, essais);
       const resume = t.resume(etat.essais.length, etat.fin);
-      const ok = await copier(t.partage(entrainement ? null : numero, grille, resume, url));
+      const ok = await copier(t.partage(entrainement ? null : numero, nomChoix(lang, defi.choix), grille, resume, url));
       boutonPartager.textContent = ok ? t.copie : t.partager;
       window.clearTimeout(minuteur);
       if (ok) {
@@ -620,13 +633,17 @@ const entetes = ENTETES[lang];
   :global(.grille-case.vert) { background: #166534; }
   :global(.grille-case.orange) { background: #b45309; }
   :global(.grille-case.faux) { background: var(--trait); color: var(--encre); }
+  :global(.grille-case.sens) { background: #e6ebff; color: var(--encre); }
   :global(.grille-case.absent) { background: #fff; color: var(--gris); outline: 2px dashed #7c86ae; outline-offset: -2px; }
   :global(.grille-libelle) { display: none; }
   :global(.grille-valeur) { display: block; overflow-wrap: break-word; }
   :global(.logos-equipes) { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
   :global(.logo-equipe) { display: inline-block; width: 50px; height: 50px; object-fit: contain; }
   :global(.grille-case .logo-equipe) { width: 42px; height: 42px; padding: 5px; border-radius: 50%; background: #fff; }
-  :global(.grille-signe) { display: block; font-size: 15px; line-height: 1.1; }
+  :global(.grille-signe) { display: block; margin-top: 2px; font-size: 19px; font-weight: 800; line-height: 1.1; }
+  :global(.grille-case.sens .grille-signe) { display: grid; place-items: center; width: 26px; height: 26px; margin: 5px auto 3px; border-radius: 50%; background: var(--bleu); color: #fff; font-size: 22px; line-height: 1; }
+  :global(.grille-case.sens.moins .grille-signe) { background: var(--jaune); color: var(--encre); }
+  :global(.grille-sens) { display: block; font-size: 13px; line-height: 1.15; }
   :global(.grille-sr) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .fin { scroll-margin-top: 16px; margin: 18px 0; }
   .fin .note { margin: 12px 0 18px; font-weight: 600; }
@@ -669,6 +686,7 @@ const entetes = ENTETES[lang];
     :global(.grille-libelle) { display: block; font-size: 12px; font-weight: 600; }
     :global(.grille-case[data-colonne='equipes'] .grille-libelle) { flex-basis: 100%; }
     :global(.grille-valeur) { max-width: 100%; hyphens: auto; }
+    :global(.grille-case.sens .grille-signe) { margin: 2px auto; }
     :global(.grille-case .logos-equipes) { margin-top: 0; }
   }
   @media (max-width: 520px) {

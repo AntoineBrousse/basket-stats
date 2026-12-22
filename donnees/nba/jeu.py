@@ -10,11 +10,12 @@ Le Portrait = un joueur du même pool, avec poste, taille, pays, université, dr
 première et dernière saisons en saison régulière, âge au 1er février de la dernière
 saison, maillot et équipes de cette dernière saison.
 
-Tous ces joueurs peuvent être proposés, et tirés en entraînement. Le défi du jour, lui, ne
-retient que des joueurs connus (voir `_connus`).
+Tous ces joueurs peuvent être proposés. La réponse dépend de deux choix du joueur : le groupe
+(tous, en activité, anciens : voir `_groupes`) et le niveau (rookie, confirmé, vétéran, du plus
+connu au moins connu : voir `_niveaux`).
 
-Le calendrier de chaque jeu (`programme`) est planifié un an à l'avance et enregistré dans
-son JSON. Une régénération garde les jours déjà planifiés et complète la suite.
+Chaque combinaison a son calendrier (`programmes[groupe][niveau]`), planifié un an à l'avance et
+enregistré dans le JSON du jeu. Une régénération garde les jours déjà planifiés et complète la suite.
 
 Depuis le dossier donnees/ :
 
@@ -41,7 +42,7 @@ MIN_MATCHS = 50
 MIN_MINUTES = 25
 MIN_TIRS = 300
 
-# Joueurs connus, pour le défi du jour. Un joueur l'est s'il a fait trois saisons à 15 points de
+# Joueurs connus (niveaux rookie et confirmé). Un joueur l'est s'il a fait trois saisons à 15 points de
 # moyenne (une seule suffit s'il joue encore), ou huit saisons de titulaire.
 POINTS_VEDETTE = 15
 SAISONS_VEDETTE = 3
@@ -66,6 +67,19 @@ AUSSI_CONNUS = [
     "Rui Hachimura", "Scoot Henderson", "T.J. McConnell", "Walker Kessler",
 ]
 
+# Parmi les joueurs connus, les stars font le niveau rookie : une note de notoriété assez haute (voir
+# `_notoriete`), plus facile à atteindre pour un joueur vu lors de la dernière saison complète.
+NOTE_STAR = 90
+NOTE_STAR_RECENTE = 40
+# Des stars que leurs statistiques ne suffisent pas à repérer : liste à compléter à la main.
+AUSSI_STARS = [
+    "Andre Iguodala", "Anfernee Hardaway", "Ben Wallace", "Chauncey Billups", "Chet Holmgren", "Cooper Flagg",
+    "Dennis Rodman", "Derek Fisher", "Derrick Rose", "Dikembe Mutombo", "Isaiah Thomas", "Jalen Williams",
+    "Jamal Crawford", "Jason Terry", "Jason Williams", "Jermaine O'Neal", "Joakim Noah", "JR Smith",
+    "Lamar Odom", "Manu Ginobili", "Marc Gasol", "Metta World Peace", "Peja Stojakovic", "Rajon Rondo",
+    "Rasheed Wallace", "Richard Hamilton", "Robert Horry", "Toni Kukoc", "Tyson Chandler", "Yao Ming",
+]
+
 JOURS_PLANIFIES = 365  # le calendrier a toujours au moins un an d'avance
 ECART_JOUEUR = 60  # jours minimum entre deux profils du même joueur
 
@@ -76,12 +90,12 @@ def _jour() -> int:
     return max(0, (aujourd_hui - date.fromisoformat(DATE_DEBUT)).days) + 1
 
 
-def _planifier(ancien: list, possibles: list, graine: str, joueur=lambda cle: cle, autre_jeu=()) -> list:
+def _planifier(ancien: list, possibles: list, graine: str, joueur=lambda cle: cle, autres=()) -> list:
     """Garde les réponses déjà planifiées et complète le calendrier jusqu'à un an d'avance.
 
     Une réponse ne revient qu'une fois toutes les autres passées. L'ordre est mélangé par une
-    empreinte : la même entrée donne toujours le même calendrier. `autre_jeu` liste les joueurs
-    de l'autre jeu, jour par jour : le même joueur ne tombe pas dans les deux la même semaine.
+    empreinte : la même entrée donne toujours le même calendrier. `autres` donne les joueurs des
+    autres calendriers, jour par jour : le même joueur ne tombe pas dans deux défis la même semaine.
     """
     programme = list(ancien)
     passages = Counter(programme)
@@ -91,7 +105,8 @@ def _planifier(ancien: list, possibles: list, graine: str, joueur=lambda cle: cl
 
     while len(programme) < _jour() + JOURS_PLANIFIES:
         n = len(programme)
-        exclus = {joueur(cle) for cle in programme[-ECART_JOUEUR:]} | set(autre_jeu[max(0, n - 6) : n + 7])
+        voisins = {i for autre in autres for i in autre[max(0, n - 6) : n + 7]}
+        exclus = {joueur(cle) for cle in programme[-ECART_JOUEUR:]} | voisins
         choix = min((cle for cle in possibles if joueur(cle) not in exclus), key=rang)
         programme.append(choix)
         passages[choix] += 1
@@ -99,7 +114,7 @@ def _planifier(ancien: list, possibles: list, graine: str, joueur=lambda cle: cl
 
 
 def _connus(con, joueurs: dict[int, list], profils: list[list]) -> set[int]:
-    """Les joueurs retenus pour le défi du jour."""
+    """Les joueurs des niveaux rookie et confirmé."""
     titularisations = Counter(p[0] for p in profils)
     par_nom = {j[1]: j[0] for j in joueurs.values()}
     absents = [nom for nom in AUSSI_CONNUS if nom not in par_nom]
@@ -119,6 +134,89 @@ def _connus(con, joueurs: dict[int, list], profils: list[list]) -> set[int]:
         ):
             connus.add(joueur_id)
     return connus
+
+
+def _groupes(con, joueurs: dict[int, list]) -> dict[str, set[int]]:
+    """Joueurs en activité (vus en NBA depuis le début de la saison la plus récente de la base) et
+    anciens (plus vus depuis la saison d'avant DERNIERE_SAISON). Les autres, blessés, sans club ou tout
+    juste retraités, ne sont dans aucun groupe : la base ne permet pas de trancher."""
+    derniere = dict(con.execute("SELECT joueur_id, derniere_saison FROM joueurs").fetchall())
+    recente = max(derniere.values())
+    return {
+        "actifs": {i for i in joueurs if derniere[i] == recente},
+        "anciens": {i for i in joueurs if derniere[i] < DERNIERE_SAISON},
+    }
+
+
+def _notoriete(con) -> dict[int, float]:
+    """Une note par joueur : ses saisons au-dessus de 20 en points + passes + 0,7 × rebonds par match,
+    son volume en playoffs, et un bonus pour sa meilleure saison."""
+    return dict(con.execute(
+        """
+        WITH s AS (
+            SELECT joueur_id, phase, matchs,
+                   points_par_match + 0.7 * coalesce(rebonds_par_match, 0) + coalesce(passes_par_match, 0) AS total
+            FROM stats_saison WHERE saison <= ? AND phase IN ('saison', 'playoffs')
+        )
+        SELECT joueur_id,
+               coalesce(sum(greatest(0, total - 20)) FILTER (phase = 'saison' AND matchs >= 40), 0)
+               + coalesce(sum(matchs * greatest(0, total - 10)) FILTER (phase = 'playoffs'), 0) / 100
+               + 2 * greatest(0, coalesce(max(total) FILTER (phase = 'saison' AND matchs >= 40), 0) - 25)
+        FROM s GROUP BY 1
+        """,
+        [DERNIERE_SAISON],
+    ).fetchall())
+
+
+def _niveaux(con, joueurs: dict[int, list], connus: set[int]) -> dict[str, set[int]]:
+    """Trois niveaux sans joueur en commun : les stars, les autres joueurs connus, puis le reste."""
+    par_nom = {joueurs[i][1]: i for i in connus}
+    absents = [nom for nom in AUSSI_STARS if nom not in par_nom]
+    assert not absents, f"AUSSI_STARS : noms absents des joueurs connus : {absents}"
+    derniere = dict(con.execute("SELECT joueur_id, derniere_saison FROM joueurs").fetchall())
+    note = _notoriete(con)
+    stars = {par_nom[nom] for nom in AUSSI_STARS} | {
+        i for i in connus if note[i] >= (NOTE_STAR_RECENTE if derniere[i] >= DERNIERE_SAISON else NOTE_STAR)
+    }
+    return {"rookie": stars, "confirme": connus - stars, "veteran": set(joueurs) - connus}
+
+
+def _calendriers(ancien: dict, possibles: dict, joueur, replanifier: bool, jeu: str, autre_jeu: dict) -> dict:
+    """Les calendriers d'un jeu, par groupe et par niveau. `possibles` et `ancien` ont la même forme.
+
+    Un même joueur ne tombe pas dans deux calendriers à moins d'une semaine d'écart, les deux jeux compris.
+    """
+    calendriers = {}
+    for choix, reponses in possibles.items():
+        planifies = ancien.get(choix, [])
+        permis = set(reponses)
+        # Un jour à venir dont le joueur a changé de groupe ou de niveau est replanifié, avec la suite.
+        n = next((n for n, c in enumerate(planifies) if n >= _jour() and c not in permis), len(planifies))
+        ancien = ancien | {choix: planifies[: _jour() if replanifier else n]}
+    for choix, reponses in possibles.items():
+        autres = [[joueur(c) for c in p] for k, p in (ancien | calendriers).items() if k != choix]
+        calendriers[choix] = _planifier(
+            ancien[choix], reponses, f"extrapass-calendrier-{jeu}-{'-'.join(choix)}-v3", joueur,
+            autres=autres + list(autre_jeu.values()),
+        )
+    return calendriers
+
+
+def _lire(ancien: dict, reponse=lambda c: c) -> dict:
+    return {
+        (groupe, niveau): [reponse(c) for c in jours]
+        for groupe, niveaux in ancien.get("programmes", {}).items() for niveau, jours in niveaux.items()
+    }
+
+
+def _ecrire(calendriers: dict, groupes: dict, niveaux: dict, reponse=lambda c: c) -> str:
+    """Les groupes, les niveaux et les calendriers, en JSON (le niveau vétéran est tout le reste)."""
+    programmes: dict = {}
+    for (groupe, niveau), jours in calendriers.items():
+        programmes.setdefault(groupe, {})[niveau] = [reponse(c) for c in jours]
+    lignes = {**{g: sorted(ids) for g, ids in groupes.items()},
+              "niveaux": {n: sorted(niveaux[n]) for n in ("rookie", "confirme")}, "programmes": programmes}
+    return "".join(f' "{cle}": {json.dumps(v, separators=(",", ":"))},\n' for cle, v in lignes.items())
 
 
 def age_au_premier_fevrier(naissance, saison: str) -> int:
@@ -259,24 +357,39 @@ def construire(replanifier: bool = False):
         [DERNIERE_SAISON] + ids,
     ).fetchall()
     connus = _connus(con, joueurs, profils)
+    groupes = _groupes(con, joueurs)
+    niveaux = _niveaux(con, joueurs, connus)
     con.close()
 
-    # Le défi du jour prend les saisons marquantes du joueur (15 points ou plus), ou toutes s'il n'en a pas.
+    # La réponse du Profil est une saison marquante du joueur (15 points ou plus), ou n'importe laquelle s'il n'en a pas.
     def cle(p):
         return f"{p[0]}:{p[1]}"
 
-    marquantes = [p for p in profils if p[0] in connus and p[5] >= POINTS_VEDETTE]
+    marquantes = [p for p in profils if p[5] >= POINTS_VEDETTE]
     avec_marquantes = {p[0] for p in marquantes}
-    possibles = marquantes + [p for p in profils if p[0] in connus - avec_marquantes]
+    possibles = marquantes + [p for p in profils if p[0] not in avec_marquantes]
 
     ancien = json.loads(SORTIE.read_text()) if SORTIE.exists() else {}
-    deja = [cle(ancien["profils"][i]) for i in ancien.get("programme", [])]
-    if replanifier:
-        deja = deja[: _jour()]
     index_profil = {cle(p): i for i, p in enumerate(profils)}
-    assert all(c in index_profil for c in deja), "une réponse déjà planifiée manque dans la base"
-    programme = _planifier(
-        deja, [cle(p) for p in possibles], "extrapass-calendrier-profil-v2", lambda c: int(c.split(":")[0])
+    choix = {
+        (groupe, niveau): membres & ids
+        for niveau, ids in niveaux.items() for groupe, membres in {"tous": set(joueurs), **groupes}.items()
+    }
+    ancien_profil = _lire(ancien, lambda i: cle(ancien["profils"][i]))
+    ancien_portrait = _lire(json.loads(PORTRAIT.read_text()) if PORTRAIT.exists() else {})
+    assert all(c in index_profil for p in ancien_profil.values() for c in p), "une réponse déjà planifiée manque dans la base"
+    assert all(i in joueurs for p in ancien_portrait.values() for i in p), "un joueur déjà planifié manque dans la base"
+
+    def joueur_de(c: str) -> int:
+        return int(c.split(":")[0])
+
+    calendriers_profil = _calendriers(
+        ancien_profil, {k: [cle(p) for p in possibles if p[0] in ids] for k, ids in choix.items()},
+        joueur_de, replanifier, "profil", {k: p[: _jour()] if replanifier else p for k, p in ancien_portrait.items()},
+    )
+    calendriers_portrait = _calendriers(
+        ancien_portrait, {k: sorted(ids) for k, ids in choix.items()}, lambda i: i, replanifier, "portrait",
+        {k: [joueur_de(c) for c in p] for k, p in calendriers_profil.items()},
     )
 
     liste_joueurs = sorted(joueurs.values(), key=lambda j: normaliser(j[1]))
@@ -291,12 +404,14 @@ def construire(replanifier: bool = False):
     texte = "{\n"
     texte += f' "source": {json.dumps(f"Base NBA locale (box scores officiels NBA.com). Saison régulière {PREMIERE_SAISON} à {DERNIERE_SAISON}.", ensure_ascii=False)},\n'
     texte += f' "date_debut": {json.dumps(DATE_DEBUT)},\n'
-    texte += f' "programme": {json.dumps([index_profil[c] for c in programme], separators=(",", ":"))},\n'
+    texte += _ecrire(calendriers_profil, groupes, niveaux, index_profil.get)
     texte += ' "joueurs": [\n' + ",\n".join("  " + json.dumps(j, ensure_ascii=False, separators=(",", ":")) for j in liste_joueurs) + "\n ],\n"
     texte += ' "profils": [\n' + ",\n".join("  " + json.dumps(p, ensure_ascii=False, separators=(",", ":")) for p in profils) + "\n ]\n"
     texte += "}\n"
     SORTIE.write_text(texte)
-    print(f"jeu : {len(profils)} profils, dont {len(possibles)} pour le défi du jour, {len(liste_joueurs)} joueurs, dont {len(connus)} connus, {SORTIE.stat().st_size / 1024:.0f} Ko -> {SORTIE.relative_to(RACINE)}")
+    print(f"jeu : {len(profils)} profils, dont {len(possibles)} possibles, {len(liste_joueurs)} joueurs, dont {len(connus)} connus, {SORTIE.stat().st_size / 1024:.0f} Ko -> {SORTIE.relative_to(RACINE)}")
+
+    print("  " + ", ".join(f"{g} {n} : {len(ids)}" for (g, n), ids in choix.items()))
 
     # --- Le Portrait : un joueur du pool, sa dernière saison régulière et ses attributs ---
     portraits: list[list] = []
@@ -326,17 +441,7 @@ def construire(replanifier: bool = False):
 
     # Par ordre alphabétique : l'ordre du fichier ne doit rien dire du calendrier.
     portraits.sort(key=lambda p: normaliser(p[1]))
-    par_id = {p[0]: p for p in portraits}
-    ancien_portrait = json.loads(PORTRAIT.read_text()) if PORTRAIT.exists() else {}
-    deja_portrait = ancien_portrait.get("programme", [])
-    if replanifier:
-        deja_portrait = deja_portrait[: _jour()]
-    assert all(i in par_id for i in deja_portrait), "un joueur déjà planifié manque dans la base"
-    programme_portrait = _planifier(
-        deja_portrait, [i for i in par_id if i in connus], "extrapass-calendrier-portrait-v2",
-        autre_jeu=[int(c.split(":")[0]) for c in programme],
-    )
-
+    assert {p[0] for p in portraits} >= {i for p in calendriers_portrait.values() for i in p}, "un joueur planifié n'a pas de portrait"
     assert len({p[0] for p in portraits}) == len(portraits), "portrait en double"
     assert set(p[0] for p in portraits) <= set(joueurs), "portrait sans joueur"
     assert len({cle_recherche(p[1]) for p in portraits}) == len(portraits), "noms confondus par la recherche"
@@ -347,7 +452,7 @@ def construire(replanifier: bool = False):
     texte_portrait = "{\n"
     texte_portrait += f' "source": {json.dumps("Base NBA locale (box scores et référentiels NBA.com). Saisons régulières jusqu’à " + DERNIERE_SAISON + ".", ensure_ascii=False)},\n'
     texte_portrait += f' "date_debut": {json.dumps(DATE_DEBUT)},\n'
-    texte_portrait += f' "programme": {json.dumps(programme_portrait, ensure_ascii=False, separators=(",", ":"))},\n'
+    texte_portrait += _ecrire(calendriers_portrait, groupes, niveaux)
     texte_portrait += ' "joueurs": [\n' + ",\n".join("  " + json.dumps(p, ensure_ascii=False, separators=(",", ":")) for p in portraits) + "\n ]\n"
     texte_portrait += "}\n"
     PORTRAIT.write_text(texte_portrait)
