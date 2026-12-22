@@ -7,13 +7,131 @@ export type Draft = [number, number, number] | null;
 export type Joueur = [number, string, string, number, string, string, string, Draft, string, string[]];
 // [joueur_id, saison, sigles, noms_equipes, matchs, pts, reb, pd, ts, interieur, mi_distance, trois]
 export type Profil = [number, string, string, string, number, number, number, number, number, number, number, number];
-export interface Donnees {
-  source: string;
+// Les deux choix du joueur, communs aux deux jeux : quel groupe chercher, et à quel niveau.
+export const GROUPES = ['tous', 'actifs', 'anciens'] as const;
+export type Groupe = (typeof GROUPES)[number];
+export const NIVEAUX = ['rookie', 'confirme', 'veteran'] as const; // du plus connu au moins connu
+export type Niveau = (typeof NIVEAUX)[number];
+export interface Choix {
+  groupe: Groupe;
+  niveau: Niveau;
+}
+export const CHOIX_DEFAUT: Choix = { groupe: 'tous', niveau: 'rookie' };
+
+// Un joueur absent des deux groupes (blessé, sans club…) n'est la réponse que dans « tous ».
+// Un joueur absent des deux niveaux listés est au niveau vétéran.
+export interface Calendriers {
   date_debut: string;
-  programme: number[]; // index du profil de chaque jour, à partir de date_debut
+  actifs: number[]; // identifiants des joueurs
+  anciens: number[];
+  niveaux: { rookie: number[]; confirme: number[] };
+  programmes: Record<Groupe, Record<Niveau, number[]>>; // réponse de chaque jour, à partir de date_debut
+}
+export interface Donnees extends Calendriers {
+  source: string; // ici, les calendriers donnent l'index d'un profil
   joueurs: Joueur[];
   profils: Profil[];
 }
+
+export const TEXTES_CHOIX = {
+  fr: {
+    groupe: 'Joueurs',
+    groupes: { tous: 'Tous', actifs: 'En activité', anciens: 'Anciens' },
+    niveau: 'Niveau',
+    niveaux: { rookie: 'Rookie', confirme: 'Confirmé', veteran: 'Vétéran' },
+    partage: { tous: '', actifs: 'Joueurs en activité', anciens: 'Anciens joueurs' },
+    etapes: [
+      'Choisis tes joueurs : tous, en activité ou anciens.',
+      'Choisis ton niveau. Rookie : les stars. Confirmé : des joueurs connus. Vétéran : les moins connus. Chaque combinaison a son défi du jour.',
+    ],
+    note: '« En activité » : les joueurs déjà vus en NBA cette saison. « Anciens » : ceux qui n’ont joué ni cette saison, ni la précédente. Le niveau dépend des statistiques en carrière, complétées par une liste tenue à la main.',
+  },
+  en: {
+    groupe: 'Players',
+    groupes: { tous: 'All', actifs: 'Active', anciens: 'Former' },
+    niveau: 'Level',
+    niveaux: { rookie: 'Rookie', confirme: 'Pro', veteran: 'Veteran' },
+    partage: { tous: '', actifs: 'Active players', anciens: 'Former players' },
+    etapes: [
+      'Choose your players: all, active or former.',
+      'Choose your level. Rookie: the stars. Pro: well-known players. Veteran: the least known. Every combination has its own daily challenge.',
+    ],
+    note: '“Active” means players who have appeared in the NBA this season. “Former” means those who played neither this season nor the last one. Levels are based on career stats, plus a hand-kept list.',
+  },
+} as const;
+
+// « Joueurs en activité · Vétéran » : dans le résultat partagé et le titre des statistiques.
+export const nomChoix = (lang: Lang, { groupe, niveau }: Choix) => {
+  const t = TEXTES_CHOIX[lang];
+  return [t.partage[groupe], t.niveaux[niveau]].filter(Boolean).join(' · ');
+};
+
+export const calendrier = (donnees: Calendriers, { groupe, niveau }: Choix) => donnees.programmes[groupe][niveau];
+
+// Tirage de l'entraînement : ce joueur peut-il être la réponse ?
+export const selonChoix = (donnees: Calendriers, { groupe, niveau }: Choix) => {
+  const membres = groupe === 'tous' ? null : new Set(donnees[groupe]);
+  const rookie = new Set(donnees.niveaux.rookie);
+  const confirme = new Set(donnees.niveaux.confirme);
+  const niveauDe = (id: number): Niveau => (rookie.has(id) ? 'rookie' : confirme.has(id) ? 'confirme' : 'veteran');
+  return (id: number) => (!membres || membres.has(id)) && niveauDe(id) === niveau;
+};
+
+// Recherche : on n'écarte que l'autre groupe, pour qu'un joueur blessé reste proposable partout.
+// Le niveau n'y change rien : la liste ne doit pas dire qui est une star.
+export const proposables = <T extends { id: number }>(donnees: Calendriers, { groupe }: Choix, joueurs: T[]) => {
+  if (groupe === 'tous') return joueurs;
+  const ecartes = new Set(donnees[groupe === 'actifs' ? 'anciens' : 'actifs']);
+  return joueurs.filter((j) => !ecartes.has(j.id));
+};
+
+const estDefaut = (c: Choix) => c.groupe === CHOIX_DEFAUT.groupe && c.niveau === CHOIX_DEFAUT.niveau;
+
+// Le choix par défaut garde les clés d'avant les choix : les parties et les séries en cours ne sont pas perdues.
+export const cleChoix = (jeu: 'profil' | 'portrait', choix: Choix, suite: string | number) =>
+  `extrapass:${jeu}:${estDefaut(choix) ? '' : `${choix.groupe}-${choix.niveau}:`}${suite}`;
+
+// Ancre du lien partagé, comme #actifs-veteran.
+export const ancreChoix = (choix: Choix) => (estDefaut(choix) ? '' : `#${choix.groupe}-${choix.niveau}`);
+
+// Le choix est retenu et partagé par les deux jeux. Celui d'un lien partagé passe avant.
+const CLE_CHOIX = 'extrapass:choix';
+const lireChoix = (): Choix => {
+  const lire = (texte: string | null): Choix | null => {
+    const [g, n] = (texte ?? '').split('-');
+    const groupe = GROUPES.find((x) => x === g);
+    const niveau = NIVEAUX.find((x) => x === n);
+    return groupe && niveau ? { groupe, niveau } : null;
+  };
+  const ancre = lire(location.hash.slice(1));
+  if (ancre) return ancre;
+  try {
+    return lire(localStorage.getItem(CLE_CHOIX)) ?? CHOIX_DEFAUT;
+  } catch {
+    return CHOIX_DEFAUT;
+  }
+};
+
+// Coche les bons boutons, prévient à chaque changement et renvoie le choix de départ.
+export const brancherChoix = (racine: HTMLElement, changer: (choix: Choix) => void): Choix => {
+  const depart = lireChoix();
+  const choix = { ...depart };
+  for (const bouton of racine.querySelectorAll<HTMLInputElement>('.choix input')) {
+    bouton.checked = bouton.value === choix.groupe || bouton.value === choix.niveau;
+    bouton.addEventListener('change', () => {
+      if (bouton.name === 'groupe') choix.groupe = bouton.value as Groupe;
+      else choix.niveau = bouton.value as Niveau;
+      try {
+        localStorage.setItem(CLE_CHOIX, `${choix.groupe}-${choix.niveau}`);
+      } catch {
+        // mode privé ou stockage plein : le choix vaut pour cette visite
+      }
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+      changer({ ...choix });
+    });
+  }
+  return depart;
+};
 
 export const NB_INDICES = 6; // et autant d'essais : une erreur ouvre l'indice suivant
 
@@ -332,9 +450,9 @@ export const TEXTES = {
       'Raté ? L’indice suivant s’ouvre. Pas d’idée ? Passe : ça l’ouvre aussi.',
       'Tu as six essais, un par indice. Ton score est le nombre d’indices ouverts quand tu trouves.',
       'Après le sixième essai, la solution et la fiche du joueur s’affichent.',
-      'Un nouveau profil chaque jour à minuit, heure de Paris. Le même pour tout le monde, en français comme en anglais.',
+      'De nouveaux profils chaque jour à minuit, heure de Paris. Les mêmes pour tout le monde, en français comme en anglais.',
     ],
-    note: 'Le défi du jour ne retient que des joueurs connus. L’entraînement pioche dans tous les profils de la base NBA d’Extra Pass : saison régulière depuis 1997-98, au moins 50 matchs et 25 minutes par match. Les pourcentages de tir sont arrondis.',
+    note: 'Les profils viennent de la base NBA d’Extra Pass : saison régulière depuis 1997-98, au moins 50 matchs et 25 minutes par match. Les pourcentages de tir sont arrondis.',
     liensTitre: 'Pour aller plus loin',
     lienTS: 'Comprendre le True Shooting (TS%)',
     lienMiDistance: 'Pourquoi le tir à mi-distance a presque disparu',
@@ -386,8 +504,8 @@ export const TEXTES = {
     autreJeuDuJour: 'Jouer au Portrait du jour',
     prochain: (temps: string) => `Prochain profil dans ${temps}, à minuit heure de Paris.`,
     nouveauDefi: 'Un nouveau profil est arrivé. Joue-le.',
-    partage: (numero: number | null, score: string, carres: string, url: string) =>
-      `Extra Pass · ${numero === null ? 'Entraînement — Le Profil' : `Le Profil n° ${numero}`} · ${score}\n${carres}\n${url}`,
+    partage: (numero: number | null, choix: string, score: string, carres: string, url: string) =>
+      `Extra Pass · ${numero === null ? 'Entraînement — Le Profil' : `Le Profil n° ${numero}`} · ${choix} · ${score}\n${carres}\n${url}`,
     ariaListe: 'Suggestions de joueurs',
   },
   en: {
@@ -400,9 +518,9 @@ export const TEXTES = {
       'Wrong? The next clue opens. No idea? Pass: that opens it too.',
       'You get six guesses, one per clue. Your score is the number of clues open when you find him.',
       'After the sixth guess, you see the answer and the player’s card.',
-      'A new profile every day at midnight, Paris time. The same for everyone, in English and in French.',
+      'New profiles every day at midnight, Paris time. The same for everyone, in English and in French.',
     ],
-    note: 'The daily challenge sticks to well-known players. Practice draws from every profile in Extra Pass’s NBA database: regular season from 1997-98, at least 50 games and 25 minutes per game. Shot percentages are rounded.',
+    note: 'Profiles come from Extra Pass’s NBA database: regular season from 1997-98, at least 50 games and 25 minutes per game. Shot percentages are rounded.',
     liensTitre: 'Go deeper',
     lienTS: 'Understand True Shooting (TS%)',
     lienMiDistance: 'Why the midrange shot has nearly vanished',
@@ -454,8 +572,8 @@ export const TEXTES = {
     autreJeuDuJour: 'Play today’s Portrait',
     prochain: (temps: string) => `Next profile in ${temps}, at midnight Paris time.`,
     nouveauDefi: 'A new profile is out. Play it.',
-    partage: (numero: number | null, score: string, carres: string, url: string) =>
-      `Extra Pass · ${numero === null ? 'Practice — The Stat Sheet' : `The Stat Sheet #${numero}`} · ${score}\n${carres}\n${url}`,
+    partage: (numero: number | null, choix: string, score: string, carres: string, url: string) =>
+      `Extra Pass · ${numero === null ? 'Practice — The Stat Sheet' : `The Stat Sheet #${numero}`} · ${choix} · ${score}\n${carres}\n${url}`,
     ariaListe: 'Player suggestions',
   },
 } as const;
@@ -510,8 +628,6 @@ export interface Stats {
   parIndices: number[]; // 6 entrées : index 0 = victoire avec 1 indice ouvert
 }
 
-export const CLE_STATS = 'extrapass:profil:stats';
-
 export const statsVides = (): Stats => ({
   parties: 0,
   gagnees: 0,
@@ -522,9 +638,9 @@ export const statsVides = (): Stats => ({
   parIndices: Array.from({ length: NB_INDICES }, () => 0),
 });
 
-export const lireStats = (): Stats => {
+export const lireStats = (cle: string): Stats => {
   try {
-    const brut = localStorage.getItem(CLE_STATS);
+    const brut = localStorage.getItem(cle);
     if (!brut) return statsVides();
     const s = JSON.parse(brut) as Partial<Stats>;
     const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
@@ -544,9 +660,9 @@ export const lireStats = (): Stats => {
   }
 };
 
-export const ecrireStats = (stats: Stats) => {
+export const ecrireStats = (cle: string, stats: Stats) => {
   try {
-    localStorage.setItem(CLE_STATS, JSON.stringify(stats));
+    localStorage.setItem(cle, JSON.stringify(stats));
   } catch {
     // mode privé ou stockage plein : les stats ne sont simplement pas conservées
   }

@@ -1,7 +1,7 @@
 // Le Portrait : logique pure de la grille quotidienne (utilisée dans le navigateur et pour les textes au build).
 // Les données viennent de src/data/portrait.json, généré par `python -m nba jeu` depuis la base locale.
 import { nombre, type Lang } from './format';
-import { draft, pays, poste, taille, type Draft } from './profil';
+import { draft, pays, poste, taille, type Calendriers, type Draft } from './profil';
 
 // [id, nom, poste, taille_cm, taille_pieds, pays, universite, draft,
 //  premiere_saison, derniere_saison, age, maillot, equipes, noms_equipes]
@@ -10,10 +10,8 @@ export type JoueurPortrait = [
   number, string | null, string[], string[],
 ];
 
-export interface DonneesPortrait {
-  source: string;
-  date_debut: string;
-  programme: number[]; // identifiant du joueur de chaque jour, à partir de date_debut
+export interface DonneesPortrait extends Calendriers {
+  source: string; // ici, les calendriers donnent l'identifiant d'un joueur
   joueurs: JoueurPortrait[];
 }
 
@@ -53,15 +51,15 @@ export const ENTETES: Record<Lang, Record<Entete, string>> = {
   },
 };
 
-// exact = vert, partiel = orange, faux = gris-bleu, plus/moins = gris-bleu avec une flèche,
+// exact = vert, partiel = orange, faux = gris-bleu, plus/moins = bleu clair avec une pastille + ou − et un mot,
 // indisponible = case blanche en pointillés, quand la base ne renseigne pas un maillot.
 export type Issue = 'exact' | 'partiel' | 'faux' | 'plus' | 'moins' | 'indisponible';
 
 export const SIGNES: Record<Issue, string> = {
   exact: '✓',
   partiel: '≈',
-  plus: '↑',
-  moins: '↓',
+  plus: '+',
+  moins: '−',
   faux: '✗',
   indisponible: '—',
 };
@@ -77,11 +75,29 @@ export const DESCRIPTIONS: Record<Lang, Record<Issue, string>> = {
   },
 };
 
+// Le sens d'une valeur ordonnée, avec le mot qui va à sa colonne : la réponse est… que la proposition.
+const SENS: Record<Lang, Partial<Record<Colonne, { plus: string; moins: string }>>> = {
+  fr: {
+    taille: { plus: 'plus grand', moins: 'plus petit' },
+    draft: { plus: 'plus tard', moins: 'plus tôt' },
+    premiere: { plus: 'plus tard', moins: 'plus tôt' },
+    derniere: { plus: 'plus tard', moins: 'plus tôt' },
+    age: { plus: 'plus âgé', moins: 'plus jeune' },
+  },
+  en: {
+    taille: { plus: 'taller', moins: 'shorter' },
+    draft: { plus: 'later', moins: 'earlier' },
+    premiere: { plus: 'later', moins: 'earlier' },
+    derniere: { plus: 'later', moins: 'earlier' },
+    age: { plus: 'older', moins: 'younger' },
+  },
+};
+
 const CLASSE: Record<Issue, string> = {
   exact: 'vert',
   partiel: 'orange',
-  plus: 'faux',
-  moins: 'faux',
+  plus: 'sens plus',
+  moins: 'sens moins',
   faux: 'faux',
   indisponible: 'absent',
 };
@@ -101,7 +117,7 @@ export const comparerEnsembles = (cible: Iterable<string>, essai: Iterable<strin
   return communs > 0 ? 'partiel' : 'faux';
 };
 
-// 'plus' veut dire que la réponse est plus haute que la proposition (flèche vers le haut).
+// 'plus' veut dire que la réponse est plus haute que la proposition (pastille +).
 export const comparerNombre = (cible: number, essai: number): Issue =>
   cible === essai ? 'exact' : cible > essai ? 'plus' : 'moins';
 
@@ -167,6 +183,7 @@ export interface Case {
   titre: string; // texte complet au survol (noms des équipes)
   issue: Issue;
   signe: string;
+  sens: string; // « plus grand », « plus tôt »… ou vide
   description: string;
 }
 
@@ -179,6 +196,7 @@ export const cases = (lang: Lang, cible: JoueurPortrait, essai: JoueurPortrait):
       titre: colonne === 'equipes' ? essai[13].join(' / ') : '',
       issue,
       signe: SIGNES[issue],
+      sens: issue === 'plus' || issue === 'moins' ? (SENS[lang][colonne]?.[issue] ?? DESCRIPTIONS[lang][issue]) : '',
       description: DESCRIPTIONS[lang][issue],
     };
   });
@@ -224,23 +242,23 @@ export const TEXTES = {
   fr: {
     titre: 'Le Portrait',
     chapo:
-      'Un joueur caché et une grille d’attributs. Chaque nom proposé colore une ligne : vert quand c’est exact, orange quand c’est partiel, flèche quand la réponse est plus haut ou plus bas.',
+      'Un joueur caché et une grille d’attributs. Chaque nom proposé colore une ligne : vert quand c’est exact, orange quand c’est partiel, + ou − quand la réponse est au-dessus ou en dessous.',
     commentTitre: 'Comment jouer',
     etapes: [
       'Cherche un joueur par son nom complet et propose-le.',
       'Chaque proposition ajoute une ligne : vert quand c’est exact, orange quand c’est partiel (poste ou équipe en commun), gris-bleu sinon.',
-      'Une flèche signifie que la réponse est plus haute (↑) ou plus basse (↓) que ta proposition.',
+      'Le + et le − te disent où chercher. « + plus grand » sous la taille : le joueur caché est plus grand que ta proposition.',
       'Tu peux proposer autant de joueurs que tu veux. Tu gagnes en trouvant le joueur caché.',
-      'Un nouveau portrait chaque jour à minuit, heure de Paris. Le même pour tout le monde, en français comme en anglais.',
+      'De nouveaux portraits chaque jour à minuit, heure de Paris. Les mêmes pour tout le monde, en français comme en anglais.',
     ],
-    note: 'Le défi du jour ne retient que des joueurs connus ; l’entraînement pioche parmi tous. Les attributs viennent de la base NBA locale d’Extra Pass : poste, taille, pays, université, draft, première et dernière saisons du joueur en saison régulière. L’âge est celui au 1er février de sa dernière saison.',
+    note: 'Les attributs viennent de la base NBA locale d’Extra Pass : poste, taille, pays, université, draft, première et dernière saisons du joueur en saison régulière. L’âge est celui au 1er février de sa dernière saison.',
     autreJeuTitre: 'Autre jeu',
     autreJeu: 'Le Profil : un joueur et une saison cachés, six indices statistiques',
     liensTitre: 'Pour aller plus loin',
     lienTS: 'Comprendre le True Shooting (TS%)',
     lienMiDistance: 'Pourquoi le tir à mi-distance a presque disparu',
     vide: 'Tape un premier nom pour remplir la grille.',
-    legende: 'Vert : exact · Orange : partiel · Gris-bleu : faux, avec une flèche si la réponse est plus haut ou plus bas · Tiret en pointillés : donnée non renseignée.',
+    legende: 'Vert : exact · Orange : partiel · Gris-bleu : faux · Bleu clair : la réponse est au-dessus (+) ou en dessous (−) · Tiret en pointillés : donnée non renseignée.',
     placeholders: 'Tape le nom d’un joueur…',
     proposer: 'Proposer',
     essais: (n: number) => `Essais : ${n}`,
@@ -268,8 +286,8 @@ export const TEXTES = {
       fin === 'gagne'
         ? `trouvé en ${n} essai${n === 1 ? '' : 's'}`
         : `solution affichée${n > 0 ? ` · ${n} essai${n === 1 ? '' : 's'}` : ''}`,
-    partage: (numero: number | null, grille: string, resume: string, url: string) =>
-      [`Extra Pass · ${numero === null ? 'Entraînement — Le Portrait' : `Le Portrait n° ${numero}`}`, grille, resume, url].filter(Boolean).join('\n'),
+    partage: (numero: number | null, choix: string, grille: string, resume: string, url: string) =>
+      [`Extra Pass · ${numero === null ? 'Entraînement — Le Portrait' : `Le Portrait n° ${numero}`} · ${choix}`, grille, resume, url].filter(Boolean).join('\n'),
     ariaListe: 'Suggestions de joueurs',
     ariaEtat: 'Résultat de la proposition',
     ariaGrille: 'Grille des propositions',
@@ -279,23 +297,23 @@ export const TEXTES = {
   en: {
     titre: 'The Portrait',
     chapo:
-      'A hidden player and a grid of attributes. Every name you guess colors a row: green when exact, orange when partial, an arrow when the answer is higher or lower.',
+      'A hidden player and a grid of attributes. Every name you guess colors a row: green when exact, orange when partial, + or − when the answer is above or below.',
     commentTitre: 'How to play',
     etapes: [
       'Search for a player by full name and guess.',
       'Each guess adds a row: green when exact, orange when partial (a shared position or team), blue-gray otherwise.',
-      'An arrow means the answer is higher (↑) or lower (↓) than your guess.',
+      'The + and − tell you where to look. “+ taller” under height: the hidden player is taller than your guess.',
       'You can guess as many players as you want. Find the hidden player to win.',
-      'A new portrait every day at midnight, Paris time. The same for everyone, in English and in French.',
+      'New portraits every day at midnight, Paris time. The same for everyone, in English and in French.',
     ],
-    note: 'The daily challenge sticks to well-known players; practice draws from everyone. Attributes come from Extra Pass’s local NBA database: position, height, country, college, draft, and the player’s first and last regular seasons. Age is as of February 1 of the last season.',
+    note: 'Attributes come from Extra Pass’s local NBA database: position, height, country, college, draft, and the player’s first and last regular seasons. Age is as of February 1 of the last season.',
     autreJeuTitre: 'Another game',
     autreJeu: 'The Stat Sheet: a hidden player and season, six stat clues',
     liensTitre: 'Go deeper',
     lienTS: 'Understand True Shooting (TS%)',
     lienMiDistance: 'Why the midrange shot has nearly vanished',
     vide: 'Type a first name to fill the grid.',
-    legende: 'Green: exact · Orange: partial · Blue-gray: wrong, with an arrow when the answer is higher or lower · Dashed box: data unavailable.',
+    legende: 'Green: exact · Orange: partial · Blue-gray: wrong · Light blue: the answer is above (+) or below (−) · Dashed box: data unavailable.',
     placeholders: 'Type a player’s name…',
     proposer: 'Guess',
     essais: (n: number) => `Guesses: ${n}`,
@@ -323,8 +341,8 @@ export const TEXTES = {
       fin === 'gagne'
         ? `found in ${n} guess${n === 1 ? '' : 'es'}`
         : `answer revealed${n > 0 ? ` · ${n} guess${n === 1 ? '' : 'es'}` : ''}`,
-    partage: (numero: number | null, grille: string, resume: string, url: string) =>
-      [`Extra Pass · ${numero === null ? 'Practice — The Portrait' : `The Portrait #${numero}`}`, grille, resume, url].filter(Boolean).join('\n'),
+    partage: (numero: number | null, choix: string, grille: string, resume: string, url: string) =>
+      [`Extra Pass · ${numero === null ? 'Practice — The Portrait' : `The Portrait #${numero}`} · ${choix}`, grille, resume, url].filter(Boolean).join('\n'),
     ariaListe: 'Player suggestions',
     ariaEtat: 'Guess result',
     ariaGrille: 'Guess grid',

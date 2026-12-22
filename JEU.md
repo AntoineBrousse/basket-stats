@@ -8,11 +8,37 @@ Un joueur **et une saison** cachés. Six indices, du plus statistique au plus é
 - Deuxième mode, français : `/fr/jeu/portrait/`
 - Pistes de nouveaux modes (inspirées de LoLdle) : `JEU-PISTES.md`
 
-Les deux modes proposent aussi un **entraînement illimité** : les réponses sont tirées au hasard parmi tous les joueurs, alors que le défi du jour ne retient que des joueurs connus. L’entraînement ne modifie ni l’état du défi du jour, ni les statistiques locales. Recharger la page ramène au défi du jour.
+Les deux modes proposent aussi un **entraînement illimité** : les réponses sont tirées au hasard parmi les joueurs du groupe et du niveau choisis. L’entraînement ne modifie ni l’état du défi du jour, ni les statistiques locales. Recharger la page ramène au défi du jour.
+
+## Les deux choix : les joueurs et le niveau
+
+Deux sélecteurs communs aux deux jeux (`ChoixJoueurs.astro`) fixent les réponses possibles, dans le défi du jour comme en entraînement. Par défaut : « Tous » et « Rookie ».
+
+**Les joueurs** (`_groupes` dans `jeu.py`) :
+
+- **En activité** : le joueur est apparu en NBA depuis le début de la saison la plus récente de la base. **Anciens** : il n’a joué ni cette saison, ni la dernière saison complète. Les autres (blessés, sans club, tout juste retraités) ne sont la réponse que dans « Tous », car la base ne permet pas de trancher. On peut quand même les proposer partout.
+
+**Le niveau** (`_niveaux`), du plus connu au moins connu, sans joueur en commun :
+
+- **Rookie** : les stars. Une note de notoriété (`_notoriete` : grosses saisons, playoffs, meilleure saison) d’au moins 90, ou 40 si le joueur a joué lors de la dernière saison complète ou depuis. La liste `AUSSI_STARS`, tenue à la main, ajoute ceux que les chiffres ratent (Rodman, Yao Ming, Ginobili…).
+- **Confirmé** (« Pro » en anglais) : les autres joueurs connus (voir plus bas).
+- **Vétéran** : tous les autres.
+
+| Au 22 décembre 2026 | Rookie | Confirmé | Vétéran | Total |
+|---|---|---|---|---|
+| Tous | 170 | 291 | 457 | 918 |
+| En activité | 77 | 83 | 72 | 232 |
+| Anciens | 84 | 194 | 369 | 647 |
+
+- Chaque combinaison a son calendrier (`programmes[groupe][niveau]`), soit neuf défis par jour et par jeu. Un même joueur ne tombe pas dans deux d’entre eux à moins d’une semaine d’écart.
+- Chaque combinaison a sa sauvegarde et ses statistiques : `extrapass:profil:actifs-veteran:<numéro>`, `extrapass:profil:actifs-veteran:stats`… Le choix par défaut garde les clés d’avant.
+- La recherche écarte les joueurs de l’autre groupe, mais ne tient pas compte du niveau : la liste ne doit pas dire qui est une star.
+- Le choix est retenu sous `extrapass:choix`. Le résultat partagé le nomme et son lien l’ouvre (`#actifs-veteran`).
+- Les groupes et les niveaux sont figés à la génération. Relancer `nba jeu` après `nba maj` les rafraîchit.
 
 ## Le deuxième mode : Le Portrait / The Portrait
 
-Un joueur caché, des propositions illimitées et une ligne de feedback par nom proposé. La grille compare dix attributs : poste, taille, pays, université, année de draft, première et dernière saisons, âge, maillot et équipe(s) de la dernière saison régulière. Les comparaisons exactes sont vertes, les correspondances partielles (poste ou équipes en commun) orange, et les autres gris-bleu, avec une flèche pour les valeurs ordonnées. Un maillot absent de la base s’affiche en pointillés avec un tiret, jamais comme une correspondance.
+Un joueur caché, des propositions illimitées et une ligne de feedback par nom proposé. La grille compare dix attributs : poste, taille, pays, université, année de draft, première et dernière saisons, âge, maillot et équipe(s) de la dernière saison régulière. Les comparaisons exactes sont vertes, les correspondances partielles (poste ou équipes en commun) orange, et les autres gris-bleu. Pour les valeurs ordonnées, la case est bleu clair avec une pastille + ou − et un mot propre à la colonne (« plus grand », « plus tôt », « plus jeune ») qui décrit la réponse par rapport à la proposition. Un maillot absent de la base s’affiche en pointillés avec un tiret, jamais comme une correspondance.
 
 L’état de la partie est sauvegardé localement sous `extrapass:portrait:<numéro>`. Le bouton « Voir la solution » termine la partie, après confirmation ; la fiche de fin donne le portrait NBA.com et les attributs du joueur. Les deux langues partagent le même joueur et les mêmes données.
 
@@ -73,21 +99,21 @@ Au 22 décembre 2026 : **4 141 profils pour 918 joueurs**. L’entraînement pio
 
 Chaque profil contient : joueur, saison, sigles et noms des équipes, matchs, points, rebonds, passes, TS%, et la part des tirs par zone (3 points / mi-distance / intérieur, arrondis à l'entier). Les pourcentages sont recalculés à partir de `tirs_zones` pour que les trois parts fassent toujours 100 %.
 
-### Le défi du jour : des joueurs connus
+### Les joueurs connus
 
-Plus de la moitié des 918 joueurs n’ont jamais atteint 15 points de moyenne sur une saison. Le défi du jour des deux jeux ne retient donc que **461 joueurs connus** (`_connus` dans `jeu.py`) :
+Plus de la moitié des 918 joueurs n’ont jamais atteint 15 points de moyenne sur une saison. Les niveaux rookie et confirmé se partagent **461 joueurs connus** (`_connus` dans `jeu.py`) :
 
 - trois saisons à 15 points de moyenne ou plus, ou une seule si le joueur était encore actif lors de la dernière saison complète ;
 - ou huit saisons de titulaire (50 matchs et 25 minutes par match), comme Draymond Green ou Ben Wallace ;
 - ou un nom de la liste `AUSSI_CONNUS`, tenue à la main, pour ceux qui sont connus pour autre chose (Rodman, Horry, Caruso…).
 
-Pour Le Profil, la saison cachée est une saison à 15 points ou plus. Si le joueur n’en a pas dans la base du jeu, toutes ses saisons comptent. Cela donne 2 258 profils possibles.
+Dans le défi du jour du Profil, la saison cachée est une saison à 15 points ou plus. Si le joueur n’en a pas dans la base du jeu, toutes ses saisons comptent.
 
 ### Le calendrier
 
-- `programme`, dans chaque JSON, donne la réponse de chaque jour depuis `date_debut` : un index de profil pour Le Profil, un identifiant de joueur pour Le Portrait. C’est lui qui fait foi, pas l’ordre des joueurs dans le fichier.
+- `programmes`, dans chaque JSON, donne la réponse de chaque jour depuis `date_debut` : un index de profil pour Le Profil, un identifiant de joueur pour Le Portrait. C’est lui qui fait foi, pas l’ordre des joueurs dans le fichier.
 - `jeu.py` garde les jours déjà planifiés et complète jusqu’à un an d’avance. Une réponse ne revient qu’une fois toutes les autres passées. Un même joueur attend au moins 60 jours dans Le Profil, et ne tombe pas dans les deux jeux la même semaine.
-- `--replanifier` garde les jours déjà joués, aujourd’hui compris, et refait la suite. À utiliser après avoir changé les critères ou la liste `AUSSI_CONNUS`.
+- `--replanifier` garde les jours déjà joués, aujourd’hui compris, et refait la suite. À utiliser après avoir changé les critères ou les listes `AUSSI_CONNUS` et `AUSSI_STARS`.
 - Si une réponse planifiée n’existe plus dans la base, la régénération s’arrête avec une erreur au lieu de changer le calendrier en silence.
 - Les joueurs sont rangés par ordre alphabétique dans les deux fichiers, et les suggestions sont triées par `suggerer`. L’ordre affiché ne doit jamais suivre le calendrier : c’était le cas dans Le Portrait, et il suffisait de taper la première lettre du prénom pour voir la réponse en tête de liste.
 - `DATE_DEBUT = 2026-12-21` est le jour n° 1. Ne pas la modifier après publication.
@@ -121,7 +147,7 @@ Pour ce mode, la première saison, la dernière saison et les équipes sont calc
 - **Styles des éléments créés en JS en `:global()`.** Astro ajoute un attribut de portée aux éléments du gabarit ; ceux créés dynamiquement (indices, lignes de suggestions, essais) ne le reçoivent pas. Les sélecteurs concernés sont donc globaux dans `JeuProfil.astro`.
 - **Contrôles au build** : unicité des couples joueur-saison, somme des parts de tir égale à 100, noms de joueurs uniques (la recherche par nom doit être univoque), profils rattachés à un joueur.
 - **Le Portrait comme second mode** : sous 700 px, une carte par proposition (la plus récente en haut) à la place du tableau, navigation clavier des suggestions, feedback par couleur et par symbole, une case en pointillés pour les maillots absents, portrait CDN masqué si l’image ne charge pas. L’ordre quotidien et l’état local sont indépendants du Profil.
-- **Un mode d’entraînement plutôt que plusieurs défis quotidiens** : les défis du jour restent communs à tous et servent au partage ; l’entraînement répond au besoin de rejouer sans multiplier les rendez-vous quotidiens ni consommer le pool officiel plus vite.
+- **Un mode d’entraînement plutôt que plusieurs défis quotidiens** : les défis du jour restent communs à tous et servent au partage, avec un défi par groupe de joueurs et par niveau ; l’entraînement répond au besoin de rejouer sans multiplier les rendez-vous quotidiens ni consommer le pool officiel plus vite.
 
 ## Vérifié le 22 décembre 2026
 
@@ -139,7 +165,7 @@ Le CDN de NBA.com renvoie une erreur HTTP/2 dans ce navigateur : les images sont
 
 - **Taille du script.** `jeu.json` entier est inliné sur les deux pages de jeu. Pistes : charger le JSON à part et le mettre en cache, réduire les profils (par exemple ne garder que les champs nécessaires au jour courant n'est pas possible en statique, mais on peut raccourcir les chaînes : sigles seulement, noms d'équipes dérivés, université en code), ou découper le paquet par jour. Gains à mesurer avant de complexifier.
 - **Triche.** La réponse est accessible dans le source ; rien ne peut l'empêcher en statique. Un serverless ou un hash vérifié côté serveur serait nécessaire pour un vrai classement.
-- **Calibrage de la difficulté.** Le défi du jour ne retient plus que des joueurs connus. On pourrait aller plus loin avec une difficulté qui monte du lundi au dimanche.
+- **Calibrage de la difficulté.** Les trois niveaux reposent sur les statistiques et deux listes à la main. Des taux de réussite réels permettraient de les régler.
 - **Ordre des indices.** L’indice 4 (pays, formation, draft) suffit à identifier 97 % des joueurs. Le placer en dernier rendrait les indices 5 et 6 utiles.
 - **Archives.** Les jours précédents ne sont pas accessibles (l'index est fixé par la date). Une page archive par numéro de jour permettrait de rejouer sans modifier le défi quotidien.
 - **Aller plus loin dans les statistiques.** La série, la moyenne d'indices et la répartition par nombre d'indices sont là ; on pourrait ajouter le partage de la carte de stats (texte), le taux de réussite par jour de la semaine ou un historique des scores jour par jour.

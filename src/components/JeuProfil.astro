@@ -3,7 +3,8 @@
 // six indices et six essais : une erreur ouvre l'indice suivant. Tout se passe dans le navigateur
 // (données : src/data/jeu.json).
 import { adresse, type Lang } from '../site';
-import { NB_INDICES, TEXTES } from '../profil';
+import { NB_INDICES, TEXTES, TEXTES_CHOIX } from '../profil';
+import ChoixJoueurs from './ChoixJoueurs.astro';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = TEXTES[lang];
@@ -19,6 +20,7 @@ const t = TEXTES[lang];
         <button type="button" class="aide-bouton" id="profil-aide-bouton" aria-label={t.commentTitre} title={t.commentTitre}>?</button>
       </div>
     </div>
+    <ChoixJoueurs lang={lang} />
     <div class="fin" id="profil-fin" hidden>
       <h2 id="profil-fin-titre" tabindex="-1"></h2>
       <p id="profil-fin-score"></p>
@@ -79,8 +81,8 @@ const t = TEXTES[lang];
       <h2 id="profil-aide-titre">{t.commentTitre}</h2>
       <button type="button" class="stats-fermer" id="profil-aide-fermer" aria-label={t.statsFermer}>×</button>
     </div>
-    <ol>{t.etapes.map((etape) => <li>{etape}</li>)}</ol>
-    <p class="note">{t.note}</p>
+    <ol>{[...TEXTES_CHOIX[lang].etapes, ...t.etapes].map((etape) => <li>{etape}</li>)}</ol>
+    <p class="note">{t.note} {TEXTES_CHOIX[lang].note}</p>
     <section>
       <h3>{t.autreJeuTitre}</h3>
       <ul class="liens"><li><a href={adresse('portrait', lang)}>{t.autreJeu}</a></li></ul>
@@ -134,10 +136,10 @@ const t = TEXTES[lang];
   import { nombre } from '../format';
   import { avantMinuit, duree, surveillerMinuit } from '../minuit';
   import {
-    NB_INDICES, PASSE, TEXTES, ajouterLogos, carresScore, confirme, dateParis, ecrireEtat, ecrireStats,
-    enregistrerPartie, fiche, indice, indicesMoyens, indicesOuverts, jourDuJeu, lireEtat, lireStats,
-    normaliser, portrait, scoreCourt, serieActive, suggerer,
-    type Donnees, type Etat, type Fin, type Joueur, type Stats,
+    NB_INDICES, PASSE, TEXTES, ajouterLogos, ancreChoix, brancherChoix, calendrier, carresScore,
+    cleChoix, confirme, selonChoix, dateParis, ecrireEtat, ecrireStats, enregistrerPartie, fiche, indice,
+    indicesMoyens, indicesOuverts, jourDuJeu, lireEtat, lireStats, nomChoix, normaliser, portrait, proposables, scoreCourt,
+    serieActive, suggerer, type Donnees, type Etat, type Fin, type Choix, type Joueur,
   } from '../profil';
 
   const donnees = donneesBrutes as unknown as Donnees;
@@ -189,6 +191,7 @@ const t = TEXTES[lang];
     const statsRecord = chercher<HTMLElement>('profil-stats-record');
     const statsMoyenne = chercher<HTMLElement>('profil-stats-moyenne');
     const statsNonTrouvees = chercher<HTMLParagraphElement>('profil-stats-nontrouvees');
+    const statsTitre = chercher<HTMLHeadingElement>('profil-stats-titre');
     const statsVide = chercher<HTMLParagraphElement>('profil-stats-vide');
 
     const joueursParId = new Map<number, Joueur>(donnees.joueurs.map((j) => [j[0], j]));
@@ -196,31 +199,38 @@ const t = TEXTES[lang];
     const tousJoueurs: Entree[] = donnees.joueurs.map((j) => ({
       id: j[0], nom: j[1], debut: j[8], cle: normaliser(j[1]),
     }));
-    const parCle = new Map(tousJoueurs.map((j) => [j.cle, j]));
 
-    const { numero, index } = jourDuJeu(donnees.date_debut, donnees.programme.length);
-    const profilQuotidien = donnees.profils[donnees.programme[index]];
-    const joueurQuotidien = joueursParId.get(profilQuotidien[0])!;
-    let profil = profilQuotidien;
-    let joueur = joueurQuotidien;
-    const cleStockage = `extrapass:profil:${numero}`;
-    const etatQuotidien: Etat = lireEtat(cleStockage) ?? { tours: [], fin: null };
-    let etat = etatQuotidien;
+    // Chaque choix de joueurs et de niveau a son défi du jour, avec sa sauvegarde et ses statistiques.
+    const { numero } = jourDuJeu(donnees.date_debut, donnees.programmes.tous.rookie.length);
+    const ouvrirDefi = (choix: Choix) => {
+      const jours = calendrier(donnees, choix);
+      const cle = cleChoix('profil', choix, numero);
+      const cleStats = cleChoix('profil', choix, 'stats');
+      const etat: Etat = lireEtat(cle) ?? { tours: [], fin: null };
+      const profil = donnees.profils[jours[jourDuJeu(donnees.date_debut, jours.length).index]];
+      return { choix, profil, etat, cle, cleStats, stats: lireStats(cleStats), noms: proposables(donnees, choix, tousJoueurs) };
+    };
+    let defi = ouvrirDefi(brancherChoix(racine, (choix) => {
+      defi = ouvrirDefi(choix);
+      if (entrainement) choisirProfilEntrainement();
+      nouvellePartie();
+    }));
+    let profil = defi.profil;
+    let joueur = joueursParId.get(profil[0])!;
+    let etat = defi.etat;
     let entrainement = false;
-    let dernierProfilEntrainement = donnees.profils.indexOf(profilQuotidien);
 
     const sauver = () => {
-      if (!entrainement) ecrireEtat(cleStockage, etat);
+      if (!entrainement) ecrireEtat(defi.cle, etat);
     };
 
     // Statistiques locales : une partie terminée est enregistrée une seule fois par jour.
-    let stats: Stats = lireStats();
     const majStats = () => {
-      if (entrainement || !etat.fin) return stats;
-      const avant = stats;
-      stats = enregistrerPartie(stats, numero, etat.fin, indicesOuverts(etat));
-      if (stats !== avant) ecrireStats(stats);
-      return stats;
+      if (entrainement || !etat.fin) return defi.stats;
+      const avant = defi.stats;
+      defi.stats = enregistrerPartie(avant, numero, etat.fin, indicesOuverts(etat));
+      if (defi.stats !== avant) ecrireStats(defi.cleStats, defi.stats);
+      return defi.stats;
     };
 
     // Ce qu'a donné chaque tour : une erreur, un indice passé, ou le bon joueur au dernier.
@@ -383,20 +393,16 @@ const t = TEXTES[lang];
     };
 
     const choisirProfilEntrainement = () => {
-      if (donnees.profils.length < 2) return;
-      let prochain = dernierProfilEntrainement;
-      while (prochain === dernierProfilEntrainement) {
-        prochain = Math.floor(Math.random() * donnees.profils.length);
-      }
-      dernierProfilEntrainement = prochain;
-      profil = donnees.profils[prochain];
-      joueur = joueursParId.get(profil[0])!;
+      const possible = selonChoix(donnees, defi.choix);
+      const tirables = donnees.profils.filter((p) => p !== profil && p !== defi.profil && possible(p[0]));
+      profil = tirables[Math.floor(Math.random() * tirables.length)];
     };
 
-    const commencerEntrainement = () => {
-      entrainement = true;
-      choisirProfilEntrainement();
-      etat = { tours: [], fin: null };
+    // Affiche le défi du jour du choix en cours, ou le profil d'entraînement qui vient d'être tiré.
+    const nouvellePartie = () => {
+      if (!entrainement) profil = defi.profil;
+      joueur = joueursParId.get(profil[0])!;
+      etat = entrainement ? { tours: [], fin: null } : defi.etat;
       fermerSuggestions();
       champ.value = '';
       selectionId = null;
@@ -404,7 +410,14 @@ const t = TEXTES[lang];
       photoChargee = false;
       photoBloc.hidden = true;
       ficheJoueur.classList.remove('sans-photo');
+      majStats();
       afficherTout();
+    };
+
+    const commencerEntrainement = () => {
+      entrainement = true;
+      choisirProfilEntrainement();
+      nouvellePartie();
       champ.focus();
     };
 
@@ -413,17 +426,7 @@ const t = TEXTES[lang];
     boutonFinEntrainement.addEventListener('click', commencerEntrainement);
     boutonQuotidien.addEventListener('click', () => {
       entrainement = false;
-      profil = profilQuotidien;
-      joueur = joueurQuotidien;
-      etat = etatQuotidien;
-      fermerSuggestions();
-      champ.value = '';
-      selectionId = null;
-      statut.textContent = '';
-      photoChargee = false;
-      photoBloc.hidden = true;
-      ficheJoueur.classList.remove('sans-photo');
-      afficherTout();
+      nouvellePartie();
       if (etat.fin) finTitre.focus();
       else champ.focus();
     });
@@ -464,7 +467,7 @@ const t = TEXTES[lang];
 
     const ouvrirSuggestions = () => {
       selectionId = null;
-      const resultats = suggerer(tousJoueurs, champ.value);
+      const resultats = suggerer(defi.noms, champ.value);
       if (resultats.length === 0) {
         fermerSuggestions();
         return;
@@ -552,11 +555,11 @@ const t = TEXTES[lang];
       }
       let cible: Entree | undefined;
       if (selectionId !== null) {
-        const choisi = tousJoueurs.find((j) => j.id === selectionId);
+        const choisi = defi.noms.find((j) => j.id === selectionId);
         if (choisi && choisi.cle === q) cible = choisi;
       }
       if (!cible && actif >= 0) cible = suggestionsAffichees[actif];
-      if (!cible) cible = parCle.get(q);
+      if (!cible) cible = defi.noms.find((j) => j.cle === q);
       if (!cible) {
         statut.textContent = t.pasDansListe;
         champ.focus();
@@ -589,6 +592,7 @@ const t = TEXTES[lang];
     // --- Statistiques locales (modale) ---
     const afficherStats = () => {
       const s = majStats();
+      statsTitre.textContent = `${t.statsTitre} · ${nomChoix(lang, defi.choix)}`;
       const vide = s.parties === 0;
       statsVide.hidden = !vide;
       grilleStats.hidden = vide;
@@ -687,8 +691,8 @@ const t = TEXTES[lang];
     let minuteur: number | undefined;
     boutonPartager.addEventListener('click', async () => {
       if (!etat.fin) return;
-      const url = new URL(lien, location.origin).href;
-      const texte = t.partage(entrainement ? null : numero, scoreCourt(etat), carresScore(etat), url);
+      const url = new URL(lien + ancreChoix(defi.choix), location.origin).href;
+      const texte = t.partage(entrainement ? null : numero, nomChoix(lang, defi.choix), scoreCourt(etat), carresScore(etat), url);
       const ok = await copier(texte);
       boutonPartager.textContent = ok ? t.copie : t.partager;
       window.clearTimeout(minuteur);

@@ -1,0 +1,41 @@
+---
+// Les deux choix communs aux jeux : le groupe de joueurs (tous, en activité, anciens) et le niveau.
+// Chaque jeu écoute les changements dans son script (`brancherChoix` dans profil.ts).
+import type { Lang } from '../format';
+import { CHOIX_DEFAUT, GROUPES, NIVEAUX, TEXTES_CHOIX } from '../profil';
+interface Props { lang: Lang }
+const t = TEXTES_CHOIX[Astro.props.lang];
+const choix = [
+  { nom: 'groupe', titre: t.groupe, options: GROUPES.map((v) => ({ v, texte: t.groupes[v] })) },
+  { nom: 'niveau', titre: t.niveau, options: NIVEAUX.map((v) => ({ v, texte: t.niveaux[v] })) },
+] as const;
+---
+<div class="choix-joueurs">
+  {choix.map(({ nom, titre, options }) => (
+    <fieldset>
+      <legend>{titre}</legend>
+      <div class="choix">
+        {options.map(({ v, texte }) => (
+          <label><input type="radio" name={nom} value={v} checked={v === CHOIX_DEFAUT[nom]} autocomplete="off" /><span>{texte}</span></label>
+        ))}
+      </div>
+    </fieldset>
+  ))}
+</div>
+<style>
+  .choix-joueurs { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 16px 0 0; }
+  fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-width: 0; margin: 0; padding: 0; border: 0; }
+  legend { float: left; padding: 0; font-size: 14px; font-weight: 600; color: var(--gris); }
+  .choix { display: flex; padding: 3px; border: 1px solid var(--trait); border-radius: 999px; background: var(--fond); }
+  label { position: relative; cursor: pointer; }
+  input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  span { display: flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; color: var(--encre); font: 700 14px Barlow, system-ui, sans-serif; white-space: nowrap; }
+  input:hover + span { background: var(--jaune); }
+  input:checked + span { background: var(--bleu); color: #fff; }
+  input:focus-visible + span { outline: 3px solid var(--encre); outline-offset: 2px; }
+  @media (max-width: 520px) {
+    fieldset, .choix { width: 100%; }
+    label { flex: 1 1 0; }
+    span { justify-content: center; padding: 0 6px; }
+  }
+</style>
