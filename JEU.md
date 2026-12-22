@@ -12,7 +12,7 @@ Les deux modes proposent aussi un **entraînement illimité** : les réponses so
 
 ## Le deuxième mode : Le Portrait / The Portrait
 
-Un joueur caché, des propositions illimitées et une ligne de feedback par nom proposé. La grille compare dix attributs : poste, taille, pays, université, année de draft, première et dernière saisons, âge, maillot et équipe(s) de la dernière saison régulière. Les comparaisons exactes sont vertes, les correspondances partielles (poste ou équipes en commun) orange, les valeurs ordonnées indiquent une flèche, et les autres sont rouges. Un maillot absent de la base est signalé en gris, jamais comme une correspondance.
+Un joueur caché, des propositions illimitées et une ligne de feedback par nom proposé. La grille compare dix attributs : poste, taille, pays, université, année de draft, première et dernière saisons, âge, maillot et équipe(s) de la dernière saison régulière. Les comparaisons exactes sont vertes, les correspondances partielles (poste ou équipes en commun) orange, et les autres gris-bleu, avec une flèche pour les valeurs ordonnées. Un maillot absent de la base s’affiche en pointillés avec un tiret, jamais comme une correspondance.
 
 L’état de la partie est sauvegardé localement sous `extrapass:portrait:<numéro>`. Le bouton « Voir la solution » termine la partie, après confirmation ; la fiche de fin donne le portrait NBA.com et les attributs du joueur. Les deux langues partagent le même joueur et les mêmes données.
 
@@ -94,7 +94,7 @@ Pour Le Profil, la saison cachée est une saison à 15 points ou plus. Si le jou
 
 ### Données du Portrait
 
-`portrait.json` contient les mêmes **918 joueurs**. Les deux joueurs sans numéro de maillot restent dans le pool : la case Maillot est grise quand l’un des deux côtés n’a pas de valeur.
+`portrait.json` contient les mêmes **918 joueurs**. Les deux joueurs sans numéro de maillot restent dans le pool : la case Maillot est en pointillés quand l’un des deux côtés n’a pas de valeur.
 
 Pour ce mode, la première saison, la dernière saison et les équipes sont calculées uniquement sur les saisons régulières terminées au plus tard en 2025-26. L’âge correspond au 1er février de la dernière saison ; le maillot vient du référentiel NBA.com et peut être vide. Le jeu reste séparé du Profil : il a son JSON, son calendrier quotidien et sa clé `localStorage`.
 
@@ -112,6 +112,7 @@ Pour ce mode, la première saison, la dernière saison et les équipes sont calc
 - **Statistiques locales** sous la clé `extrapass:profil:stats`, ouvertes par le bouton « Statistiques » de l'en-tête (modale native `<dialog>`) : victoires sur parties jouées, série en cours, meilleure série, indices moyens quand on trouve, répartition des victoires par nombre d'indices et parties non trouvées. Une partie terminée n'est comptée qu'une fois par jour (`dernierJour` dans l'état) : un rechargement ne recompte pas, et une partie finie avant l'ajout des stats est comptabilisée à la première ouverture. La série ne continue que si la veille a été gagnée ; si un jour a été manqué ou si la partie précédente est perdue, elle retombe à zéro (affichage) ou repart à 1 à la prochaine victoire. Rien ne sort du navigateur.
 - **Partage par copie de texte** (presse-papiers puis repli `execCommand`), sans image à générer ni réseau.
 - **Un abandon se confirme.** Dans les deux jeux, « Voir la solution » demande un second appui (`confirme` dans `profil.ts`) : un appui involontaire perdait la partie du jour et la série.
+- **La fin de partie en haut de la carte.** Le résultat, le partage, l’autre jeu du jour, l’entraînement et le temps restant avant minuit à Paris (`src/minuit.ts`) passent avant les indices ou la grille. Passé minuit, un lien ouvre le nouveau défi sans recharger la partie en cours.
 - **La fiche du joueur en fin de partie.** Pour toutes les fins, on affiche le portrait, l'équipe et la saison, les stats (points, rebonds, passes, TS), la répartition des tirs et huit faits : poste, taille, pays, université, draft, première saison, matchs joués, clubs en carrière. Les textes sont dans `fiche()` (`profil.ts`) et réutilisent les mêmes formats et traductions que les indices, donc les deux langues ne peuvent pas se contredire. C'est la récompense du jeu et le lien naturel avec le glossaire (TS%, mi-distance).
 - **Portraits hébergés par NBA.com.** L'image est chargée depuis le CDN de NBA.com, variante 260×190 (environ 16 Ko), comme le fait déjà `PortraitNBA.astro` pour l'article mi-distance : aucune image n'est copiée dans le dépôt public. Le numéro dans l'URL est le `joueur_id` NBA, déjà présent dans `jeu.json`. Si l'image manque (joueur ancien ou CDN indisponible), le cadre est masqué et la fiche prend toute la largeur, sans trou ni icône cassée.
 - **Logos d’équipe.** Les sigles du Profil et du Portrait sont reliés à l’identifiant NBA de leur franchise. Les logos officiels sont chargés depuis le CDN NBA.com dans les indices, les fiches de fin et les lignes de propositions ; ils restent masqués si leur fichier manque. Le CDN ne donne que le logo d’aujourd’hui : les équipes qui ont changé de nom depuis (Seattle, Vancouver, New Jersey, New Orleans Hornets, Charlotte Bobcats) n’en affichent donc pas.
@@ -119,7 +120,7 @@ Pour ce mode, la première saison, la dernière saison et les équipes sont calc
 - **Réutilisation de l'identité visuelle** : couleurs et polices existantes (`--bleu`, `--jaune`, Barlow), bloc « Comment jouer » et liens vers la fiche TS% et l'article mi-distance.
 - **Styles des éléments créés en JS en `:global()`.** Astro ajoute un attribut de portée aux éléments du gabarit ; ceux créés dynamiquement (indices, lignes de suggestions, essais) ne le reçoivent pas. Les sélecteurs concernés sont donc globaux dans `JeuProfil.astro`.
 - **Contrôles au build** : unicité des couples joueur-saison, somme des parts de tir égale à 100, noms de joueurs uniques (la recherche par nom doit être univoque), profils rattachés à un joueur.
-- **Le Portrait comme second mode** : grille scrollable sur petit écran, navigation clavier des suggestions, feedback par couleur et par symbole, une case grise pour les maillots absents, portrait CDN masqué si l’image ne charge pas. L’ordre quotidien et l’état local sont indépendants du Profil.
+- **Le Portrait comme second mode** : sous 700 px, une carte par proposition (la plus récente en haut) à la place du tableau, navigation clavier des suggestions, feedback par couleur et par symbole, une case en pointillés pour les maillots absents, portrait CDN masqué si l’image ne charge pas. L’ordre quotidien et l’état local sont indépendants du Profil.
 - **Un mode d’entraînement plutôt que plusieurs défis quotidiens** : les défis du jour restent communs à tous et servent au partage ; l’entraînement répond au besoin de rejouer sans multiplier les rendez-vous quotidiens ni consommer le pool officiel plus vite.
 
 ## Vérifié le 22 décembre 2026
