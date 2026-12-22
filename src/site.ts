@@ -4,6 +4,7 @@ import efg from './data/efg.json';
 import per from './data/per.json';
 import { ROUTES, type Page } from './routes';
 import saisons from './data/saisons.json';
+import ts from './data/true-shooting.json';
 export type { Lang } from './format';
 export { ROUTES, DATES, type Page } from './routes'; // adresses et dates des pages
 
@@ -94,6 +95,7 @@ export const PAGES: EntreePage[] = [
       fr: 'L’efficacité au tir, lancers francs compris. Avec un calculateur pour mesurer la tienne.',
       en: 'Shooting efficiency that counts free throws too. Comes with a calculator to check your own.',
     },
+    moyenne: { valeur: ts.reperes.moyenne, saison: ts.saison, pourcentage: true },
   },
   {
     page: 'efg',
