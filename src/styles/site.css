@@ -16,7 +16,7 @@ main.large { padding-top: 40px; padding-bottom: 24px; }
 .note { font-size: 15px; color: var(--gris); }
 .saut { position: absolute; left: -999px; } .saut:focus { left: 24px; top: 8px; background: #fff; padding: 8px; }
 header.site { background: #fff; border-bottom: 1px solid rgba(198, 204, 224, 0.72); }
-header.site .large { max-width: none; min-height: 68px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; padding: 10px 24px; }
+header.site .large { min-height: 68px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; padding: 10px 24px; }
 .marque { font: 800 28px var(--titre); color: var(--encre); text-decoration: none; margin-right: auto; letter-spacing: -0.02em; }
 nav { display: flex; margin-left: -12px; }
 nav a { position: relative; min-height: 44px; display: flex; align-items: center; padding: 0 12px; font-weight: 600; color: var(--encre); text-decoration: none; border-bottom: 3px solid transparent; transition: color 140ms ease, border-color 140ms ease; }

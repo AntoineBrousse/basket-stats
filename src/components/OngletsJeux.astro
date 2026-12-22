@@ -1,0 +1,20 @@
+---
+// Onglets en haut des deux jeux : « Le Profil | Le Portrait ». Ce sont des liens, chaque jeu garde son adresse.
+import { TEXTES as PORTRAIT } from '../portrait';
+import { TEXTES as PROFIL } from '../profil';
+import { adresse, type Lang } from '../site';
+interface Props { lang: Lang; page: 'jeu' | 'portrait' }
+const { lang, page } = Astro.props;
+const onglets = [
+  { page: 'jeu', nom: PROFIL[lang].titre },
+  { page: 'portrait', nom: PORTRAIT[lang].titre },
+] as const;
+---
+<nav class="onglets" aria-label={lang === 'fr' ? 'Les deux jeux' : 'Both games'}>
+  {onglets.map((o) => <a href={adresse(o.page, lang)} aria-current={o.page === page ? 'page' : undefined}>{o.nom}</a>)}
+</nav>
+<style>
+  .onglets { gap: 4px; margin: -12px 0 28px -12px; }
+  .onglets a { font: 700 21px var(--titre); }
+  @media (max-width: 600px) { .onglets { margin-bottom: 20px; } }
+</style>
