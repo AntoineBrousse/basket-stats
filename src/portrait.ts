@@ -261,7 +261,9 @@ export const TEXTES = {
     defiDuJour: 'Revenir au défi du jour',
     partager: 'Partager mon résultat',
     copie: 'Copié !',
-    reviens: 'Nouveau portrait demain.',
+    autreJeuDuJour: 'Jouer au Profil du jour',
+    prochain: (temps: string) => `Prochain portrait dans ${temps}, à minuit heure de Paris.`,
+    nouveauDefi: 'Un nouveau portrait est arrivé. Joue-le.',
     resume: (n: number, fin: FinPortrait) =>
       fin === 'gagne'
         ? `trouvé en ${n} essai${n === 1 ? '' : 's'}`
@@ -314,7 +316,9 @@ export const TEXTES = {
     defiDuJour: 'Return to today’s challenge',
     partager: 'Share my result',
     copie: 'Copied!',
-    reviens: 'New portrait tomorrow.',
+    autreJeuDuJour: 'Play today’s Stat Sheet',
+    prochain: (temps: string) => `Next portrait in ${temps}, at midnight Paris time.`,
+    nouveauDefi: 'A new portrait is out. Play it.',
     resume: (n: number, fin: FinPortrait) =>
       fin === 'gagne'
         ? `found in ${n} guess${n === 1 ? '' : 'es'}`

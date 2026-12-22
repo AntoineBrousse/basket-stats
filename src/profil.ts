@@ -383,7 +383,9 @@ export const TEXTES = {
     scorePerdu: 'Pas trouvé en six essais.',
     partager: 'Partager mon résultat',
     copie: 'Copié !',
-    reviens: 'Nouveau profil demain.',
+    autreJeuDuJour: 'Jouer au Portrait du jour',
+    prochain: (temps: string) => `Prochain profil dans ${temps}, à minuit heure de Paris.`,
+    nouveauDefi: 'Un nouveau profil est arrivé. Joue-le.',
     partage: (numero: number | null, score: string, carres: string, url: string) =>
       `Extra Pass · ${numero === null ? 'Entraînement — Le Profil' : `Le Profil n° ${numero}`} · ${score}\n${carres}\n${url}`,
     ariaListe: 'Suggestions de joueurs',
@@ -449,7 +451,9 @@ export const TEXTES = {
     scorePerdu: 'Not found in six guesses.',
     partager: 'Share my result',
     copie: 'Copied!',
-    reviens: 'New profile tomorrow.',
+    autreJeuDuJour: 'Play today’s Portrait',
+    prochain: (temps: string) => `Next profile in ${temps}, at midnight Paris time.`,
+    nouveauDefi: 'A new profile is out. Play it.',
     partage: (numero: number | null, score: string, carres: string, url: string) =>
       `Extra Pass · ${numero === null ? 'Practice — The Stat Sheet' : `The Stat Sheet #${numero}`} · ${score}\n${carres}\n${url}`,
     ariaListe: 'Player suggestions',

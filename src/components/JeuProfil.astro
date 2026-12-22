@@ -19,6 +19,28 @@ const t = TEXTES[lang];
         <button type="button" class="aide-bouton" id="profil-aide-bouton" aria-label={t.commentTitre} title={t.commentTitre}>?</button>
       </div>
     </div>
+    <div class="fin" id="profil-fin" hidden>
+      <h2 id="profil-fin-titre" tabindex="-1"></h2>
+      <p id="profil-fin-score"></p>
+      <div class="fiche-joueur">
+        <figure class="fiche-photo" id="profil-photo-bloc" hidden>
+          <img id="profil-photo" alt="" width="130" height="95" />
+        </figure>
+        <div class="fiche-texte">
+          <p class="fin-reponse" id="profil-fin-reponse"></p>
+          <p class="fiche-stats" id="profil-fin-stats"></p>
+          <p class="fiche-tirs" id="profil-fin-tirs"></p>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="profil-partager">{t.partager}</button>
+        <button type="button" class="btn secondaire" id="profil-entrainement-suivant" hidden>{t.entrainementSuivant}</button>
+        <a class="btn secondaire" href={adresse('portrait', lang)}>{t.autreJeuDuJour}</a>
+        <button type="button" class="btn secondaire" id="profil-fin-entrainement">{t.entrainement}</button>
+      </div>
+      <p class="note" id="profil-fin-note"></p>
+      <dl class="faits" id="profil-faits"></dl>
+    </div>
     <section class="indices-section" aria-labelledby="profil-indices-titre">
       <div class="avancee">
         <h2 id="profil-indices-titre">{t.indiceEnCours(1)}</h2>
@@ -49,26 +71,6 @@ const t = TEXTES[lang];
           <button type="button" class="btn secondaire" id="profil-passer" aria-live="polite">{t.passer(2)}</button>
         </div>
       </section>
-    </div>
-    <div class="fin" id="profil-fin" hidden>
-      <h2 id="profil-fin-titre" tabindex="-1"></h2>
-      <p id="profil-fin-score"></p>
-      <div class="fiche-joueur">
-        <figure class="fiche-photo" id="profil-photo-bloc" hidden>
-          <img id="profil-photo" alt="" width="130" height="95" />
-        </figure>
-        <div class="fiche-texte">
-          <p class="fin-reponse" id="profil-fin-reponse"></p>
-          <p class="fiche-stats" id="profil-fin-stats"></p>
-          <p class="fiche-tirs" id="profil-fin-tirs"></p>
-        </div>
-      </div>
-      <dl class="faits" id="profil-faits"></dl>
-      <div class="actions">
-        <button type="button" class="btn" id="profil-partager">{t.partager}</button>
-        <button type="button" class="btn secondaire" id="profil-entrainement-suivant" hidden>{t.entrainementSuivant}</button>
-        <span class="note" id="profil-fin-note">{t.reviens}</span>
-      </div>
     </div>
     <noscript><p class="statut">{t.noscript}</p></noscript>
   </section>
@@ -130,8 +132,9 @@ const t = TEXTES[lang];
 <script>
   import donneesBrutes from '../data/jeu.json';
   import { nombre } from '../format';
+  import { avantMinuit, duree, surveillerMinuit } from '../minuit';
   import {
-    NB_INDICES, PASSE, TEXTES, ajouterLogos, carresScore, confirme, ecrireEtat, ecrireStats,
+    NB_INDICES, PASSE, TEXTES, ajouterLogos, carresScore, confirme, dateParis, ecrireEtat, ecrireStats,
     enregistrerPartie, fiche, indice, indicesMoyens, indicesOuverts, jourDuJeu, lireEtat, lireStats,
     normaliser, portrait, scoreCourt, serieActive, suggerer,
     type Donnees, type Etat, type Fin, type Joueur, type Stats,
@@ -170,7 +173,8 @@ const t = TEXTES[lang];
     const boutonEntrainement = chercher<HTMLButtonElement>('profil-entrainement');
     const boutonQuotidien = chercher<HTMLButtonElement>('profil-quotidien');
     const boutonEntrainementSuivant = chercher<HTMLButtonElement>('profil-entrainement-suivant');
-    const finNote = chercher<HTMLSpanElement>('profil-fin-note');
+    const boutonFinEntrainement = chercher<HTMLButtonElement>('profil-fin-entrainement');
+    const finNote = chercher<HTMLParagraphElement>('profil-fin-note');
     const boutonAide = chercher<HTMLButtonElement>('profil-aide-bouton');
     const boiteAide = chercher<HTMLDialogElement>('profil-aide');
     const fermerAide = chercher<HTMLButtonElement>('profil-aide-fermer');
@@ -316,6 +320,21 @@ const t = TEXTES[lang];
       }
     };
 
+    // Le temps qui reste avant le prochain défi. Passé minuit à Paris, un lien ouvre le nouveau.
+    const jour = dateParis();
+    const majNote = () => {
+      if (!etat.fin) return;
+      if (entrainement) finNote.textContent = t.entrainementInfo;
+      else if (dateParis() === jour) finNote.textContent = t.prochain(duree(lang, avantMinuit()));
+      else if (!finNote.querySelector('a')) {
+        const nouveau = document.createElement('a');
+        nouveau.href = lien;
+        nouveau.textContent = t.nouveauDefi;
+        finNote.replaceChildren(nouveau);
+      }
+    };
+    surveillerMinuit(majNote);
+
     const afficherFin = () => {
       if (!etat.fin) {
         fin.hidden = true;
@@ -329,7 +348,8 @@ const t = TEXTES[lang];
       afficherFiche();
       boutonPartager.textContent = t.partager;
       boutonEntrainementSuivant.hidden = !entrainement;
-      finNote.textContent = entrainement ? t.entrainementInfo : t.reviens;
+      boutonFinEntrainement.hidden = entrainement;
+      majNote();
     };
 
     const afficherTout = () => {
@@ -390,6 +410,7 @@ const t = TEXTES[lang];
 
     boutonEntrainement.addEventListener('click', commencerEntrainement);
     boutonEntrainementSuivant.addEventListener('click', commencerEntrainement);
+    boutonFinEntrainement.addEventListener('click', commencerEntrainement);
     boutonQuotidien.addEventListener('click', () => {
       entrainement = false;
       profil = profilQuotidien;
@@ -862,7 +883,9 @@ const t = TEXTES[lang];
   .suggestions :global(li:hover), .suggestions :global(li.actif) { background: #eef1ff; color: #1834c5; }
   :global(.suggestion-debut) { font-size: 13px; font-weight: 500; color: var(--gris); white-space: nowrap; }
   .statut { min-height: 1.5em; margin: 12px 0 0; font-weight: 600; max-width: none; }
-  .fin { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--jeu-ligne); }
+  .fin { scroll-margin-top: 16px; margin-top: 24px; padding-bottom: 4px; border-bottom: 1px solid var(--jeu-ligne); }
+  .fin .note { margin: 12px 0 20px; font-weight: 600; }
+  a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
   .fin h2 { margin: 0 0 6px; font-size: clamp(28px, 4vw, 36px); }
   #profil-fin-score { color: var(--gris); font-weight: 600; }
   .fiche-joueur {
@@ -880,7 +903,7 @@ const t = TEXTES[lang];
   .fiche-photo { margin: 0; width: 144px; overflow: hidden; border-radius: 9px; border: 1px solid var(--jeu-ligne); background: #e8ebf3; }
   .fiche-photo img { display: block; width: 100%; height: auto; aspect-ratio: 260 / 190; object-fit: cover; object-position: top; }
   .fiche-texte { min-width: 0; }
-  .fin-reponse { margin: 0 0 6px; font: 700 20px/1.2 var(--titre); }
+  .fin-reponse { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 0 0 6px; font: 700 20px/1.2 var(--titre); text-wrap: balance; }
   .fiche-stats { margin: 0 0 5px; font-weight: 700; line-height: 1.45; max-width: none; }
   .fiche-tirs { margin: 0; font-size: 14px; color: var(--gris); max-width: none; }
   .faits { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 0 0 20px; }
@@ -929,7 +952,6 @@ const t = TEXTES[lang];
   @media (max-width: 380px) {
     .fiche-joueur { grid-template-columns: 1fr; }
     .fiche-photo { width: 112px; }
-    .faits { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
     .btn, .stats-ouvrir, .stats-fermer, input { transition: none; }
@@ -1138,9 +1160,8 @@ const t = TEXTES[lang];
   .statut { margin-top: 12px; color: #39425e; }
   .statut:empty { display: none; }
   .statut:not(:empty) { animation: feedback-arrive 170ms ease-out both; }
-  .fin { margin-top: 28px; padding-top: 24px; }
   .fin h2 { font-size: clamp(30px, 4vw, 42px); }
-  .fin h2:focus { outline: none; }
+  .fin h2:focus { outline: none; box-shadow: none; }
   .fiche-joueur {
     grid-template-columns: 180px minmax(0, 1fr);
     gap: 24px;
