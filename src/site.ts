@@ -56,7 +56,7 @@ export const TEXTES = {
   },
 };
 
-export type Rubrique = 'jeu' | 'glossaire' | 'analyses';
+export type Rubrique = 'jeu' | 'simulateurs' | 'glossaire' | 'analyses';
 export interface EntreePage {
   page: Page;
   rubrique: Rubrique;
@@ -85,6 +85,15 @@ export const PAGES: EntreePage[] = [
     resume: {
       fr: 'Un joueur NBA caché, une grille d’attributs colorée. Propose des noms et trouve-le.',
       en: 'A hidden NBA player and a colored attribute grid. Guess names and find him.',
+    },
+  },
+  {
+    page: 'taille',
+    rubrique: 'simulateurs',
+    titre: { fr: 'Quel joueur NBA fait ta taille\u00a0?', en: 'Which NBA Players Are Your Height?' },
+    resume: {
+      fr: 'Entre ta taille et trouve les joueurs qui font la même, depuis 1946.',
+      en: 'Enter your height and find every player who matches it, since 1946.',
     },
   },
   {
@@ -132,14 +141,16 @@ export const PAGES: EntreePage[] = [
 
 // La catégorie affichée sur les cartes.
 export const CATEGORIES: Record<Lang, Record<Rubrique, string>> = {
-  fr: { jeu: 'Jeux', glossaire: 'Glossaire', analyses: 'Analyse' },
-  en: { jeu: 'Games', glossaire: 'Glossary', analyses: 'Analysis' },
+  fr: { jeu: 'Jeux', simulateurs: 'Simulateur', glossaire: 'Glossaire', analyses: 'Analyse' },
+  en: { jeu: 'Games', simulateurs: 'Tool', glossaire: 'Glossary', analyses: 'Analysis' },
 };
 
 // Bloc « Continuer » : un jeu, une stat et une analyse, jamais la page ouverte.
 // Sans précision ici, on prend la première page de chaque rubrique dans PAGES.
 const SUITES: Partial<Record<Page, Page[]>> = {
   'mi-distance': ['jeu', 'efg', 'true-shooting'],
+  portrait: ['jeu', 'taille', 'mi-distance'],
+  taille: ['portrait', 'efg', 'mi-distance'],
 };
 export const suite = (page?: Page): EntreePage[] => {
   const rubriqueEntiere = page === 'glossaire' || page === 'analyses' ? page : undefined;

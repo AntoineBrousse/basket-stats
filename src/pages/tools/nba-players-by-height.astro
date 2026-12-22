@@ -1,0 +1,66 @@
+---
+import Page from '../../layouts/Page.astro';
+import Signature from '../../components/Signature.astro';
+import SimulateurTaille from '../../components/SimulateurTaille.astro';
+import TableauDonnees from '../../components/TableauDonnees.astro';
+import TableauTailles from '../../components/TableauTailles.astro';
+import donnees from '../../data/tailles.json';
+import { date, nombre, saison } from '../../format';
+import { adresse } from '../../site';
+import { derniere, enCours, enPouces, parTaille, pieds } from '../../tailles';
+
+const n = (v: number, d = 0) => nombre('en', v, d);
+const h = (cm: number) => pieds(enPouces(cm));
+const { tailles, moyennes } = donnees;
+const debut = moyennes[0], fin = moyennes[moyennes.length - 1];
+const petit = tailles[0], grand = tailles[tailles.length - 1];
+const SIX_PIEDS = 72;
+const sous = tailles.filter((t) => t.pouces < SIX_PIEDS);
+const sousActuels = sous.flatMap((t) => t.actuels);
+const liste = new Intl.ListFormat('en').format(sousActuels);
+const vedette = parTaille(74)!; // 6'2" : la réponse affichée à l'ouverture
+const iverson = parTaille(72)!, stockton = parTaille(73)!;
+const description = `Enter your height to see every NBA player who matches it, past and present: ${n(donnees.joueurs)} players since 1946. Average NBA height in ${derniere}: ${h(fin.cm)}.`;
+---
+<Page lang="en" page="taille" image="couvertures/taille-en.png" imageAlt="Which NBA players are your height?" titre="Which NBA Players Are Your Height? Find Your Match" description={description}
+  donnees={{ '@type': 'WebApplication', name: 'Which NBA Players Are Your Height?', applicationCategory: 'SportsApplication', operatingSystem: 'Web', isAccessibleForFree: true, description }}>
+  <div class="fiche">
+    <div class="haut">
+      <h1>Which NBA Players Are Your Height?</h1>
+      <p class="chapo">Enter your height to see who made the league at the same size, from {petit.histoire[0].nom} ({h(petit.cm)}) to {grand.histoire[0].nom} ({h(grand.cm)}).</p>
+      <p>Go with your barefoot height. That’s how the league measures players now.</p>
+    </div>
+
+    <section aria-labelledby="calc">
+      <SimulateurTaille lang="en" depart={vedette.pouces} />
+    </section>
+
+    <div class="suite">
+      <h2>What’s the average NBA height?</h2>
+      <p>It’s <strong>{h(fin.cm)}</strong> in {derniere}, or {n(fin.cm)} cm. Guards average {h(fin.arrieres)}, forwards {h(fin.ailiers)} and centers {h(fin.pivots)}.</p>
+      <p>In {saison(debut.an)}, the average was {h(debut.cm)}. Players kept getting taller into the 1980s, then the curve went flat. Guards are the exception: they’ve never been taller than they are now in this table.</p>
+      <TableauDonnees
+        resume="Average height, decade by decade"
+        colonnes={['Season', 'All', 'Guards', 'Forwards', 'Centers']}
+        lignes={moyennes.map((l) => [saison(l.an), ...[l.cm, l.arrieres, l.ailiers, l.pivots].map((v) => `${n(v / 2.54, 1)} in`)])}
+      />
+
+      <h2>Are there NBA players under 6 feet?</h2>
+      <p>Yes, but hardly any. {n(sousActuels.length)} have played in {enCours}: {liste}. Since 1946, {n(sous.reduce((s, t) => s + t.total, 0))} of {n(donnees.joueurs)} players have been listed under 6 feet.</p>
+      <p>Add an inch or two and you run into legends: {iverson.histoire[0].nom} at {pieds(iverson.pouces)}, {stockton.histoire[0].nom} at {pieds(stockton.pouces)}, {vedette.histoire[0].nom} at {pieds(vedette.pouces)}.</p>
+
+      <h2>What a listed height won’t tell you</h2>
+      <p>Since 2019-20, players have been measured without shoes. Before that, listed heights often included them, so older players get a small boost.</p>
+      <p>It also says nothing about wingspan. Two players at the same height don’t contest a shot the same way.</p>
+    </div>
+  </div>
+
+  <h2>Every height in NBA history</h2>
+  <p>How many players at each height, and who scored the most career points.</p>
+  <TableauTailles lang="en" />
+  <div class="liens-fiche">
+    <p class="note">Source: NBA.com, regular seasons from 1946-47 through {date('en', donnees.date, true)}. NBA.com lists one height per player, the latest on record. {n(donnees.sans_taille)} players with no listed height are left out. Positions are NBA.com’s. Season top scorers need at least {n(donnees.min_matchs)} games.</p>
+    <p>Height is also one of the ten clues in <a href={adresse('portrait', 'en')}>The Portrait, our daily grid</a>.</p>
+    <Signature lang="en" page="taille" />
+  </div>
+</Page>

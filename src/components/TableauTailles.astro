@@ -1,0 +1,45 @@
+---
+// Toutes les tailles vues en NBA, une par ligne : lisible sans toucher au simulateur.
+import donnees from '../data/tailles.json';
+import { nombre } from '../format';
+import { enCours, metres, pieds } from '../tailles';
+import type { Lang } from '../site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+const t = fr
+  ? { taille: 'Taille', total: 'Depuis 1946', actuels: `En ${enCours}`, marqueur: 'Meilleur marqueur de l’histoire', points: 'Points' }
+  : { taille: 'Height', total: 'Since 1946', actuels: `In ${enCours}`, marqueur: 'All-time top scorer', points: 'Points' };
+---
+<div class="cadre">
+  <table>
+    <thead><tr><th scope="col">{t.taille}</th><th scope="col">{t.total}</th><th scope="col">{t.actuels}</th><th scope="col" class="nom">{t.marqueur}</th><th scope="col">{t.points}</th></tr></thead>
+    <tbody>
+      {donnees.tailles.map((l) => (
+        <tr>
+          <th scope="row"><b>{fr ? metres(lang, l.cm) : pieds(l.pouces)}</b> <span>{fr ? pieds(l.pouces) : metres(lang, l.cm)}</span></th>
+          <td>{nombre(lang, l.total)}</td>
+          <td>{nombre(lang, l.actuels.length)}</td>
+          <td class="nom">{l.histoire[0].nom}</td>
+          <td>{nombre(lang, l.histoire[0].points)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+<style>
+  .cadre { overflow-x: auto; background: #fff; border: 1px solid var(--trait); border-radius: 10px; padding: 6px 20px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 9px 0 9px 16px; border-bottom: 1px solid var(--trait); text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr:last-child > * { border-bottom: 0; }
+  thead th { color: var(--gris); font-weight: 600; vertical-align: bottom; }
+  th:first-child { padding-left: 0; text-align: left; white-space: nowrap; font-weight: 400; }
+  th span { margin-left: 6px; color: var(--gris); font-size: 15px; }
+  .nom { text-align: left; padding-left: 32px; }
+  @media (max-width: 520px) {
+    .cadre { padding: 4px 14px; }
+    th, td { padding: 8px 0 8px 8px; font-size: 14px; }
+    th span { display: block; margin: 0; font-size: 13px; }
+    .nom { padding-left: 14px; }
+  }
+</style>

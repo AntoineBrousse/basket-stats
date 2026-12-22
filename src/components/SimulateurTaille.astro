@@ -1,0 +1,147 @@
+---
+// « Quel joueur NBA fait ta taille ? » : le lecteur entre sa taille, en centimètres ou en pieds et pouces.
+// La première réponse est calculée au build : la page se lit aussi sans JavaScript.
+import { portrait } from '../profil';
+import { enCm, reponse, type Unite } from '../tailles';
+import type { Lang } from '../site';
+interface Props { lang: Lang; depart: number } // taille de départ, en pouces
+const { lang, depart } = Astro.props;
+const unite: Unite = lang === 'fr' ? 'cm' : 'pi';
+const r = reponse(lang, unite, enCm(depart));
+const t = {
+  fr: { titre: 'Entre ta taille', unite: 'Unité', cm: 'Centimètres', pi: 'Pieds et pouces', taille: 'Taille en cm', pieds: 'Pieds', pouces: 'Pouces', curseur: 'Taille, au curseur', histoire: 'Meilleurs marqueurs de l’histoire', vide: 'Entre une taille entre 100 et 250 cm.' },
+  en: { titre: 'Enter your height', unite: 'Unit', cm: 'Centimeters', pi: 'Feet and inches', taille: 'Height in cm', pieds: 'Feet', pouces: 'Inches', curseur: 'Height slider', histoire: 'All-time top scorers', vide: 'Enter a height between 3\'4" and 8\'2".' },
+}[lang];
+---
+<form class="simulateur" id="sim-taille" data-lang={lang} data-vide={t.vide}>
+  <h2 id="calc">{t.titre}</h2>
+  <fieldset class="unites">
+    <legend>{t.unite}</legend>
+    <label><input type="radio" name="unite" value="cm" checked={unite === 'cm'} /><span>{t.cm}</span></label>
+    <label><input type="radio" name="unite" value="pi" checked={unite === 'pi'} /><span>{t.pi}</span></label>
+  </fieldset>
+  <div class="champs" data-unite="cm" hidden={unite !== 'cm'}>
+    <label>{t.taille}<input name="cm" type="number" min="100" max="250" step="1" inputmode="numeric" value={enCm(depart)} /></label>
+  </div>
+  <div class="champs" data-unite="pi" hidden={unite !== 'pi'}>
+    <label>{t.pieds}<input name="pieds" type="number" min="3" max="8" step="1" inputmode="numeric" value={Math.floor(depart / 12)} /></label>
+    <label>{t.pouces}<input name="pouces" type="number" min="0" max="11" step="1" inputmode="numeric" value={depart % 12} /></label>
+  </div>
+  <input class="curseur" name="curseur" type="range" min="150" max="235" step="1" value={enCm(depart)} aria-label={t.curseur} />
+  <p class="erreur" role="status" hidden></p>
+  <div class="resultat">
+    <div aria-live="polite">
+      <p class="avis" hidden={!r.avis}>{r.avis}</p>
+      <div class="vedette">
+        <img src={portrait(r.vedette.id)} alt="" width="104" height="76" />
+        <p><strong>{r.vedette.nom}</strong><span>{r.vedette.detail}</span></p>
+      </div>
+      <p class="rang">{r.rang}</p>
+    </div>
+    <h3 class="nombre">{r.nombre}</h3>
+    <p class="sous">{t.histoire}</p>
+    <ol class="histoire">{r.histoire.map((j) => <li><b>{j.nom}</b> <span>{j.points}</span></li>)}</ol>
+    <h3 class="titre-actuels">{r.titreActuels}</h3>
+    <p class="actuels">{r.actuels}</p>
+  </div>
+</form>
+<script>
+  import { portrait } from '../profil';
+  import { enCm, enPouces, reponse, type Unite } from '../tailles';
+  import type { Lang } from '../format';
+  const f = document.querySelector<HTMLFormElement>('#sim-taille');
+  if (f) {
+    const lang = (f.dataset.lang === 'fr' ? 'fr' : 'en') as Lang;
+    const el = <T extends HTMLElement>(s: string) => f.querySelector<T>(s)!;
+    const champ = (nom: string) => f.elements.namedItem(nom) as HTMLInputElement;
+    const unite = () => (f.elements.namedItem('unite') as RadioNodeList).value as Unite;
+    const photo = el<HTMLImageElement>('.vedette img');
+    photo.addEventListener('error', () => { photo.hidden = true; });
+    photo.addEventListener('load', () => { photo.hidden = false; });
+    if (photo.complete && !photo.naturalWidth) photo.hidden = true;
+    let cm = Number(champ('cm').value);
+
+    // Écrit la taille dans tous les champs, sauf celui que le lecteur est en train de remplir.
+    const synchronise = (sauf?: string) => {
+      const p = enPouces(cm);
+      const valeurs: Record<string, number> = { cm, pieds: Math.floor(p / 12), pouces: p % 12, curseur: cm };
+      for (const [nom, v] of Object.entries(valeurs)) {
+        if (nom !== sauf && !(sauf === 'pieds' && nom === 'pouces') && !(sauf === 'pouces' && nom === 'pieds')) champ(nom).value = String(v);
+      }
+    };
+    const affiche = () => {
+      const ok = cm >= 100 && cm <= 250;
+      el('.erreur').hidden = ok;
+      el('.erreur').textContent = ok ? '' : f.dataset.vide!;
+      el('.resultat').hidden = !ok;
+      if (!ok) return;
+      const r = reponse(lang, unite(), cm);
+      el('.avis').textContent = r.avis;
+      el('.avis').hidden = !r.avis;
+      el('.nombre').textContent = r.nombre;
+      el('.vedette strong').textContent = r.vedette.nom;
+      el('.vedette span').textContent = r.vedette.detail;
+      const src = portrait(r.vedette.id);
+      if (photo.src !== src) photo.src = src;
+      el('.rang').textContent = r.rang;
+      el('.histoire').replaceChildren(...r.histoire.map((j) => {
+        const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span');
+        b.textContent = j.nom;
+        s.textContent = j.points;
+        li.append(b, ' ', s);
+        return li;
+      }));
+      el('.titre-actuels').textContent = r.titreActuels;
+      el('.actuels').textContent = r.actuels;
+    };
+    f.addEventListener('input', (e) => {
+      const nom = (e.target as HTMLInputElement).name;
+      if (nom === 'unite') {
+        f.querySelectorAll<HTMLElement>('.champs').forEach((c) => { c.hidden = c.dataset.unite !== unite(); });
+        synchronise();
+      } else {
+        cm = nom === 'cm' || nom === 'curseur'
+          ? Number(champ(nom).value)
+          : enCm(Number(champ('pieds').value) * 12 + Number(champ('pouces').value));
+        synchronise(nom);
+      }
+      affiche();
+    });
+    f.addEventListener('submit', (e) => e.preventDefault());
+    // Au retour arrière, le navigateur peut avoir gardé une autre saisie.
+    f.querySelectorAll<HTMLElement>('.champs').forEach((c) => { c.hidden = c.dataset.unite !== unite(); });
+    synchronise('cm');
+    affiche();
+  }
+</script>
+<style>
+  .simulateur { background: var(--bleu); color: #fff; border-radius: 10px; padding: 28px; margin-bottom: 20px; }
+  h2 { margin: 0 0 14px !important; font-size: 32px; }
+  h3 { margin: 24px 0 4px; font-size: 24px; }
+  p { margin: 0; }
+  .unites { display: flex; gap: 4px; margin: 0 0 16px; padding: 4px; border: 0; border-radius: 8px; background: rgba(16, 20, 38, 0.35); }
+  legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .unites label { flex: 1; position: relative; }
+  .unites input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .unites span { display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 4px 8px; border-radius: 6px; font-weight: 600; text-align: center; line-height: 1.2; }
+  .unites input:checked + span { background: #fff; color: var(--encre); }
+  .unites input:focus-visible + span { outline: 3px solid var(--jaune); outline-offset: 2px; }
+  .champs { display: flex; gap: 16px; }
+  .champs label { flex: 1; min-width: 0; font-weight: 600; }
+  .champs input { display: block; width: 100%; height: 56px; margin-top: 6px; padding: 0 12px; border: 2px solid var(--encre); border-radius: 6px; background: #fff; color: var(--encre); font: 700 30px var(--titre); }
+  .curseur { width: 100%; height: 32px; margin: 12px 0 0; accent-color: var(--jaune); cursor: pointer; }
+  .erreur { margin-top: 16px; font-weight: 600; }
+  .resultat { margin-top: 16px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.3); }
+  .avis { margin-bottom: 16px; font-weight: 600; }
+  .vedette { display: flex; align-items: center; gap: 16px; min-height: 76px; }
+  .vedette img { flex: 0 0 104px; width: 104px; height: 76px; border-radius: 8px; background: rgba(255, 255, 255, 0.15); object-fit: cover; object-position: top; }
+  .vedette strong { display: block; font: 800 clamp(34px, 4vw, 44px)/1 var(--titre); color: var(--jaune); overflow-wrap: anywhere; }
+  .vedette span { display: block; margin-top: 6px; }
+  .rang { margin-top: 16px; font-weight: 600; font-size: 19px; line-height: 1.35; }
+  .sous { font-size: 15px; }
+  .histoire { margin: 6px 0 0; padding: 0; list-style: none; }
+  .histoire :global(li) { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.22); }
+  .histoire :global(span) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .actuels { font-size: 15px; line-height: 1.55; }
+  [hidden] { display: none !important; }
+</style>
