@@ -199,6 +199,9 @@ const entetes = ENTETES[lang];
           td.dataset.colonne = c.colonne;
           td.dataset.issue = c.issue;
           if (c.titre) td.title = c.titre;
+          const libelle = document.createElement('span');
+          libelle.className = 'grille-libelle'; // visible sur téléphone, où les en-têtes de colonnes disparaissent
+          libelle.textContent = entetes[c.colonne];
           const valeur = document.createElement('span');
           valeur.className = 'grille-valeur';
           valeur.textContent = c.valeur;
@@ -209,7 +212,7 @@ const entetes = ENTETES[lang];
           const sr = document.createElement('span');
           sr.className = 'grille-sr';
           sr.textContent = c.titre ? ` ${c.titre} (${c.description})` : ` (${c.description})`;
-          td.append(valeur, signe, sr);
+          td.append(libelle, valeur, signe, sr);
           if (c.colonne === 'equipes') ajouterLogos(td, essai[12], essai[9]);
           tr.append(td);
         }
@@ -582,8 +585,8 @@ const entetes = ENTETES[lang];
   .vide[hidden] { display: none; }
   /* position: relative garde les textes masqués (.grille-sr) dans la grille : sans elle, la page déborde. */
   .grille-defile { position: relative; overflow-x: auto; margin: 0 0 16px; padding: 2px 2px 8px; -webkit-overflow-scrolling: touch; border-radius: 8px; }
-  .grille { border-collapse: separate; border-spacing: 4px; width: 100%; min-width: 980px; }
-  .grille thead th { padding: 6px 8px; background: #fff; color: var(--gris); font: 700 12px/1.15 Barlow, system-ui, sans-serif; letter-spacing: 0.03em; text-transform: uppercase; text-align: center; white-space: nowrap; }
+  .grille { border-collapse: separate; border-spacing: 4px; width: 100%; min-width: 940px; }
+  .grille thead th { padding: 6px 3px; background: #fff; color: var(--gris); font: 700 12px/1.15 Barlow, system-ui, sans-serif; letter-spacing: 0.03em; text-transform: uppercase; text-align: center; white-space: nowrap; }
   .grille thead th:first-child { position: sticky; left: 0; z-index: 2; text-align: left; }
   :global(.grille-nom) { position: sticky; left: 0; z-index: 1; width: 170px; min-width: 170px; max-width: 170px; padding: 7px 10px; border-radius: 6px; background: var(--encre); color: #fff; font: 700 14px/1.2 Barlow, system-ui, sans-serif; text-align: left; }
   :global(.grille-identite) { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 38px; }
@@ -594,6 +597,7 @@ const entetes = ENTETES[lang];
   :global(.grille-case.orange) { background: #b45309; }
   :global(.grille-case.rouge) { background: #b91c1c; }
   :global(.grille-case.gris) { background: #596275; }
+  :global(.grille-libelle) { display: none; }
   :global(.grille-valeur) { display: block; overflow-wrap: break-word; }
   :global(.logos-equipes) { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
   :global(.logo-equipe) { display: inline-block; width: 50px; height: 50px; object-fit: contain; }
@@ -623,6 +627,24 @@ const entetes = ENTETES[lang];
   .aide-boite h3 { margin: 16px 0 6px; }
   .liens { margin: 0; padding-left: 18px; }
   .liens li { margin-bottom: 6px; }
+  /* Sous 700 px, le tableau devient une carte par proposition, la plus récente en haut :
+     photo et nom, puis les attributs sur 3 colonnes, chacun avec son libellé. */
+  @media (max-width: 699px) {
+    .grille-defile { overflow: visible; margin-top: 4px; padding: 0; }
+    .grille { display: block; min-width: 0; }
+    .grille thead, .aide-defile { display: none; }
+    #portrait-lignes { display: flex; flex-direction: column-reverse; gap: 18px; }
+    :global(.grille-ligne) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+    :global(.grille-nom) { position: static; grid-column: 1 / -1; width: auto; min-width: 0; max-width: none; padding: 8px 12px; border-radius: 12px 12px 4px 4px; font-size: 18px; }
+    :global(.grille-identite) { gap: 12px; }
+    :global(.grille-photo) { width: 64px; height: 47px; }
+    :global(.grille-case) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; max-width: none; min-height: 68px; padding: 7px 4px; border-radius: 4px; }
+    :global(.grille-case[data-colonne='equipes']) { grid-column: 1 / -1; flex-flow: row wrap; column-gap: 10px; border-radius: 4px 4px 12px 12px; }
+    :global(.grille-libelle) { display: block; font-size: 12px; font-weight: 600; }
+    :global(.grille-case[data-colonne='equipes'] .grille-libelle) { flex-basis: 100%; }
+    :global(.grille-valeur) { max-width: 100%; hyphens: auto; }
+    :global(.grille-case .logos-equipes) { margin-top: 0; }
+  }
   @media (max-width: 520px) {
     .plateau { padding: 16px; }
     .numero { font-size: 22px; }
@@ -631,7 +653,5 @@ const entetes = ENTETES[lang];
     .fiche-joueur { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; }
     .fiche-photo { width: 96px; }
     .faits { grid-template-columns: 1fr 1fr; gap: 10px 16px; }
-    :global(.grille-nom) { width: 126px; min-width: 126px; max-width: 126px; font-size: 13px; }
-    :global(.grille-identite) { gap: 6px; }
   }
 </style>
