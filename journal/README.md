@@ -53,6 +53,17 @@ Avec le script fourni (export atomique vers `exports/logs.sqlite`, ignoré par G
 sqlite3 -header -column exports/logs.sqlite < requetes.sql
 ```
 
+### Tableau de bord
+
+Depuis la racine du dépôt, le journal, Search Console et Bing sur une seule page :
+
+```bash
+python3 outils/tableau_de_bord.py --actualiser   # sans --actualiser : données déjà sur le PC
+xdg-open rapports-seo/tableau-de-bord.html
+```
+
+La page reste sur le PC (`rapports-seo/` est ignoré par Git). Sans adresse IP, le tri entre scanners, faux robots et visiteurs est une estimation (règles dans le script).
+
 ### Automatiser la récupération (local uniquement)
 
 Ne pas passer par GitHub Actions : le dépôt est public et les logs ne doivent pas y être exposés.

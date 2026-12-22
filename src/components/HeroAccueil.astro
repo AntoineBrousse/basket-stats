@@ -1,0 +1,95 @@
+---
+// Le haut de l'accueil. À gauche : le titre, la promesse, le bouton. À droite : la carte des tirs de la dernière saison.
+// Le jaune ne sert qu'au mot mis en évidence (<b>).
+import cartes from '../data/cartes.json';
+import { adresse, type Lang } from '../site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+// Un carré par zone du terrain : plus il est grand, plus on y tire. Les plus grands sont aussi un peu plus clairs.
+const carres = Object.values(cartes).at(-1)!.match(/M[^M]+/g)!;
+const grand = (carre: string) => Number(carre.match(/h([\d.]+)/)![1]) >= 15;
+const t = {
+  fr: {
+    titre: ['Comprendre', 'la NBA par', 'les '], mot: 'chiffres',
+    chapo: 'Des stats avancées expliquées simplement, des calculateurs pour tes propres matchs et des analyses faites sur les vraies données.',
+    bouton: 'Jouer au quiz du jour',
+  },
+  en: {
+    titre: ['The NBA,', 'explained by', 'the '], mot: 'numbers',
+    chapo: 'Advanced stats in plain English, calculators for your own games and analysis built on real NBA data.',
+    bouton: 'Play today’s quiz',
+  },
+}[lang];
+---
+<section class="hero" aria-labelledby="accueil-titre">
+  <div class="terrain" aria-hidden="true">
+    {/* Le dessin de Carte.astro, tourné d'un quart de tour : la ligne de fond est à droite.
+        Le cadre va de 40 à 460, entre deux rangées de carrés, pour n'en trancher aucun. */}
+    <svg viewBox="0 40 352 420" preserveAspectRatio="xMaxYMid meet">
+      <g transform="translate(352) rotate(90)">
+        <g class="lignes"><path d="M-900 1H1400M30 0V139.5A237.5 237.5 0 0 0 470 139.5V0M170 0V192H330V0" /><circle cx="250" cy="192" r="60" /><circle cx="250" cy="50" r="8" /></g>
+        <path class="petits" d={carres.filter((c) => !grand(c)).join('')} /><path class="grands" d={carres.filter(grand).join('')} />
+      </g>
+    </svg>
+  </div>
+  {/* Les espaces entre les lignes comptent : sans elles, Google et les lecteurs d'écran liraient « Comprendrela NBA ». */}
+  <h1 id="accueil-titre"><span>{t.titre[0]}</span>{' '}<span>{t.titre[1]}</span>{' '}<span>{t.titre[2]}<b>{t.mot}</b></span></h1>
+  <p class="chapo">{t.chapo}</p>
+  <a class="bouton" href={adresse('jeu', lang)}>{t.bouton}<span aria-hidden="true">→</span></a>
+</section>
+<style>
+  .hero {
+    --encre: var(--encre-fixe); --bleu: var(--bleu-plein); /* le bloc garde ses couleurs en mode nuit */
+    --corps: clamp(76px, 10vw, 106px); /* taille du titre */
+    --terrain: max(34%, 60% - 198px); /* largeur réservée au terrain ; le paragraphe prend le reste */
+    position: relative;
+    display: grid;
+    justify-items: start;
+    margin: -40px 0 36px;
+    padding: 16px 0 30px;
+    color: #fff;
+    /* Un fond uni d'un bord à l'autre de la fenêtre, sans élargir la page (une image de bordure ne crée pas de défilement). */
+    border-image: linear-gradient(var(--encre) 0 0) fill 0 / 0 / 0 100vw;
+  }
+  h1, .chapo, .bouton { position: relative; } /* devant le terrain */
+  /* Trois lignes, même avant l'arrivée de la police : la page ne saute pas pendant le chargement. */
+  h1 { max-width: none; margin-left: -0.02em; font-size: var(--corps); line-height: 0.93; letter-spacing: -0.03em; white-space: nowrap; }
+  h1 span { display: block; }
+  /* Le bloc jaune passe devant la ligne du dessus : la queue du « p » (ou du « y ») disparaît derrière lui. */
+  b { position: relative; z-index: 0; font-weight: inherit; color: var(--encre); }
+  b::before { content: ''; position: absolute; z-index: -1; inset: 0.17em -0.09em 0.1em -0.05em; background: var(--jaune); }
+  .chapo { max-width: min(530px, 100% - var(--terrain) - 8px); margin: 18px 0 0; color: #dce1f7; font-size: clamp(17px, 1.65vw, 18px); line-height: 1.42; text-wrap: pretty; }
+  .bouton {
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+    min-height: 44px;
+    margin-top: 18px;
+    padding: 0 16px 0 18px;
+    background: var(--bleu);
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+  .bouton span { margin-top: -2px; font-size: 20px; line-height: 1; transition: transform 140ms ease; }
+  .bouton:hover { background: #fff; color: var(--encre); }
+  .bouton:hover span { transform: translateX(3px); }
+  /* Le terrain prend toute la hauteur du bloc ; sa ligne de fond suit le bord droit du contenu. */
+  .terrain { position: absolute; inset: 0 0 0 auto; width: var(--terrain); overflow: hidden; opacity: 0.72; } /* 0,72 : plus discret que le bouton */
+  svg { position: relative; display: block; width: 100%; height: 100%; overflow: visible; }
+  .lignes { fill: none; stroke: #fff; stroke-opacity: 0.3; stroke-width: 2; }
+  .petits { fill: var(--bleu); }
+  .grands { fill: #3d5aff; }
+  @media (max-width: 680px) {
+    .hero { --corps: min(16vw, 84px); margin-bottom: 28px; padding: 12px 0 22px; }
+    .chapo { max-width: none; margin-top: 14px; }
+    .bouton { gap: 14px; margin-top: 14px; padding: 0 14px 0 16px; }
+    /* Derrière le titre seulement, du haut du bloc au bas du bloc jaune : le paragraphe reste au calme. */
+    .terrain { grid-row: 1 / 2; inset: -12px -24px calc(-0.035 * var(--corps)) 0; width: auto; }
+    svg { top: -20%; left: 2px; height: 140%; } /* 2 px : la ligne de fond sort de l'écran */
+  }
+  @media (prefers-reduced-motion: reduce) { .bouton, .bouton span { transition: none; } }
+  @media (forced-colors: active) { .hero { border-image-source: none; } } /* pas « border-image: none » : la compression du CSS le vide */
+</style>

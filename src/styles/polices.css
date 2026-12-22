@@ -1,0 +1,15 @@
+/* Polices de secours, affichées le temps que Barlow arrive. Elles sont réglées sur sa largeur et sa hauteur :
+   sans ce réglage, le texte change de nombre de lignes et la page saute pendant le chargement.
+   Arial pour les ordinateurs et l'iPhone, Roboto pour Android. Les piles de polices sont dans site.css. */
+@font-face { font-family: 'Barlow secours'; font-weight: 400; src: local('Arial'), local('ArialMT'), local('Liberation Sans');
+  size-adjust: 95.3%; ascent-override: 104.9%; descent-override: 21%; line-gap-override: 0%; }
+@font-face { font-family: 'Barlow secours'; font-weight: 600 700; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  size-adjust: 91.4%; ascent-override: 109.4%; descent-override: 21.9%; line-gap-override: 0%; }
+@font-face { font-family: 'Barlow Condensed secours'; font-weight: 700 800; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  size-adjust: 76.7%; ascent-override: 130.3%; descent-override: 26.1%; line-gap-override: 0%; }
+@font-face { font-family: 'Barlow secours Android'; font-weight: 400; src: local('Roboto'), local('Roboto-Regular');
+  size-adjust: 96.5%; ascent-override: 103.6%; descent-override: 20.7%; line-gap-override: 0%; }
+@font-face { font-family: 'Barlow secours Android'; font-weight: 600 700; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto');
+  size-adjust: 97.1%; ascent-override: 102.9%; descent-override: 20.6%; line-gap-override: 0%; }
+@font-face { font-family: 'Barlow Condensed secours Android'; font-weight: 700 800; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto');
+  size-adjust: 81.5%; ascent-override: 122.7%; descent-override: 24.5%; line-gap-override: 0%; }

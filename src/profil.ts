@@ -29,7 +29,8 @@ export interface Calendriers {
 }
 export interface Donnees extends Calendriers {
   source: string; // ici, les calendriers donnent l'index d'un profil
-  joueurs: Joueur[];
+  joueurs: Joueur[]; // les réponses possibles
+  autres: [number, string, string][]; // ceux qu'on peut seulement proposer : id, nom, premiere_saison
   profils: Profil[];
 }
 
@@ -43,6 +44,7 @@ export const TEXTES_CHOIX = {
     etapes: [
       'Choisis tes joueurs : tous, en activité ou anciens.',
       'Choisis ton niveau. Rookie : les stars. Confirmé : des joueurs connus. Vétéran : les moins connus. Chaque combinaison a son défi du jour.',
+      'Tu peux proposer tous les joueurs vus en NBA depuis 1997-98. La réponse, elle, a toujours fait au moins une saison à 50 matchs et 25 minutes de moyenne.',
     ],
     note: '« En activité » : les joueurs déjà vus en NBA cette saison. « Anciens » : ceux qui n’ont joué ni cette saison, ni la précédente. Le niveau dépend des statistiques en carrière, complétées par une liste tenue à la main.',
   },
@@ -55,6 +57,7 @@ export const TEXTES_CHOIX = {
     etapes: [
       'Choose your players: all, active or former.',
       'Choose your level. Rookie: the stars. Pro: well-known players. Veteran: the least known. Every combination has its own daily challenge.',
+      'You can guess anyone who has played in the NBA since 1997-98. The answer always has at least one season with 50 games and 25 minutes per game.',
     ],
     note: '“Active” means players who have appeared in the NBA this season. “Former” means those who played neither this season nor the last one. Levels are based on career stats, plus a hand-kept list.',
   },
@@ -146,7 +149,8 @@ export const normaliser = (texte: string) =>
 
 // Joueurs à suggérer pour une saisie : ceux dont c'est le nom de famille, puis les débuts de mot, puis le reste.
 // Toujours par ordre alphabétique : l'ordre des données ne doit jamais trahir le calendrier.
-export const suggerer = <T extends { cle: string }>(joueurs: T[], saisie: string, max = 20): T[] => {
+// Quatre-vingts au plus : « williams » en donne déjà 61.
+export const suggerer = <T extends { cle: string }>(joueurs: T[], saisie: string, max = 80): T[] => {
   const q = normaliser(saisie);
   if (!q) return [];
   const rang = (cle: string) => {
@@ -205,27 +209,43 @@ export const poste = (lang: Lang, code: string) =>
     .join(' / ');
 
 const PAYS_FR: Record<string, string> = {
+  Angola: 'Angola',
+  'Antigua and Barbuda': 'Antigua-et-Barbuda',
   Argentina: 'Argentine',
   Australia: 'Australie',
   Austria: 'Autriche',
   Bahamas: 'Bahamas',
   Belgium: 'Belgique',
+  Belize: 'Belize',
   'Bosnia and Herzegovina': 'Bosnie-Herzégovine',
   Brazil: 'Brésil',
+  'British Virgin Islands': 'Îles Vierges britanniques',
+  Bulgaria: 'Bulgarie',
+  'Cabo Verde': 'Cap-Vert',
   Cameroon: 'Cameroun',
   Canada: 'Canada',
+  Congo: 'République du Congo',
   China: 'Chine',
+  Colombia: 'Colombie',
   Croatia: 'Croatie',
+  Cuba: 'Cuba',
   'Czech Republic': 'République tchèque',
   DRC: 'République démocratique du Congo',
-  'Democratic Republic of the Congo': 'République démocratique du Congo',
+  Denmark: 'Danemark',
   'Dominican Republic': 'République dominicaine',
+  Egypt: 'Égypte',
+  Estonia: 'Estonie',
   Finland: 'Finlande',
   France: 'France',
+  Gabon: 'Gabon',
   Georgia: 'Géorgie',
   Germany: 'Allemagne',
+  Ghana: 'Ghana',
   Greece: 'Grèce',
+  Guinea: 'Guinée',
   Haiti: 'Haïti',
+  Iran: 'Iran',
+  Ireland: 'Irlande',
   Israel: 'Israël',
   Italy: 'Italie',
   Jamaica: 'Jamaïque',
@@ -233,33 +253,49 @@ const PAYS_FR: Record<string, string> = {
   Latvia: 'Lettonie',
   Lebanon: 'Liban',
   Lithuania: 'Lituanie',
+  Macedonia: 'Macédoine du Nord',
+  Mali: 'Mali',
+  Mexico: 'Mexique',
   Montenegro: 'Monténégro',
   Netherlands: 'Pays-Bas',
   'New Zealand': 'Nouvelle-Zélande',
+  Nicaragua: 'Nicaragua',
   Nigeria: 'Nigeria',
+  Panama: 'Panama',
   Poland: 'Pologne',
   Portugal: 'Portugal',
   'Puerto Rico': 'Porto Rico',
+  Romania: 'Roumanie',
   Russia: 'Russie',
+  'Saint Lucia': 'Sainte-Lucie',
+  Scotland: 'Écosse',
   Senegal: 'Sénégal',
   Serbia: 'Serbie',
   Slovenia: 'Slovénie',
+  'South Korea': 'Corée du Sud',
+  'South Sudan': 'Soudan du Sud',
   Spain: 'Espagne',
   'St. Vincent & Grenadines': 'Saint-Vincent-et-les-Grenadines',
+  Sudan: 'Soudan',
   Sweden: 'Suède',
   Switzerland: 'Suisse',
+  Tanzania: 'Tanzanie',
+  'Trinidad and Tobago': 'Trinité-et-Tobago',
+  Tunisia: 'Tunisie',
   Turkey: 'Turquie',
   'US Virgin Islands': 'Îles Vierges des États-Unis',
   USA: 'États-Unis',
   Ukraine: 'Ukraine',
   'United Kingdom': 'Royaume-Uni',
+  Uruguay: 'Uruguay',
   Venezuela: 'Venezuela',
 };
 
 const PAYS_EN: Record<string, string> = {
   USA: 'United States',
   DRC: 'DR Congo',
-  'Democratic Republic of the Congo': 'DR Congo',
+  Congo: 'Republic of the Congo',
+  Macedonia: 'North Macedonia',
   'St. Vincent & Grenadines': 'St. Vincent & the Grenadines',
 };
 
@@ -277,6 +313,12 @@ export const draft = (lang: Lang, d: Draft) => {
   const [annee, tour, rang] = d;
   if (lang === 'fr') return `drafté en ${annee} (${ordinalFr(tour)} tour, ${ordinalFr(rang)} choix)`;
   return `drafted in ${annee} (${ordinalEn(tour)} round, ${ordinalEn(rang)} pick)`;
+};
+
+// « 1er tour », « 2e tour » ou « non drafté » : la colonne Draft du Portrait.
+export const tourDraft = (lang: Lang, d: Draft) => {
+  if (!d) return draft(lang, d);
+  return lang === 'fr' ? `${ordinalFr(d[1])} tour` : `${ordinalEn(d[1])} round`;
 };
 
 // Portrait officiel hébergé sur le CDN de NBA.com (même source que PortraitNBA.astro) :
@@ -328,7 +370,18 @@ const LOGOS_EQUIPE: Record<string, number> = {
   WAS: 1610612764,
 };
 
-export const ajouterLogos = (conteneur: HTMLElement, sigles: string[], saison = '') => {
+// NBA.com fournit chaque logo pour fond clair (L) et pour fond sombre (D) : on suit le mode jour ou nuit de la page.
+const adresseLogo = (id: string, sombre = document.documentElement.dataset.theme === 'dark') =>
+  `https://cdn.nba.com/logos/nba/${id}/primary/${sombre ? 'D' : 'L'}/logo.svg`;
+let suiviTheme: MutationObserver | undefined;
+
+// fondSombre : le bloc reste sombre même de jour, comme l'écran de fin.
+export const ajouterLogos = (conteneur: HTMLElement, sigles: string[], saison = '', fondSombre = false) => {
+  if (!suiviTheme) {
+    suiviTheme = new MutationObserver(() =>
+      document.querySelectorAll<HTMLImageElement>('.logo-equipe[data-equipe]').forEach((l) => { l.src = adresseLogo(l.dataset.equipe!); }));
+    suiviTheme.observe(document.documentElement, { attributeFilter: ['data-theme'] });
+  }
   const bloc = document.createElement('span');
   bloc.className = 'logos-equipes';
   for (const sigle of new Set(sigles)) {
@@ -341,7 +394,11 @@ export const ajouterLogos = (conteneur: HTMLElement, sigles: string[], saison = 
     logo.loading = 'lazy';
     logo.alt = sigle;
     logo.title = sigle;
-    logo.src = `https://cdn.nba.com/logos/nba/${id}/primary/L/logo.svg`;
+    if (fondSombre) logo.src = adresseLogo(String(id), true);
+    else {
+      logo.dataset.equipe = String(id); // à changer avec le mode
+      logo.src = adresseLogo(String(id));
+    }
     logo.addEventListener('error', () => logo.remove());
     bloc.append(logo);
   }
@@ -353,32 +410,59 @@ export interface Indice {
   valeur: string;
 }
 
+// Ce que montre l'écran de fin des deux jeux (EcranFin.astro).
+export type Fait = { label: string; valeur: string; pays?: string }; // pays : le nom de NBA.com, pour le drapeau
 export interface Fiche {
-  equipeSaison: string;
-  stats: string;
-  tirs: string;
-  faits: { label: string; valeur: string }[];
+  equipes: string;
+  saison: string; // « saison 2005-06 », après le nom de l'équipe
+  sigles: string[];
+  annee: string; // choisit les logos : ceux de l'époque
+  decor: string; // en grand derrière le joueur
+  chiffres: Fait[];
+  tirs?: (Fait & { part: number })[];
+  faits: Fait[];
 }
 
-// La fiche du joueur, affichée une fois la partie terminée.
+// « Draft 2001 » et « 1er tour, 26e choix », ou « Draft » et « non drafté ».
+export const faitDraft = (lang: Lang, d: Draft): Fait => {
+  if (!d) return { label: 'Draft', valeur: draft(lang, d) };
+  return lang === 'fr'
+    ? { label: `Draft ${d[0]}`, valeur: `${tourDraft(lang, d)}, ${ordinalFr(d[2])} choix` }
+    : { label: `${d[0]} draft`, valeur: `${tourDraft(lang, d)}, ${ordinalEn(d[2])} pick` };
+};
+
+// L'écran de fin du Profil : les stats de la saison cachée, puis le joueur.
+// Le décor est le sigle de l'équipe : la base n'a qu'un numéro de maillot par joueur, pas un par saison.
 export const fiche = (lang: Lang, joueur: Joueur, profil: Profil): Fiche => {
   const fr = lang === 'fr';
   const [, , posteCode, cm, pieds, paysCode, universite, draftData, debut, carriere] = joueur;
-  const [, saisonJouee, , nomsEquipes, matchs, pts, reb, pd, ts, interieur, mi, trois] = profil;
+  const [, annee, sigles, equipes, matchs, pts, reb, pd, ts, interieur, mi, trois] = profil;
+  const part = (n: number, label: string) => ({ label, valeur: pct(lang, n, 0), part: n });
   return {
-    equipeSaison: fr ? `${nomsEquipes} · saison ${saisonJouee}` : `${nomsEquipes} · ${saisonJouee} season`,
-    stats: `${nombre(lang, pts, 1)} pts · ${nombre(lang, reb, 1)} ${fr ? 'rbds' : 'rebs'} · ${nombre(lang, pd, 1)} ${fr ? 'pds' : 'asts'} · TS ${pct(lang, ts)}`,
-    tirs: fr
-      ? `Tirs : ${pct(lang, trois, 0)} à 3 points, ${pct(lang, mi, 0)} à mi-distance, ${pct(lang, interieur, 0)} près du panier.`
-      : `Shot mix: ${pct(lang, trois, 0)} from three, ${pct(lang, mi, 0)} midrange, ${pct(lang, interieur, 0)} at the rim.`,
+    equipes,
+    saison: fr ? `saison ${annee}` : `${annee} season`,
+    sigles: sigles.split('/'),
+    annee,
+    decor: sigles.replaceAll('/', ' '),
+    chiffres: [
+      { label: fr ? 'points par\u00a0match' : 'points per\u00a0game', valeur: nombre(lang, pts, 1) },
+      { label: fr ? 'rebonds par\u00a0match' : 'rebounds per\u00a0game', valeur: nombre(lang, reb, 1) },
+      { label: fr ? 'passes par\u00a0match' : 'assists per\u00a0game', valeur: nombre(lang, pd, 1) },
+      { label: 'True Shooting\u00a0%', valeur: nombre(lang, ts, 1) },
+    ],
+    tirs: [
+      part(trois, fr ? 'à 3\u00a0points' : 'from three'),
+      part(mi, fr ? 'à mi-distance' : 'midrange'),
+      part(interieur, fr ? 'près du panier' : 'at the rim'),
+    ],
     faits: [
       { label: fr ? 'Poste' : 'Position', valeur: poste(lang, posteCode) },
       { label: fr ? 'Taille' : 'Height', valeur: taille(lang, cm, pieds) },
-      { label: fr ? 'Pays' : 'Country', valeur: pays(lang, paysCode) },
+      { label: fr ? 'Pays' : 'Country', valeur: pays(lang, paysCode), pays: paysCode },
       { label: fr ? 'Université' : 'College', valeur: universite },
-      { label: fr ? 'Draft' : 'Draft', valeur: draft(lang, draftData) },
-      { label: fr ? 'Première saison' : 'First season', valeur: debut },
-      { label: fr ? 'Matchs joués' : 'Games played', valeur: nombre(lang, matchs) },
+      { label: fr ? `Matchs en ${annee}` : `Games in ${annee}`, valeur: nombre(lang, matchs) },
+      { label: fr ? '1re saison' : 'First season', valeur: debut },
+      faitDraft(lang, draftData),
       { label: fr ? 'Clubs en carrière' : 'Career teams', valeur: carriere.length > 0 ? carriere.join(', ') : '—' },
     ],
   };

@@ -6,6 +6,7 @@ import Reperes from '../../components/Reperes.astro';
 import donnees from '../../data/per.json';
 import { portrait } from '../../profil';
 import { nombre, pct } from '../../format';
+import { adresse } from '../../site';
 
 const n = (v: number, d = 0) => nombre('en', v, d);
 const { reperes: r, duel, poids, seuil_tir: tir, temps_de_jeu: [reed, mitchell], match: { a, b } } = donnees;
@@ -75,7 +76,7 @@ const sourceFormula = 'https://www.basketball-reference.com/about/per.html';
     </section>
     <div class="suite">
       <h2>What PER doesn’t tell you</h2>
-      <p>It doesn’t tell you whether a player shoots well. One more two-pointer raises the grade as long as he hits {pct('en', tir.deux_points, 0)} of them, while the league hits {pct('en', tir.ligue, 0)}. So shooting a lot, even badly, can help a player’s PER.</p>
+      <p>It doesn’t tell you whether a player shoots well. One more two-pointer raises the grade as long as he hits {pct('en', tir.deux_points, 0)} of them, while the league hits {pct('en', tir.ligue, 0)}. So shooting a lot, even badly, can help a player’s PER. To see who carries the offense, check <a href={adresse('usage-rate', 'en')}>usage rate</a>.</p>
       <p>It doesn’t tell you whether he’d keep it up in a bigger role, either. {reed.joueur} ranks ahead of {mitchell.joueur}, but he plays {n(reed.minutes_par_match)} minutes a game. Mitchell plays {n(mitchell.minutes_par_match)}.</p>
 
       <h2>Next time you watch</h2>

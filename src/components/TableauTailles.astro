@@ -16,7 +16,7 @@ const t = fr
     <thead><tr><th scope="col">{t.taille}</th><th scope="col">{t.total}</th><th scope="col">{t.actuels}</th><th scope="col" class="nom">{t.marqueur}</th><th scope="col">{t.points}</th></tr></thead>
     <tbody>
       {donnees.tailles.map((l) => (
-        <tr>
+        <tr data-pouces={l.pouces}>
           <th scope="row"><b>{fr ? metres(lang, l.cm) : pieds(l.pouces)}</b> <span>{fr ? pieds(l.pouces) : metres(lang, l.cm)}</span></th>
           <td>{nombre(lang, l.total)}</td>
           <td>{nombre(lang, l.actuels.length)}</td>
@@ -28,7 +28,7 @@ const t = fr
   </table>
 </div>
 <style>
-  .cadre { overflow-x: auto; background: #fff; border: 1px solid var(--trait); border-radius: 10px; padding: 6px 20px; }
+  .cadre { overflow-x: auto; background: var(--surface); border: 1px solid var(--trait); border-radius: 10px; padding: 6px 8px; }
   table { width: 100%; border-collapse: collapse; }
   th, td { padding: 9px 0 9px 16px; border-bottom: 1px solid var(--trait); text-align: right; font-variant-numeric: tabular-nums; }
   tbody tr:last-child > * { border-bottom: 0; }
@@ -36,10 +36,19 @@ const t = fr
   th:first-child { padding-left: 0; text-align: left; white-space: nowrap; font-weight: 400; }
   th span { margin-left: 6px; color: var(--gris); font-size: 15px; }
   .nom { text-align: left; padding-left: 32px; }
+  /* La taille choisie dans le simulateur (posé par son script). */
+  tbody tr:hover { background: var(--fond); }
+  tbody tr[data-choisie] { background: var(--jaune); color: var(--encre-fixe); }
+  tbody tr[data-choisie] span { color: inherit; }
+  tbody tr > :first-child { padding-left: 12px; }
+  thead th:first-child { padding-left: 12px; }
+  tr > :last-child { padding-right: 12px; }
   @media (max-width: 520px) {
-    .cadre { padding: 4px 14px; }
+    .cadre { padding: 4px 6px; }
     th, td { padding: 8px 0 8px 8px; font-size: 14px; }
     th span { display: block; margin: 0; font-size: 13px; }
     .nom { padding-left: 14px; }
+    tbody tr > :first-child, thead th:first-child { padding-left: 8px; }
+    tr > :last-child { padding-right: 8px; }
   }
 </style>

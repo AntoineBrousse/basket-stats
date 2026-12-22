@@ -7,22 +7,26 @@ interface Props {
   lang: Lang;
   entree: EntreePage;
   badge?: boolean; // la catégorie, utile seulement quand la liste en mélange plusieurs
-  grande?: boolean; // toute la largeur, avec l'image de couverture
+  image?: boolean; // l'image de couverture au-dessus du titre
   niveau?: 2 | 3; // niveau du titre dans la page
 }
-const { lang, entree, badge = false, grande = false, niveau = 3 } = Astro.props;
+const { lang, entree, badge = false, image = false, niveau = 3 } = Astro.props;
 const { moyenne } = entree;
 const Titre = `h${niveau}` as 'h2' | 'h3';
 ---
-<div class:list={['carte', { grande }]}>
-  {grande && entree.couverture && <img src={lien(`couvertures/${entree.couverture}-${lang}.png`)} width="1200" height="630" alt="" />}
-  {moyenne && (
-    <p class="moyenne">
-      <strong>{moyenne.pourcentage ? pct(lang, moyenne.valeur) : nombre(lang, moyenne.valeur, 1)}</strong>{' '}
-      {lang === 'fr' ? 'moyenne NBA' : 'NBA average'} {moyenne.saison}
-    </p>
+<div class:list={['carte', { 'avec-image': image }]}>
+  {image && entree.couverture && <img src={lien(`couvertures/${entree.couverture}-${lang}.png`)} width="1200" height="630" alt="" />}
+  {(badge || moyenne) && (
+    <div class="entete">
+      {badge && <span class:list={['categorie', `categorie-${entree.rubrique}`]}>{CATEGORIES[lang][entree.rubrique]}</span>}
+      {moyenne && (
+        <p class="moyenne">
+          <strong>{moyenne.pourcentage ? pct(lang, moyenne.valeur) : nombre(lang, moyenne.valeur, 1)}</strong>{' '}
+          {lang === 'fr' ? 'moyenne NBA' : 'NBA average'} {moyenne.saison}
+        </p>
+      )}
+    </div>
   )}
-  {badge && <span class:list={['categorie', `categorie-${entree.rubrique}`]}>{CATEGORIES[lang][entree.rubrique]}</span>}
   <div class="texte">
     <Titre class="titre"><a href={adresse(entree.page, lang)} set:html={sansCoupure(entree.titre[lang])} /></Titre>
     <p class="resume" set:html={sansCoupure(entree.resume[lang])} />
@@ -30,6 +34,7 @@ const Titre = `h${niveau}` as 'h2' | 'h3';
   <span class="fleche" aria-hidden="true">→</span>
 </div>
 <style>
+  /* Le contenu part du haut et donne sa hauteur à la carte. Seules les cartes d'une même rangée s'alignent sur la plus haute. */
   .carte {
     position: relative;
     display: grid;
@@ -37,11 +42,10 @@ const Titre = `h${niveau}` as 'h2' | 'h3';
     grid-template-rows: auto 1fr;
     column-gap: 14px;
     height: 100%;
-    min-height: 172px;
     padding: 18px;
     border: 1px solid #d5dced;
     border-radius: 14px;
-    background: #fff;
+    background: var(--surface);
     box-shadow: 0 5px 18px rgba(16, 20, 38, 0.035);
     overflow: hidden;
     transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
@@ -66,11 +70,8 @@ const Titre = `h${niveau}` as 'h2' | 'h3';
   }
   .carte:hover::before { transform: scaleY(1); }
   .carte:has(a:focus-visible) { outline: 3px solid var(--jaune); outline-offset: 2px; box-shadow: 0 0 0 2px var(--encre); }
+  .entete { grid-column: 1 / -1; grid-row: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 14px; }
   .categorie {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    justify-self: end;
-    align-self: start;
     padding: 5px 8px;
     border-radius: 999px;
     background: #eef1ff;
@@ -83,9 +84,10 @@ const Titre = `h${niveau}` as 'h2' | 'h3';
   }
   .categorie-jeu { background: #fff5c8; color: #665000; }
   .categorie-analyses { background: #eef0f6; color: #39425e; }
-  .moyenne { grid-column: 1 / -1; grid-row: 1; justify-self: start; margin: 0 0 22px; color: var(--gris); font-size: 13px; font-weight: 600; line-height: 1.3; }
+  .moyenne { margin: 0; color: var(--gris); font-size: 13px; font-weight: 600; line-height: 1.3; }
   .moyenne strong { display: block; color: var(--bleu); font: 800 34px/1 var(--titre); }
-  .texte { grid-column: 1; grid-row: 2; align-self: end; min-width: 0; }
+  .categorie + .moyenne strong { display: inline; font: inherit; font-weight: 700; } /* à côté de l'étiquette : sur une ligne */
+  .texte { grid-column: 1; grid-row: 2; min-width: 0; }
   .titre { max-width: 420px; margin: 0; font: 800 27px/1.02 var(--titre); letter-spacing: -0.01em; }
   .titre a { color: var(--encre); text-decoration: none; }
   .titre a::after { content: ''; position: absolute; inset: 0; }
@@ -94,7 +96,7 @@ const Titre = `h${niveau}` as 'h2' | 'h3';
   .fleche {
     grid-column: 2;
     grid-row: 2;
-    align-self: end;
+    align-self: center;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -102,35 +104,28 @@ const Titre = `h${niveau}` as 'h2' | 'h3';
     height: 38px;
     border: 1px solid #dce2f1;
     border-radius: 50%;
-    background: #fff;
+    background: var(--surface);
     color: var(--bleu);
     font-size: 20px;
     transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
   }
-  .carte:hover .fleche { border-color: var(--jaune); background: var(--jaune); color: var(--encre); transform: translateX(2px); }
-  .grande { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 38px; column-gap: 28px; }
-  .grande img { grid-column: 1; grid-row: 1 / 3; display: block; width: 100%; height: auto; border-radius: 8px; }
-  .grande .texte { grid-column: 2; }
-  .grande .titre { max-width: none; font-size: clamp(30px, 3.1vw, 40px); }
-  .grande .resume { max-width: none; font-size: 17px; }
-  .grande .fleche { grid-column: 3; }
-  @media (max-width: 760px) {
-    .grande { grid-template-columns: minmax(0, 1fr) 38px; column-gap: 14px; }
-    .grande img { grid-column: 1 / -1; grid-row: 1; margin-bottom: 18px; }
-    .grande .texte { grid-column: 1; }
-    .grande .fleche { grid-column: 2; }
-  }
+  .carte:hover .fleche { --encre: var(--encre-fixe); border-color: var(--jaune); background: var(--jaune); color: var(--encre); transform: translateX(2px); }
+  .avec-image img { grid-column: 1 / -1; grid-row: 1; display: block; width: 100%; height: auto; margin-bottom: 18px; border-radius: 8px; }
+  .avec-image .titre, .avec-image .resume { max-width: 560px; }
+  .avec-image .titre { font-size: 32px; }
   @media (max-width: 520px) {
-    .carte { grid-template-columns: minmax(0, 1fr) 34px; min-height: 0; padding: 16px; }
-    .categorie { margin-bottom: 12px; }
-    .moyenne { margin-bottom: 16px; }
+    .carte { grid-template-columns: minmax(0, 1fr) 34px; padding: 16px; }
     .titre { font-size: 24px; }
-    .grande .titre { font-size: 28px; }
+    .avec-image .titre { font-size: 28px; }
     .resume { font-size: 14px; }
-    .grande .resume { font-size: 15px; }
     .fleche { width: 34px; height: 34px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .carte, .carte::before, .fleche { transition: none; }
   }
+  :global([data-theme='dark']) :is(.carte, .fleche) { border-color: var(--trait); }
+  :global([data-theme='dark']) .carte:hover { border-color: #5E6FC4; background: var(--relief); }
+  :global([data-theme='dark']) .categorie { background: #2A3566; color: #C3CDFF; }
+  :global([data-theme='dark']) .categorie-jeu { background: #4A3F12; color: #FFE27A; }
+  :global([data-theme='dark']) .categorie-analyses { background: #2B3350; color: #CDD4EA; }
 </style>

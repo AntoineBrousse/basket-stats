@@ -1,0 +1,53 @@
+{
+  "source": "Base NBA locale (box scores officiels NBA.com), pace recalculé le 22 décembre 2026",
+  "saison": "2025-26",
+  "equipes": 30,
+  "reperes": {
+    "rapide": 102.76695199426054,
+    "moyenne": 98.61479849246906,
+    "lent": 94.13587322581138
+  },
+  "equipe_rapide": {
+    "equipe_id": 1610612748,
+    "equipe": "Miami Heat",
+    "sigle": "MIA",
+    "pace": 102.76695199426054,
+    "offensive_rating": 117.44492560806943,
+    "points_par_match": 120.86585365853658,
+    "matchs": 82
+  },
+  "equipe_lente": {
+    "equipe_id": 1610612738,
+    "equipe": "Boston Celtics",
+    "sigle": "BOS",
+    "pace": 94.13587322581138,
+    "offensive_rating": 121.88384380024476,
+    "points_par_match": 114.85365853658537,
+    "matchs": 82
+  },
+  "exemple": {
+    "attaques_equipe": 100,
+    "attaques_adversaire": 100,
+    "minutes_match": 48
+  },
+  "duel": [
+    {
+      "equipe_id": 1610612752,
+      "equipe": "New York Knicks",
+      "sigle": "NYK",
+      "pace": 96.11193052167225,
+      "offensive_rating": 121.22936677953253,
+      "points_par_match": 116.45121951219512,
+      "matchs": 82
+    },
+    {
+      "equipe_id": 1610612741,
+      "equipe": "Chicago Bulls",
+      "sigle": "CHI",
+      "pace": 101.8417250644232,
+      "offensive_rating": 113.95634541185271,
+      "points_par_match": 116.3048780487805,
+      "matchs": 82
+    }
+  ]
+}

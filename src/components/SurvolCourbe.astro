@@ -1,0 +1,75 @@
+---
+// Cadre d'une courbe : au survol, un trait sur la saison visée, un point sur chaque ligne et une bulle avec les chiffres.
+// Le <svg> se place à l'intérieur ; x, y et base sont dans ses unités. Les saisons sont espacées régulièrement.
+// Les textes sont dans des attributs : le tableau sous la courbe (TableauDonnees) les donne déjà aux moteurs et aux lecteurs d'écran.
+interface Props {
+  viewBox: string;
+  base: number; // hauteur du zéro
+  series: { nom: string; couleur: string }[];
+  points: { x: number; titre: string; valeurs: { y: number; texte: string }[] }[];
+}
+const { viewBox, base, series, points } = Astro.props;
+const [gauche, haut, largeur, hauteur] = viewBox.split(' ').map(Number);
+const pas = points[1].x - points[0].x;
+const pc = (part: number) => `${(100 * part).toFixed(2)}%`;
+// La bulle se met du côté où il y a de la place : à gauche ou à droite du trait, au-dessus ou au-dessous des lignes.
+const cote = (x: number, ys: number[]) => ({
+  avant: x - gauche > largeur / 2,
+  dessus: Math.min(...ys) - haut > base - Math.max(...ys),
+});
+---
+<div class="cadre">
+  <slot />
+  <div class="survol" aria-hidden="true" style={`height:${pc((base - haut) / hauteur)}`}>
+    {points.map(({ x, titre, valeurs }) => (
+      <div class="saison" style={`left:${pc((x - pas / 2 - gauche) / largeur)};width:${pc(pas / largeur)}`}>
+        {valeurs.map((v, i) => <i style={`top:${pc((v.y - haut) / (base - haut))};background:${series[i].couleur}`}></i>)}
+        <div class:list={['bulle', cote(x, valeurs.map((v) => v.y))]} data-titre={titre}>
+          {valeurs.map((v, i) => <span data-nom={series[i].nom} data-valeur={v.texte} style={`--couleur:${series[i].couleur}`}></span>)}
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+<style>
+  .cadre { position: relative; }
+  .survol { position: absolute; inset: 0 0 auto; }
+  .saison { position: absolute; top: 0; bottom: 0; cursor: crosshair; }
+  .saison:not(:hover) > * { display: none; }
+  .saison:hover::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px solid var(--gris); }
+  i { position: absolute; left: 50%; width: 14px; height: 14px; margin: -7px; border: 2px solid var(--fond); border-radius: 50%; }
+  .bulle {
+    --ecart: 18px;
+    position: absolute;
+    bottom: 5px;
+    left: calc(50% + var(--ecart));
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--surface);
+    box-shadow: 0 2px 12px rgba(16, 20, 38, 0.2);
+    font-size: 16px;
+    line-height: 1.4;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .avant { left: auto; right: calc(50% + var(--ecart)); }
+  .dessus { bottom: auto; top: 0; }
+  .bulle::before { content: attr(data-titre); font-weight: 700; }
+  .bulle span {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-left: 18px;
+    background: radial-gradient(circle at 5px 50%, var(--couleur) 4.5px, transparent 5px);
+    font-variant-numeric: tabular-nums;
+  }
+  .bulle span::before { content: attr(data-nom); color: var(--gris); }
+  .bulle span::after { content: attr(data-valeur); font-weight: 700; }
+  @media (max-width: 700px) {
+    i { width: 12px; height: 12px; margin: -6px; }
+    .bulle { --ecart: 9px; padding: 6px 9px; font-size: 13px; line-height: 1.35; }
+    .bulle span { gap: 8px; padding-left: 14px; }
+  }
+  /* Écran tactile : sur iPhone, un élément ne réagit au toucher que s'il a ce curseur. */
+  @media (hover: none) { .saison { cursor: pointer; -webkit-tap-highlight-color: transparent; } }
+</style>

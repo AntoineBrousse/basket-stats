@@ -2,7 +2,7 @@
 import Page from '../../layouts/Page.astro';
 import Signature from '../../components/Signature.astro';
 import SimulateurTaille from '../../components/SimulateurTaille.astro';
-import TableauDonnees from '../../components/TableauDonnees.astro';
+import CourbeTailles from '../../components/CourbeTailles.astro';
 import TableauTailles from '../../components/TableauTailles.astro';
 import donnees from '../../data/tailles.json';
 import { date, nombre, saison } from '../../format';
@@ -14,6 +14,8 @@ const h = (cm: number) => pieds(enPouces(cm));
 const { tailles, moyennes } = donnees;
 const debut = moyennes[0], fin = moyennes[moyennes.length - 1];
 const petit = tailles[0], grand = tailles[tailles.length - 1];
+const vus = tailles.filter((t) => t.actuels.length > 0); // tailles d’au moins un joueur de la saison en cours
+const petitActuel = vus[0], grandActuel = vus[vus.length - 1];
 const SIX_PIEDS = 72;
 const sous = tailles.filter((t) => t.pouces < SIX_PIEDS);
 const sousActuels = sous.flatMap((t) => t.actuels);
@@ -24,39 +26,36 @@ const description = `Enter your height to see every NBA player who matches it, p
 ---
 <Page lang="en" page="taille" image="couvertures/taille-en.png" imageAlt="Which NBA players are your height?" titre="Which NBA Players Are Your Height? Find Your Match" description={description}
   donnees={{ '@type': 'WebApplication', name: 'Which NBA Players Are Your Height?', applicationCategory: 'SportsApplication', operatingSystem: 'Web', isAccessibleForFree: true, description }}>
-  <div class="fiche">
-    <div class="haut">
-      <h1>Which NBA Players Are Your Height?</h1>
-      <p class="chapo">Enter your height to see who made the league at the same size, from {petit.histoire[0].nom} ({h(petit.cm)}) to {grand.histoire[0].nom} ({h(grand.cm)}).</p>
+  <h1>Which NBA Players Are Your Height?</h1>
+  <p class="chapo">Enter your height to see who made the league at the same size, from {petit.histoire[0].nom} ({h(petit.cm)}) to {grand.histoire[0].nom} ({h(grand.cm)}).</p>
+  <section aria-labelledby="calc">
+    <SimulateurTaille lang="en" depart={vedette.pouces}>
       <p>Go with your barefoot height. That’s how the league measures players now.</p>
-    </div>
+    </SimulateurTaille>
+  </section>
 
-    <section aria-labelledby="calc">
-      <SimulateurTaille lang="en" depart={vedette.pouces} />
-    </section>
-
-    <div class="suite">
+  <div class="parties">
+    <div>
       <h2>What’s the average NBA height?</h2>
       <p>It’s <strong>{h(fin.cm)}</strong> in {derniere}, or {n(fin.cm)} cm. Guards average {h(fin.arrieres)}, forwards {h(fin.ailiers)} and centers {h(fin.pivots)}.</p>
       <p>In {saison(debut.an)}, the average was {h(debut.cm)}. Players kept getting taller into the 1980s, then the curve went flat. Guards are the exception: they’ve never been taller than they are now in this table.</p>
-      <TableauDonnees
-        resume="Average height, decade by decade"
-        colonnes={['Season', 'All', 'Guards', 'Forwards', 'Centers']}
-        lignes={moyennes.map((l) => [saison(l.an), ...[l.cm, l.arrieres, l.ailiers, l.pivots].map((v) => `${n(v / 2.54, 1)} in`)])}
-      />
+    </div>
+    <div class="graphique"><CourbeTailles lang="en" /></div>
 
+    <div>
       <h2>Are there NBA players under 6 feet?</h2>
-      <p>Yes, but hardly any. {n(sousActuels.length)} have played in {enCours}: {liste}. Since 1946, {n(sous.reduce((s, t) => s + t.total, 0))} of {n(donnees.joueurs)} players have been listed under 6 feet.</p>
+      <p>Yes, but hardly any. {n(sousActuels.length)} have played in {enCours}: {liste}. Since 1946, {n(sous.reduce((s, t) => s + t.total, 0))} of {n(donnees.joueurs)} players have been listed under 6 feet. The shortest active players stand {h(petitActuel.cm)}.</p>
       <p>Add an inch or two and you run into legends: {iverson.histoire[0].nom} at {pieds(iverson.pouces)}, {stockton.histoire[0].nom} at {pieds(stockton.pouces)}, {vedette.histoire[0].nom} at {pieds(vedette.pouces)}.</p>
-
+    </div>
+    <div>
       <h2>What a listed height won’t tell you</h2>
       <p>Since 2019-20, players have been measured without shoes. Before that, listed heights often included them, so older players get a small boost.</p>
       <p>It also says nothing about wingspan. Two players at the same height don’t contest a shot the same way.</p>
     </div>
   </div>
 
-  <h2>Every height in NBA history</h2>
-  <p>How many players at each height, and who scored the most career points.</p>
+  <h2>The shortest and tallest NBA players</h2>
+  <p>The shortest player in NBA history is {petit.histoire[0].nom} ({h(petit.cm)}), the tallest {grand.histoire[0].nom} ({h(grand.cm)}). In {enCours}, {grandActuel.actuels.length > 1 ? 'the tallest are' : 'the tallest is'} {new Intl.ListFormat('en').format(grandActuel.actuels)} at {h(grandActuel.cm)}. The table shows how many players there have been at each height, and who scored the most career points.</p>
   <TableauTailles lang="en" />
   <div class="liens-fiche">
     <p class="note">Source: NBA.com, regular seasons from 1946-47 through {date('en', donnees.date, true)}. NBA.com lists one height per player, the latest on record. {n(donnees.sans_taille)} players with no listed height are left out. Positions are NBA.com’s. Season top scorers need at least {n(donnees.min_matchs)} games.</p>
@@ -64,3 +63,14 @@ const description = `Enter your height to see every NBA player who matches it, p
     <Signature lang="en" page="taille" />
   </div>
 </Page>
+<style>
+  /* Les trois parties à gauche, le graphique à droite sur toute leur hauteur. Sur téléphone, il suit la première. */
+  .parties h2 { margin-top: 32px; font-size: 28px; }
+  .parties > div { min-width: 0; }
+  .graphique { max-width: 720px; }
+  @media (min-width: 1100px) {
+    .parties { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr; column-gap: 56px; }
+    .parties > div { grid-column: 1; }
+    .parties > .graphique { grid-area: 1 / 2 / 4 / 3; align-self: start; max-width: none; position: sticky; top: 24px; padding-top: 32px; }
+  }
+</style>

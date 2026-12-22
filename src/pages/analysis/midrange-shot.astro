@@ -31,76 +31,96 @@ const alt = `NBA shot charts, ${avant.saison} and ${apres.saison}: the midrange 
 <Page lang="en" page="mi-distance" titre={titre} description={description} article image={couverture} imageAlt={alt}
   donnees={{ '@type': 'Article', headline: titre, description, image: new URL(lien(couverture), Astro.site).href }}>
   <article>
-    <img class="couverture" src={lien(couverture)} width="1200" height="630" alt={alt} />
     <h1>Why the <span style="white-space: nowrap">Midrange Shot</span> Has Nearly Vanished from the NBA</h1>
     <Signature lang="en" page="mi-distance" />
     <p class="chapo">Nobody took more midrange shots in {apres.saison} than {volume.joueur}: {n(volume.tirs)}. {jordan.joueur} took {n(jordan.tirs)} of them in {avant.saison}. More than twice as many. So where did all those shots go?</p>
 
-    <h2>Seventeen years of slipping, four of free fall</h2>
-    <p>In {avant.saison}, the midrange was everywhere. More than one in three shots came from the area between the paint and the 3-point line. It was a bread-and-butter shot: a pull-up off the dribble, a fadeaway from the post, an open look off a screen.</p>
     <div class="deux cartes">
       <Carte lang="en" an={String(avant.an)} saison={avant.saison} part={p(avant.mi)} />
       <Carte lang="en" an={String(apres.an)} saison={apres.saison} part={p(apres.mi)} />
     </div>
     <p class="note">The bigger the square, the more shots from that spot. Source: NBA.com.</p>
-    <p>Then it slipped, almost every season, without anyone really noticing. It took until {bascule.saison} for threes to pass it. From there, the bottom fell out: in four seasons, the midrange lost as much ground as it had in the previous seventeen.</p>
-    <CourbeMiDistance lang="en" />
-    <p class="note">Share of field goal attempts, starting in {premiere.saison}: the season before, the 3-point line was shorter. Source: NBA.com.</p>
-    <p>Today, it’s down to one shot in ten. Almost all of that volume moved behind the arc: a team took {n(analyse.trois_par_equipe_et_par_match.avant)} threes a game in {avant.saison}, and {n(analyse.trois_par_equipe_et_par_match.apres)} in {apres.saison}.</p>
-    <p>What stands out is how slow the start was. If the midrange was a bad bet, why did teams take so long to move on?</p>
 
-    <h2>The least valuable shot on the floor</h2>
-    <p>To judge a shot, multiply how often it goes in by what it’s worth. That gives you points per shot: what each attempt produces, on average. For a percentage-based measure that also gives threes extra weight, see <a href={adresse('efg', 'en')}>eFG%</a>.</p>
-    <p>By that measure, the midrange loses. In {apres.saison}, it went in more often than a three ({p(analyse.reussite_apres.mi)} vs. {p(analyse.reussite_apres.trois)}). But it’s only worth two.</p>
-    <p>The result: {n(ppt.mi.apres, 2)} points per shot, compared with {n(ppt.trois.apres, 2)} for a three.</p>
-    <p>Put another way, trading ten midrange jumpers for ten threes is worth {n(echange, 1)} points. That’s enough to swing a close game.</p>
-    <TableauZones lang="en" />
-    <p>And this isn’t a new discovery. The gap was already there in {avant.saison}: {n(ppt.mi.avant, 2)} points per shot from midrange, vs. {n(ppt.trois.avant, 2)} from deep.</p>
-    <p>The numbers don’t explain why teams waited so long to act on it. What they do show is who went the furthest. So who was bold enough to give it up?</p>
+    <div class="rang">
+      <div>
+        <h2>Seventeen years of slipping, four of free fall</h2>
+        <p>Put on a game from {avant.saison} and the midrange is everywhere: a pull-up off the dribble, a fadeaway from the post, an open look off a screen. More than one in three shots came from the area between the paint and the 3-point line.</p>
+        <p>For a long time, the decline was easy to miss. The midrange gave up a little ground almost every season, and threes didn’t pass it until {bascule.saison}. Then the bottom fell out. Over the next four seasons, it lost as much as it had in the previous seventeen.</p>
+        <p>Now it’s down to one shot in ten. Nearly all of that volume moved behind the arc, where teams went from {n(analyse.trois_par_equipe_et_par_match.avant)} attempts a game to {n(analyse.trois_par_equipe_et_par_match.apres)}.</p>
+        <p>The strange part is how long it took. The math was already bad when Jordan was playing.</p>
+      </div>
+      <div>
+        <CourbeMiDistance lang="en" />
+        <p class="note">Share of field goal attempts, regular season. Source: NBA.com.</p>
+      </div>
+    </div>
 
-    <h2>Houston takes the idea all the way</h2>
-    <p>In {saison(h.coupe)}, Houston cut its midrange diet in half in a single season, from {p(hs(h.coupe - 1).houston)} of its shots to {p(hs(h.coupe).houston)}. That was also the season James Harden arrived.</p>
-    <p>Denver had already dipped below {p(seuil.seuil, 0)} a year earlier. But no team went as far as Houston, which had the league’s lowest midrange rate almost every season for a decade.</p>
-    <p>On the floor, the Rockets shot almost exclusively near the basket or from deep. In {saison(h.plus_bas)}, barely more than one in twenty of their shots came from midrange.</p>
-    <p>The rest of the league followed, just later. In {saison(seuil.debut.an)}, only two teams took less than {p(seuil.seuil, 0)} of their shots from midrange. By {saison(seuil.fin.an)}, {n(seuil.fin.nombre)} of {n(seuil.equipes)} did.</p>
-    <CourbeHouston lang="en" />
-    <p>A team can rewrite its game plan over one summer. But did the players follow?</p>
+    <div class="rang">
+      <div>
+        <h2>The midrange is the least valuable shot on the floor</h2>
+        <p>Take how often a shot goes in, multiply it by what it’s worth, and you get points per shot. (<a href={adresse('efg', 'en')}>eFG%</a> runs on the same idea, as a percentage.)</p>
+        <p>Midrange shots do go in more often than threes: {p(analyse.reussite_apres.mi)} to {p(analyse.reussite_apres.trois)} in {apres.saison}. They just don’t pay enough. On average, ten threes bring in {n(echange, 1)} more points than ten midrange shots.</p>
+        <p>The gap was nearly the same in {avant.saison}. The numbers can’t tell us why teams sat on that for so long, but they do show who finally took it the furthest.</p>
+      </div>
+      <div>
+        <TableauZones lang="en" />
+      </div>
+    </div>
 
-    <h2>Players changed their game</h2>
-    <p>They did, and that’s the most striking part. Between {saison(analyse.changement_de_jeu.debut)} and {saison(analyse.changement_de_jeu.fin)}, four-fifths of the decline came from players who stayed in the league and changed the way they shot. The rest came from players coming and going.</p>
-    <p>{conv.gasol.joueur} is the best example. In {saison(conv.avant)}, he almost never shot threes. Five years later, nearly one in three of his shots came from deep ({p(conv.gasol.trois[1])}), and his midrange share had been cut in half.</p>
-    <p>{conv.griffin.joueur} went even further. One in three of his shots came from midrange in {saison(conv.avant)}, fewer than one in ten in {saison(conv.apres)}. Threes, which he almost never attempted before, now made up nearly four in ten of his shots.</p>
-    <p>Two bigs who used to live in the midrange moved their jumper behind the arc. That’s a different role.</p>
-    <p>The next generation shows up already converted. Rookies in {analyse.debutants[0].an} took more than a third of their shots from midrange. Rookies in {analyse.debutants[1].an}, barely {p(analyse.debutants[1].part, 0)}.</p>
-    <p>Still, not everyone followed. Who’s holding out?</p>
+    <div class="rang">
+      <div>
+        <h2>Houston takes the idea all the way</h2>
+        <p>In {saison(h.coupe - 1)}, the Rockets took {p(hs(h.coupe - 1).houston)} of their shots from midrange. One year later, in James Harden’s first season in Houston, they were at {p(hs(h.coupe).houston)}.</p>
+        <p>They weren’t the first team to dip below {p(seuil.seuil, 0)}. Denver got there a year earlier. But nobody pushed it like Houston, which had the league’s lowest midrange rate almost every season for a decade. By {saison(h.plus_bas)}, barely more than one in twenty of its shots came from there. The rest came in the paint or from deep.</p>
+        <p>Everyone else caught up later. Two teams were under {p(seuil.seuil, 0)} in {saison(seuil.debut.an)}. By {saison(seuil.fin.an)}, it was {n(seuil.fin.nombre)} of {n(seuil.equipes)}.</p>
+        <p>A team can rewrite its game plan over one summer. Did the players go along with it?</p>
+      </div>
+      <div>
+        <CourbeHouston lang="en" />
+      </div>
+    </div>
 
-    <h2>Today, DeRozan carries it and Gilgeous-Alexander makes it pay</h2>
-    <p>No one is more committed to this shot than DeMar DeRozan. In {apres.saison}, nearly half of his shots came from midrange ({p(der.part_de_ses_tirs)}).</p>
-    <p>The team rankings follow him around. Since {saison(der.equipe_en_tete_depuis)}, the team with the highest share of midrange shots has always been his: San Antonio, then Chicago, then Sacramento, and Denver this season. Nine straight seasons.</p>
-    <p>And he makes them at a good clip: {p(der.reussite)}, well above the league average from midrange. But even for him, the shot is worth less than an average three.</p>
-    <p>Among high-volume shooters, only one beats the math: {efficace.joueur}. He makes more than half of his midrange shots, good for {n(efficace.points_par_tir, 2)} points per shot, better than an average three.</p>
-    <p>A handful of other shot creators keep it alive too: Kevin Durant, Brandon Ingram, Jalen Brunson and Devin Booker.</p>
-    <TableauVolumes lang="en" />
-    <p>This season, through {date('en', enCours.date)}, Gilgeous-Alexander leads the league in midrange attempts, ahead of Booker and Brunson, though he’s making fewer of them than last year. Leaguewide, it’s still one shot in ten.</p>
-    <p>Players like these are rare. But they often have the ball when the game is on the line.</p>
+    <div class="rang">
+      <div>
+        <h2>Players already in the league changed their game</h2>
+        <p>For the most part, yes. Between {saison(analyse.changement_de_jeu.debut)} and {saison(analyse.changement_de_jeu.fin)}, four-fifths of the decline came from guys who stayed in the league and changed the way they shot. The rest came from players coming and going.</p>
+        <p>{conv.gasol.joueur} lived in the midrange in {saison(conv.avant)} and almost never shot threes. Five years later, his midrange share had been cut in half, and nearly one in three of his shots came from deep.</p>
+        <p>{conv.griffin.joueur} mostly played around the basket back then, with one in three shots coming from midrange. By {saison(conv.apres)}, that was down to fewer than one in ten, while threes made up nearly four in ten. That’s a different role.</p>
+        <p>Rookies don’t even have to convert. In {analyse.debutants[0].an}, first-year players took more than a third of their shots from midrange. In {analyse.debutants[1].an}, it was barely more than one in ten.</p>
+        <p>A handful of players never let it go, though.</p>
+        <h2>Today, DeRozan is still carrying the midrange</h2>
+        <p>Start with DeMar DeRozan. Nearly half of his shots came from midrange in {apres.saison}, and he makes them at a rate well above the league average. Even so, the shot is worth less in his hands than an average three.</p>
+        <p>Wherever he goes, the team rankings follow. San Antonio, Chicago, Sacramento, and now Denver: since {saison(der.equipe_en_tete_depuis)}, the team with the highest share of midrange shots has been DeRozan’s. That’s nine straight seasons.</p>
+        <p>Among high-volume shooters, only {efficace.joueur} beat the math in {apres.saison}. He made more than half of his midrange shots, good for {n(efficace.points_par_tir, 2)} points per shot, better than an average three.</p>
+        <p>Gilgeous-Alexander hasn’t kept that up. Through {date('en', enCours.date)}, he leads the league in midrange attempts this season, but his percentage has dropped sharply. The shot is worth just {n(enCours.meneur_points_par_tir, 2)} points for him, compared with {n(enCours.points_par_tir_trois, 2)} for an average three. Leaguewide, it’s still one shot in ten.</p>
+        <p>There aren’t many of these players left. But they often have the ball when the game is on the line.</p>
+      </div>
+      <div>
+        <TableauVolumes lang="en" />
+      </div>
+    </div>
 
-    <h2>Yes, but: in crunch time, the ball goes to the guys who kept it</h2>
-    <p>In the last five minutes of a close game, the midrange creeps back up a little: {p(mt.part)} of shots in {saison(mt.an)}, compared with {p(mt.reste, 0)} the rest of the game.</p>
-    <p>You’d think everyone goes back to Jordan’s shot when the pressure rises. In reality, the same player doesn’t take more of them, on average. What changes is whose hands the ball is in: it goes to the shot creators, the very players who kept this shot.</p>
-    <p>The midrange comes back up in the playoffs too, and the ball going to shot creators explains about half of that gap.</p>
-    <p>So does the shot become a better bet? Not even then. Late in close games, the three is still worth more.</p>
-
-    <h2>Next time you watch</h2>
-    <p>Watch the last five minutes of a close game. Look at who has the ball, and where he pulls up. With DeRozan, Durant or Gilgeous-Alexander, the shot often comes from midrange: nearly half of DeRozan’s shots do. With almost anyone else, it’ll come from deep or near the rim.</p>
+    <div class="colonnes">
+      <div>
+        <h2>Yes, but: in crunch time, the ball finds the midrange holdouts</h2>
+        <p>In the last five minutes of a close game, the midrange creeps back up: {p(mt.part)} of shots in {saison(mt.an)}, compared with {p(mt.reste, 0)} the rest of the way.</p>
+      </div>
+      <p>It’s tempting to think everyone goes back to Jordan’s shot when the pressure rises. They don’t. Since {saison(mt.depuis)}, the same player hasn’t taken more of them late in close games, on average. What changes is who has the ball, and it’s usually a shot creator, the kind of player who kept this shot. In the playoffs over the same stretch, that explains about half of the increase.</p>
+      <p>None of this makes it a better bet. Late in close games, the three is still worth more.</p>
+      <div>
+        <h2>Next time you watch</h2>
+        <p>When a game is close with five minutes left, watch who has the ball and where he pulls up. If it’s DeRozan, Durant or Gilgeous-Alexander, expect some midrange jumpers. With almost anyone else, the shot will come from deep or near the rim.</p>
+      </div>
+    </div>
 
     <h2>Methodology</h2>
     <ul class="methode">
       <li><b>Period</b>: regular seasons from {premiere.saison} to {apres.saison}, or {saisons.length} seasons and {n(total / 1e6, 1)} million shots. The {saison(enCours.an)} season runs through {date('en', enCours.date, true)} ({n(enCours.matchs)} games).</li>
       <li><b>Midrange</b>: the zone between the paint and the 3-point line, as defined by NBA.com. We start in {premiere.saison} because the season before, the 3-point line was shorter.</li>
-      <li><b>Points per shot</b>: make rate times shot value, not counting free throws drawn. That mostly undersells shots at the rim. To measure a player’s efficiency with free throws included, you need a different stat: <a href={adresse('true-shooting', 'en')}>True Shooting</a>.</li>
+      <li><b>Points per shot</b>: FG% times shot value, not counting free throws drawn. That mostly undersells shots at the rim. To measure a player’s efficiency with free throws included, you need a different stat: <a href={adresse('true-shooting', 'en')}>True Shooting</a>.</li>
       <li><b>Close games</b>: the last five minutes of the fourth quarter or overtime, with the score within five points before the shot (the NBA’s definition of clutch).</li>
       <li><b>Changing their game</b>: we track the players who were in the league in both seasons.</li>
-      <li><b>Limits</b>: the numbers show who changed and when, not why. Before 2010-11, shot locations near the rim are imprecise, which doesn’t affect the midrange.</li>
+      <li><b>Limits</b>: the numbers show what each shot is worth, who changed and when. They don’t show what made teams decide. Before 2010-11, shot locations near the rim are imprecise, so we don’t separate the rim from the rest of the paint in {avant.saison}. The midrange isn’t affected.</li>
       <li><b>Source</b>: NBA.com.</li>
     </ul>
   </article>

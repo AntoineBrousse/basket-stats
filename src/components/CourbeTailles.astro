@@ -1,0 +1,55 @@
+---
+// Taille moyenne en NBA, décennie par décennie, tous joueurs et par poste (src/data/tailles.json).
+import donnees from '../data/tailles.json';
+import SurvolCourbe from './SurvolCourbe.astro';
+import TableauDonnees from './TableauDonnees.astro';
+import { nombre, saison, type Lang } from '../format';
+import { enPouces, metres, pieds } from '../tailles';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+const { moyennes } = donnees;
+const premiere = moyennes[0], fin = moyennes.at(-1)!;
+const t = fr
+  ? { label: `Taille moyenne en NBA, de ${saison(premiere.an)} à ${saison(fin.an)}`, saison: 'Saison', cm: 'Tous', arrieres: 'Arrières', ailiers: 'Ailiers', pivots: 'Pivots', donnees: 'La taille moyenne, décennie par décennie' }
+  : { label: `Average NBA height, ${saison(premiere.an)} to ${saison(fin.an)}`, saison: 'Season', cm: 'All', arrieres: 'Guards', ailiers: 'Forwards', pivots: 'Centers', donnees: 'Average height, decade by decade' };
+// Du plus grand au plus petit, comme les lignes sur le graphique.
+const series = [
+  { cle: 'pivots', couleur: 'var(--encre)' },
+  { cle: 'ailiers', couleur: '#6B7291' },
+  { cle: 'cm', couleur: 'var(--bleu)' },
+  { cle: 'arrieres', couleur: 'var(--encre)' },
+] as const;
+const viewBox = '0 0 660 530';
+const x = (an: number) => 76 + ((an - premiere.an) * 420) / (fin.an - premiere.an);
+const y = (cm: number) => 480 - (cm - 184) * 15.5;
+const court = (cm: number) => (fr ? metres(lang, Math.round(cm)) : pieds(enPouces(cm)));
+const precis = (cm: number) => (fr ? metres(lang, Math.round(cm)) : `${nombre(lang, cm / 2.54, 1)} in`);
+const grille = fr ? [190, 200, 210] : [74, 78, 82].map((p) => p * 2.54);
+const reperes = moyennes.filter((m) => [premiere.an, 1980, 2000, fin.an].includes(m.an));
+---
+<div class="courbe">
+  <SurvolCourbe viewBox={viewBox} base={480} series={series.map((s) => ({ nom: t[s.cle], couleur: s.couleur }))}
+    points={moyennes.map((m) => ({ x: x(m.an), titre: saison(m.an), valeurs: series.map((s) => ({ y: y(m[s.cle]), texte: precis(m[s.cle]) })) }))}>
+    <svg viewBox={viewBox} role="img" aria-label={t.label}>
+      {grille.map((v) => <><path d={`M76 ${y(v).toFixed(1)}H496`} style="stroke:var(--trait)" /><text x="66" y={y(v) + 6} text-anchor="end">{court(v)}</text></>)}
+      {reperes.map((m) => <text x={x(m.an)} y="516" text-anchor="middle">{saison(m.an)}</text>)}
+      {series.map((s) => (
+        <>
+          <path d={'M' + moyennes.map((m) => `${x(m.an).toFixed(1)} ${y(m[s.cle]).toFixed(1)}`).join('L')} fill="none" style={`stroke:${s.couleur}`} stroke-width={s.cle === 'cm' ? 6 : 3} stroke-linejoin="round" stroke-linecap="round" />
+          <text class="nom" x="510" y={y(fin[s.cle]) + 6} style={`fill:${s.cle === 'ailiers' ? 'var(--gris)' : s.couleur}`}>{t[s.cle]} <tspan class="valeur">{court(fin[s.cle])}</tspan></text>
+        </>
+      ))}
+    </svg>
+  </SurvolCourbe>
+</div>
+<TableauDonnees resume={t.donnees} colonnes={[t.saison, t.cm, t.arrieres, t.ailiers, t.pivots]}
+  lignes={moyennes.map((m) => [saison(m.an), ...[m.cm, m.arrieres, m.ailiers, m.pivots].map(precis)])} />
+<style>
+  .courbe svg { display: block; width: 100%; font: 600 17px Barlow, sans-serif; fill: var(--gris); }
+  .nom { font-size: 19px; font-weight: 700; }
+  @media (max-width: 700px) {
+    .courbe text { font-size: 24px; }
+    .valeur { display: none; }
+  }
+</style>

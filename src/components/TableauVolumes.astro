@@ -8,13 +8,13 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const apres = saisons.at(-1)!;
 const t = {
-  fr: { titre: `Les dix joueurs qui gardent la mi-distance en vie, ${apres.saison}`, joueur: 'Joueur', tentatives: 'Tentatives', reussite: 'Réussite', part: 'Part de ses tirs',
+  fr: { titre: `Les dix plus gros volumes de tirs à mi-distance, ${apres.saison}`, joueur: 'Joueur', tentatives: 'Tentatives', reussite: 'Réussite', part: 'Part de ses tirs',
         note: `Moyenne de la ligue à mi-distance : ${pct('fr', analyse.reussite_apres.mi)} de réussite. Source : NBA.com.` },
-  en: { titre: `The 10 players keeping the midrange alive, ${apres.saison}`, joueur: 'Player', tentatives: 'Attempts', reussite: 'FG%', part: 'Share of his shots',
+  en: { titre: `The 10 highest-volume midrange shooters, ${apres.saison}`, joueur: 'Player', tentatives: 'Attempts', reussite: 'FG%', part: 'Share of his shots',
         note: `League average from midrange: ${pct('en', analyse.reussite_apres.mi)}. Source: NBA.com.` },
 }[lang];
 ---
-<div class="volumes">
+<div class="volumes etire">
   <table>
     <caption>{t.titre}</caption>
     <thead><tr><th scope="col">{t.joueur}</th><th scope="col">{t.tentatives}</th><th scope="col">{t.reussite}</th><th scope="col">{t.part}</th></tr></thead>

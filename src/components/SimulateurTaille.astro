@@ -1,53 +1,95 @@
 ---
 // « Quel joueur NBA fait ta taille ? » : le lecteur entre sa taille, en centimètres ou en pieds et pouces.
+// À gauche la saisie, à droite la réponse, dessous les listes. Le contenu de la balise est l'aide sous le champ.
 // La première réponse est calculée au build : la page se lit aussi sans JavaScript.
+import donnees from '../data/tailles.json';
 import { portrait } from '../profil';
-import { enCm, reponse, type Unite } from '../tailles';
+import { CURSEUR, derniere, enCm, enPouces, metres, pieds, reponse, type Unite } from '../tailles';
 import type { Lang } from '../site';
 interface Props { lang: Lang; depart: number } // taille de départ, en pouces
 const { lang, depart } = Astro.props;
 const unite: Unite = lang === 'fr' ? 'cm' : 'pi';
 const r = reponse(lang, unite, enCm(depart));
 const t = {
-  fr: { titre: 'Entre ta taille', unite: 'Unité', cm: 'Centimètres', pi: 'Pieds et pouces', taille: 'Taille en cm', pieds: 'Pieds', pouces: 'Pouces', curseur: 'Taille, au curseur', histoire: 'Meilleurs marqueurs de l’histoire', vide: 'Entre une taille entre 100 et 250 cm.' },
-  en: { titre: 'Enter your height', unite: 'Unit', cm: 'Centimeters', pi: 'Feet and inches', taille: 'Height in cm', pieds: 'Feet', pouces: 'Inches', curseur: 'Height slider', histoire: 'All-time top scorers', vide: 'Enter a height between 3\'4" and 8\'2".' },
+  fr: { titre: 'Entre ta taille', unite: 'Unité', cm: 'Centimètres', pi: 'Pieds et pouces', taille: 'Taille en cm', pieds: 'Pieds', pouces: 'Pouces', moins: 'Plus petit', plus: 'Plus grand', curseur: 'Taille, au curseur', moyenne: `Moyenne ${derniere}\u00a0:`, histoire: 'Meilleurs marqueurs de l’histoire', ordre: 'Par points marqués cette saison', aucun: 'Aucun joueur à cette taille n’est actif cette saison.', vide: 'Entre une taille entre 100 et 250 cm.' },
+  en: { titre: 'Enter your height', unite: 'Unit', cm: 'Centimeters', pi: 'Feet and inches', taille: 'Height in cm', pieds: 'Feet', pouces: 'Inches', moins: 'Shorter', plus: 'Taller', curseur: 'Height slider', moyenne: `${derniere} average:`, histoire: 'All-time top scorers', ordre: 'By points scored this season', aucun: 'No active player is listed at this height.', vide: 'Enter a height between 3\'4" and 8\'2".' },
 }[lang];
+const place = (cm: number) => `${((100 * (cm - CURSEUR.min)) / (CURSEUR.max - CURSEUR.min)).toFixed(2)}%`;
+const plein = Math.max(...donnees.tailles.map((l) => l.total));
+const moyenne = donnees.moyennes.at(-1)!.cm;
+const reperes = [
+  ...[160, 180, 200, 220].map((cm) => ({ cm, unite: 'cm', texte: metres(lang, cm) })),
+  ...[66, 72, 78, 84, 90].map((p) => ({ cm: p * 2.54, unite: 'pi', texte: pieds(p) })),
+];
 ---
 <form class="simulateur" id="sim-taille" data-lang={lang} data-vide={t.vide}>
-  <h2 id="calc">{t.titre}</h2>
-  <fieldset class="unites">
-    <legend>{t.unite}</legend>
-    <label><input type="radio" name="unite" value="cm" checked={unite === 'cm'} /><span>{t.cm}</span></label>
-    <label><input type="radio" name="unite" value="pi" checked={unite === 'pi'} /><span>{t.pi}</span></label>
-  </fieldset>
-  <div class="champs" data-unite="cm" hidden={unite !== 'cm'}>
-    <label>{t.taille}<input name="cm" type="number" min="100" max="250" step="1" inputmode="numeric" value={enCm(depart)} /></label>
-  </div>
-  <div class="champs" data-unite="pi" hidden={unite !== 'pi'}>
-    <label>{t.pieds}<input name="pieds" type="number" min="3" max="8" step="1" inputmode="numeric" value={Math.floor(depart / 12)} /></label>
-    <label>{t.pouces}<input name="pouces" type="number" min="0" max="11" step="1" inputmode="numeric" value={depart % 12} /></label>
-  </div>
-  <input class="curseur" name="curseur" type="range" min="150" max="235" step="1" value={enCm(depart)} aria-label={t.curseur} />
-  <p class="erreur" role="status" hidden></p>
-  <div class="resultat">
-    <div aria-live="polite">
-      <p class="avis" hidden={!r.avis}>{r.avis}</p>
-      <div class="vedette">
-        <img src={portrait(r.vedette.id)} alt="" width="104" height="76" />
-        <p><strong>{r.vedette.nom}</strong><span>{r.vedette.detail}</span></p>
+  <div class="saisie">
+    <h2 id="calc">{t.titre}</h2>
+    <fieldset class="unites">
+      <legend>{t.unite}</legend>
+      <label><input type="radio" name="unite" value="cm" checked={unite === 'cm'} /><span>{t.cm}</span></label>
+      <label><input type="radio" name="unite" value="pi" checked={unite === 'pi'} /><span>{t.pi}</span></label>
+    </fieldset>
+    <div class="reglage">
+      <button type="button" data-pas="-1" aria-label={t.moins}>−</button>
+      <div class="champs" data-unite="cm" hidden={unite !== 'cm'}>
+        <label>{t.taille}<input name="cm" type="number" min="100" max="250" step="1" inputmode="numeric" value={enCm(depart)} /></label>
       </div>
-      <p class="rang">{r.rang}</p>
+      <div class="champs" data-unite="pi" hidden={unite !== 'pi'}>
+        <label>{t.pieds}<input name="pieds" type="number" min="3" max="8" step="1" inputmode="numeric" value={Math.floor(depart / 12)} /></label>
+        <label>{t.pouces}<input name="pouces" type="number" min="0" max="11" step="1" inputmode="numeric" value={depart % 12} /></label>
+      </div>
+      <button type="button" data-pas="1" aria-label={t.plus}>+</button>
     </div>
+    <div class="aide"><slot /></div>
+    <p class="erreur" role="status" hidden></p>
+
     <h3 class="nombre">{r.nombre}</h3>
-    <p class="sous">{t.histoire}</p>
-    <ol class="histoire">{r.histoire.map((j) => <li><b>{j.nom}</b> <span>{j.points}</span></li>)}</ol>
-    <h3 class="titre-actuels">{r.titreActuels}</h3>
-    <p class="actuels">{r.actuels}</p>
+    <div class="echelle">
+      <div class="barres" aria-hidden="true">
+        {donnees.tailles.map((l) => <i data-pouces={l.pouces} class:list={{ choisie: l.pouces === r.pouces }} style={`left:${place(l.pouces * 2.54)};height:${((100 * l.total) / plein).toFixed(1)}%`}></i>)}
+      </div>
+      <p class="moyenne" style={`left:${place(moyenne)}`}>{t.moyenne} <span data-unite="cm" hidden={unite !== 'cm'}>{metres(lang, Math.round(moyenne))}</span><span data-unite="pi" hidden={unite !== 'pi'}>{pieds(enPouces(moyenne))}</span></p>
+    </div>
+    <input class="curseur" name="curseur" type="range" min={CURSEUR.min} max={CURSEUR.max} step="1" value={enCm(depart)} aria-label={t.curseur} aria-valuetext={r.saisie} />
+    <div class="reperes" aria-hidden="true">
+      {reperes.map((x) => <span data-unite={x.unite} hidden={x.unite !== unite} style={`left:${place(x.cm)}`}>{x.texte}</span>)}
+    </div>
+  </div>
+
+  <div class="reponse" aria-live="polite">
+    <div class="affiche">
+      <p class="ici"><b>{r.saisie}</b> <span>{r.arrondi}</span></p>
+      <img src={portrait(r.vedette.id)} alt="" width="1040" height="760" />
+    </div>
+    <p class="avis" hidden={!r.avis}>{r.avis}</p>
+    <p class="vedette"><strong>{r.vedette.nom}</strong><span>{r.vedette.detail}</span></p>
+    <p class="depasse">{r.rang}</p>
+  </div>
+
+  <div class="listes">
+    <div>
+      <h3>{t.histoire}</h3>
+      <ol class="histoire">{r.histoire.map((j) => <li><img src={portrait(j.id)} alt="" width="44" height="44" /><b>{j.nom}</b> <span>{j.points}</span></li>)}</ol>
+    </div>
+    <div>
+      <h3 class="titre-actuels">{r.titreActuels}</h3>
+      <div class="saison">
+        <p class="aucun" hidden={r.actuels.length > 0}>{t.aucun}</p>
+        <p class="ordre" hidden={r.actuels.length === 0}>{t.ordre}</p>
+        <ul class="actuels">{r.actuels.map((nom) => <li>{nom}</li>)}</ul>
+        <details hidden={!r.autres.length}>
+          <summary>{r.voirAutres}</summary>
+          <ul class="autres">{r.autres.map((nom) => <li>{nom}</li>)}</ul>
+        </details>
+      </div>
+    </div>
   </div>
 </form>
 <script>
+  import donnees from '../data/tailles.json';
   import { portrait } from '../profil';
-  import { enCm, enPouces, reponse, type Unite } from '../tailles';
+  import { CURSEUR, enCm, enPouces, reponse, type Unite } from '../tailles';
   import type { Lang } from '../format';
   const f = document.querySelector<HTMLFormElement>('#sim-taille');
   if (f) {
@@ -55,11 +97,28 @@ const t = {
     const el = <T extends HTMLElement>(s: string) => f.querySelector<T>(s)!;
     const champ = (nom: string) => f.elements.namedItem(nom) as HTMLInputElement;
     const unite = () => (f.elements.namedItem('unite') as RadioNodeList).value as Unite;
-    const photo = el<HTMLImageElement>('.vedette img');
+    const photo = el<HTMLImageElement>('.affiche img');
     photo.addEventListener('error', () => { photo.hidden = true; });
-    photo.addEventListener('load', () => { photo.hidden = false; });
+    photo.addEventListener('load', () => { photo.hidden = false; photo.style.visibility = ''; });
+    // Les photos (28 au plus, 400 Ko en tout) se chargent dès que le lecteur approche du simulateur : elles suivent alors le curseur.
+    const avance: HTMLImageElement[] = [];
+    const precharge = () => {
+      if (avance.length) return;
+      for (const l of donnees.tailles) {
+        const image = new Image();
+        image.src = portrait((l.meilleur ?? l.histoire[0]).id);
+        avance.push(image);
+      }
+    };
+    for (const signe of ['pointerenter', 'focusin', 'input']) f.addEventListener(signe, precharge, { once: true });
     if (photo.complete && !photo.naturalWidth) photo.hidden = true;
     let cm = Number(champ('cm').value);
+    const montreUnite = () => f.querySelectorAll<HTMLElement>('[data-unite]').forEach((c) => { c.hidden = c.dataset.unite !== unite(); });
+    const ecritNoms = (liste: string, noms: string[]) => el(liste).replaceChildren(...noms.map((nom) => {
+      const li = document.createElement('li');
+      li.textContent = nom;
+      return li;
+    }));
 
     // Écrit la taille dans tous les champs, sauf celui que le lecteur est en train de remplir.
     const synchronise = (sauf?: string) => {
@@ -73,31 +132,52 @@ const t = {
       const ok = cm >= 100 && cm <= 250;
       el('.erreur').hidden = ok;
       el('.erreur').textContent = ok ? '' : f.dataset.vide!;
-      el('.resultat').hidden = !ok;
+      el('.aide').hidden = !ok;
+      f.classList.toggle('attente', !ok); // la dernière réponse reste, estompée : rien ne saute pendant la frappe
       if (!ok) return;
       const r = reponse(lang, unite(), cm);
+      f.querySelectorAll<HTMLElement>('.barres i').forEach((b) => b.classList.toggle('choisie', Number(b.dataset.pouces) === r.pouces));
+      document.querySelectorAll<HTMLElement>('tr[data-pouces]').forEach((l) => l.toggleAttribute('data-choisie', Number(l.dataset.pouces) === r.pouces));
+      champ('curseur').setAttribute('aria-valuetext', r.saisie);
+      el('.ici b').textContent = r.saisie;
+      el('.ici span').textContent = r.arrondi;
       el('.avis').textContent = r.avis;
       el('.avis').hidden = !r.avis;
       el('.nombre').textContent = r.nombre;
       el('.vedette strong').textContent = r.vedette.nom;
       el('.vedette span').textContent = r.vedette.detail;
       const src = portrait(r.vedette.id);
-      if (photo.src !== src) photo.src = src;
-      el('.rang').textContent = r.rang;
-      el('.histoire').replaceChildren(...r.histoire.map((j) => {
+      if (photo.src !== src) {
+        photo.style.visibility = 'hidden'; // jamais la photo du joueur précédent au-dessus du nouveau nom
+        photo.src = src;
+      }
+      el('.depasse').textContent = r.rang;
+      // Mêmes joueurs, même liste : on ne la refait pas, sinon les photos clignotent à chaque centimètre.
+      const cle = r.histoire.map((j) => j.id).join();
+      if (el('.histoire').dataset.cle !== cle) el('.histoire').replaceChildren(...r.histoire.map((j) => {
         const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span');
+        const image = new Image(44, 44);
+        image.src = portrait(j.id);
+        image.addEventListener('error', () => { image.style.visibility = 'hidden'; }); // la place reste, les noms restent alignés
         b.textContent = j.nom;
         s.textContent = j.points;
-        li.append(b, ' ', s);
+        li.append(image, b, ' ', s);
         return li;
       }));
+      el('.histoire').dataset.cle = cle;
       el('.titre-actuels').textContent = r.titreActuels;
-      el('.actuels').textContent = r.actuels;
+      el('.aucun').hidden = r.actuels.length > 0;
+      el('.ordre').hidden = r.actuels.length === 0;
+      el('.actuels').hidden = r.actuels.length === 0;
+      ecritNoms('.actuels', r.actuels);
+      ecritNoms('.autres', r.autres);
+      el('details').hidden = !r.autres.length;
+      el('summary').textContent = r.voirAutres;
     };
     f.addEventListener('input', (e) => {
       const nom = (e.target as HTMLInputElement).name;
       if (nom === 'unite') {
-        f.querySelectorAll<HTMLElement>('.champs').forEach((c) => { c.hidden = c.dataset.unite !== unite(); });
+        montreUnite();
         synchronise();
       } else {
         cm = nom === 'cm' || nom === 'curseur'
@@ -107,18 +187,34 @@ const t = {
       }
       affiche();
     });
+    const choisit = (v: number) => {
+      cm = Math.min(250, Math.max(100, v));
+      synchronise();
+      affiche();
+    };
+    // − et + : un centimètre, ou un pouce si le lecteur compte en pieds.
+    f.querySelectorAll<HTMLButtonElement>('[data-pas]').forEach((b) => b.addEventListener('click', () => {
+      const pas = Number(b.dataset.pas);
+      choisit(unite() === 'cm' ? cm + pas : enCm(enPouces(cm) + pas));
+    }));
+    // Les barres se cliquent aussi : l'endroit visé donne la taille.
+    el('.barres').addEventListener('click', (e) => {
+      const cadre = el('.barres').getBoundingClientRect();
+      choisit(Math.round(CURSEUR.min + ((e.clientX - cadre.left) / cadre.width) * (CURSEUR.max - CURSEUR.min)));
+    });
     f.addEventListener('submit', (e) => e.preventDefault());
     // Au retour arrière, le navigateur peut avoir gardé une autre saisie.
-    f.querySelectorAll<HTMLElement>('.champs').forEach((c) => { c.hidden = c.dataset.unite !== unite(); });
+    montreUnite();
     synchronise('cm');
     affiche();
   }
 </script>
 <style>
-  .simulateur { background: var(--bleu); color: #fff; border-radius: 10px; padding: 28px; margin-bottom: 20px; }
-  h2 { margin: 0 0 14px !important; font-size: 32px; }
-  h3 { margin: 24px 0 4px; font-size: 24px; }
-  p { margin: 0; }
+  .simulateur { --encre: var(--encre-fixe); display: grid; overflow: hidden; margin: 28px 0 20px; border-radius: 10px; background: var(--bleu-plein); color: #fff; }
+  .simulateur > * { min-width: 0; padding: 28px; }
+  h2 { margin: 0 0 14px; font-size: 32px; }
+  h3 { margin: 0; font-size: 24px; }
+  p { margin: 0; max-width: none; }
   .unites { display: flex; gap: 4px; margin: 0 0 16px; padding: 4px; border: 0; border-radius: 8px; background: rgba(16, 20, 38, 0.35); }
   legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .unites label { flex: 1; position: relative; }
@@ -126,22 +222,79 @@ const t = {
   .unites span { display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 4px 8px; border-radius: 6px; font-weight: 600; text-align: center; line-height: 1.2; }
   .unites input:checked + span { background: #fff; color: var(--encre); }
   .unites input:focus-visible + span { outline: 3px solid var(--jaune); outline-offset: 2px; }
-  .champs { display: flex; gap: 16px; }
-  .champs label { flex: 1; min-width: 0; font-weight: 600; }
-  .champs input { display: block; width: 100%; height: 56px; margin-top: 6px; padding: 0 12px; border: 2px solid var(--encre); border-radius: 6px; background: #fff; color: var(--encre); font: 700 30px var(--titre); }
-  .curseur { width: 100%; height: 32px; margin: 12px 0 0; accent-color: var(--jaune); cursor: pointer; }
-  .erreur { margin-top: 16px; font-weight: 600; }
-  .resultat { margin-top: 16px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.3); }
-  .avis { margin-bottom: 16px; font-weight: 600; }
-  .vedette { display: flex; align-items: center; gap: 16px; min-height: 76px; }
-  .vedette img { flex: 0 0 104px; width: 104px; height: 76px; border-radius: 8px; background: rgba(255, 255, 255, 0.15); object-fit: cover; object-position: top; }
-  .vedette strong { display: block; font: 800 clamp(34px, 4vw, 44px)/1 var(--titre); color: var(--jaune); overflow-wrap: anywhere; }
-  .vedette span { display: block; margin-top: 6px; }
-  .rang { margin-top: 16px; font-weight: 600; font-size: 19px; line-height: 1.35; }
-  .sous { font-size: 15px; }
-  .histoire { margin: 6px 0 0; padding: 0; list-style: none; }
-  .histoire :global(li) { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.22); }
-  .histoire :global(span) { white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .actuels { font-size: 15px; line-height: 1.55; }
+
+  .reglage { display: flex; align-items: flex-end; gap: 10px; }
+  .reglage button { flex: 0 0 56px; height: 60px; padding: 0; border: 2px solid rgba(255, 255, 255, 0.55); border-radius: 6px; background: transparent; color: #fff; font: 700 32px/1 var(--titre); cursor: pointer; touch-action: manipulation; }
+  .reglage button:hover { border-color: #fff; background: rgba(255, 255, 255, 0.14); }
+  .champs { flex: 1; min-width: 0; display: flex; gap: 10px; }
+  .champs label { flex: 1; min-width: 0; font-weight: 600; text-align: center; }
+  .champs input { display: block; width: 100%; height: 60px; margin-top: 6px; padding: 0 8px; border: 0; border-radius: 6px; background: #fff; color: var(--encre); font: 800 38px var(--titre); text-align: center; appearance: textfield; -moz-appearance: textfield; }
+  .champs input::-webkit-inner-spin-button, .champs input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+  .aide, .erreur { margin-top: 12px; font-size: 15px; line-height: 1.4; }
+  .erreur { font-weight: 600; }
+
+  /* Barres, curseur et repères sur la même échelle : 14 px de marge, la moitié du bouton du curseur. */
+  .nombre { margin-top: 26px; }
+  .echelle { position: relative; margin: 8px 14px 0; padding-top: 30px; }
+  .barres { position: relative; height: 96px; border-bottom: 1px solid rgba(255, 255, 255, 0.5); cursor: pointer; }
+  .barres i { position: absolute; bottom: 0; width: 2.3%; min-height: 2px; margin-left: -1.15%; border-radius: 2px 2px 0 0; background: rgba(255, 255, 255, 0.45); }
+  .barres i.choisie { min-height: 5px; background: var(--jaune); }
+  .moyenne { position: absolute; top: 0; bottom: 0; transform: translateX(-50%); font-size: 14px; line-height: 1.2; white-space: nowrap; pointer-events: none; }
+  .moyenne::after { content: ''; position: absolute; top: 20px; bottom: 0; left: 50%; border-left: 1px dashed #fff; }
+  .curseur { display: block; width: 100%; height: 44px; margin: 0; background: transparent; appearance: none; cursor: pointer; }
+  .curseur::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: rgba(16, 20, 38, 0.45); }
+  .curseur::-moz-range-track { height: 6px; border-radius: 3px; background: rgba(16, 20, 38, 0.45); }
+  .curseur::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -11px; border: 4px solid #fff; border-radius: 50%; background: var(--jaune); }
+  .curseur::-moz-range-thumb { box-sizing: border-box; width: 28px; height: 28px; border: 4px solid #fff; border-radius: 50%; background: var(--jaune); }
+  .reperes { position: relative; height: 20px; margin: 0 14px; font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
+  .reperes span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+
+  /* Taille, photo et textes sur le même axe, au milieu du panneau. */
+  .reponse { display: flex; flex-direction: column; text-align: center; text-wrap: balance; background: var(--encre); }
+  .affiche { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; margin-bottom: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.3); }
+  .ici { display: flex; align-items: baseline; justify-content: center; gap: 12px; font: 800 clamp(52px, 6vw, 68px)/0.9 var(--titre); white-space: nowrap; }
+  .ici b { font-weight: inherit; letter-spacing: -0.02em; }
+  .ici span { font-size: 28px; font-weight: 600; }
+  .ici span:empty { display: none; }
+  .affiche img { display: block; width: auto; height: 180px; }
+  .affiche:has(img[hidden]) .ici { margin-bottom: 20px; }
+  .avis { margin-bottom: 14px; font-weight: 600; }
+  .vedette strong { display: block; font: 800 clamp(38px, 5vw, 56px)/1 var(--titre); color: var(--jaune); overflow-wrap: anywhere; }
+  .vedette span { display: block; margin-top: 8px; }
+  .depasse { margin-top: 18px; font-weight: 600; font-size: 19px; line-height: 1.35; }
+
+  .listes { display: grid; gap: 32px 56px; border-top: 1px solid rgba(255, 255, 255, 0.3); }
+  .listes > div { min-width: 0; }
+  .histoire { margin: 8px 0 0; padding: 0; list-style: none; counter-reset: rang; }
+  .histoire :global(li) { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.22); counter-increment: rang; }
+  .histoire :global(li:last-child) { border-bottom: 0; }
+  .histoire :global(li::before) { content: counter(rang); width: 14px; font: 800 22px/1.15 var(--titre); }
+  .histoire :global(img) { flex: none; width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); object-fit: cover; object-position: top; }
+  .histoire :global(span) { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ordre { margin-top: 2px; font-size: 15px; }
+  .aucun { margin-top: 10px; padding: 14px 0; border-top: 1px solid rgba(255, 255, 255, 0.22); border-bottom: 1px solid rgba(255, 255, 255, 0.22); color: rgba(255, 255, 255, 0.78); }
+  .actuels, .autres { margin: 8px 0 0; padding: 0; list-style: none; columns: 2; column-gap: 24px; }
+  .actuels :global(li), .autres :global(li) { padding: 3px 0; break-inside: avoid; line-height: 1.35; }
+  .autres { margin-top: 0; }
+  summary { padding: 10px 0; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+  .attente .reponse > *, .attente .listes > *, .attente .echelle, .attente .nombre { opacity: 0.4; }
   [hidden] { display: none !important; }
+  @media (min-width: 820px) {
+    .simulateur { grid-template-columns: 1fr 1fr; }
+    .simulateur > * { padding: 32px; }
+    .listes { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: 0 64px; }
+    .reponse { justify-content: flex-end; }
+    .affiche { flex: 1; }
+    .affiche img { height: 236px; }
+  }
+  /* Grand écran : tout tient sur une rangée. */
+  @media (min-width: 1240px) {
+    .simulateur { grid-template-columns: 1.1fr 1fr 1fr; }
+    .reponse { justify-content: flex-start; } /* le joueur ne bouge pas quand on déplie la liste */
+    .affiche { flex: none; }
+    .listes { grid-column: auto; grid-template-columns: 1fr; align-content: start; gap: 32px; border-top: 0; }
+  }
+  @media (max-width: 520px) { .simulateur > * { padding: 22px 18px; } }
+  :global([data-theme='dark']) .reponse { background: var(--surface); } /* sinon le panneau se fond dans la page */
 </style>

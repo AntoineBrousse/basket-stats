@@ -1,0 +1,95 @@
+---
+import Page from '../../layouts/Page.astro';
+import Signature from '../../components/Signature.astro';
+import Reperes from '../../components/Reperes.astro';
+import Equation from '../../components/Equation.astro';
+import donnees from '../../data/usg.json';
+import { portrait } from '../../profil';
+import { nombre, pct } from '../../format';
+import { adresse } from '../../site';
+
+const n = (v: number, d = 0) => nombre('en', v, d);
+const p = (v: number, d = 1) => pct('en', v, d);
+const { reperes: r, duel, exemple: e, mi_temps: m, plus_haut: haut, passeur } = donnees;
+const [ball, bane] = duel;
+
+const paliers = [
+  { valeur: `< ${p(r.bas)}`, label: 'Lowest quarter' },
+  { valeur: p(r.moyenne), label: 'NBA average', accent: true },
+  { valeur: `≥ ${p(r.haut)}`, label: 'Top quarter' },
+  { valeur: `≥ ${p(r.elite)}`, label: 'Top 10%' },
+];
+
+const equipe_sur_terrain = (e.attaques * e.minutes_joueur) / e.minutes_match;
+const terminees = e.tirs_tentes + e.pertes;
+const exemple = (100 * terminees) / equipe_sur_terrain;
+
+const tirs = (j: typeof ball) => j.tirs_tentes / j.matchs;
+const reussite = (j: typeof ball) => (100 * j.tirs_reussis) / j.tirs_tentes;
+
+const description = `Usage rate (USG%) is the share of his team’s possessions a player finishes himself. Formula and NBA benchmarks: ${p(r.moyenne)} average in ${donnees.saison}.`;
+---
+<Page lang="en" page="usage-rate" image="couvertures/usage-rate-en.png" imageAlt={`USG%: NBA average ${donnees.saison}, ${p(r.moyenne)}`} titre="Usage Rate (USG%): Definition, Formula and NBA Benchmarks" description={description}
+  donnees={{ '@type': 'DefinedTerm', name: 'Usage Rate', termCode: 'USG%', description }}>
+  <div class="fiche">
+    <div class="haut">
+      <h1>Usage Rate (USG%)</h1>
+      <p class="chapo">Usage rate (USG%) is the share of his team’s possessions a player finishes himself while he’s on the floor, with a shot, free throws or a turnover. At {p(20, 0)}, he finishes one in five, an even share of a five-man lineup. At {p(30, 0)}, it’s three in ten.</p>
+      <p>Points per game blend a player’s role with his shotmaking. Usage only looks at the role: assists don’t count, and a miss counts as much as a make.</p>
+    </div>
+
+    <section aria-label="USG% benchmarks">
+      <Reperes
+        titre="What’s a good USG%?"
+        note={`Individual benchmarks: players with at least ${n(donnees.seuil.minutes)} minutes (n = ${n(donnees.joueurs)}). The ${p(r.moyenne)} NBA average is weighted league-wide; the unweighted average for this group is ${p(r.moyenne_joueurs)}.`}
+        paliers={paliers}
+      />
+      <p class="note">A high number describes a player who carries the offense, not a player who plays better.</p>
+    </section>
+  </div>
+
+  <h2 class="calcul">How is USG% calculated?</h2>
+  <div class="etapes">
+    <div class="etape">
+      <Equation nom="USG%" termes={[{ fraction: ['possessions finished', 'team possessions while he plays'] }]} />
+      <p class="note">Possessions finished by the player: shots attempted + {n(0.44, 2)} × free throws attempted + turnovers. On the box score: <strong>FGA</strong> (field goals attempted), <strong>FTA</strong> (free throws attempted) and <strong>TOV</strong> (turnovers). How many possessions a team gets depends on its <a href={adresse('pace', 'en')}>pace</a>.</p>
+      <div class="explications">
+        <p><strong>Why {n(0.44, 2)}?</strong> Two free throws replace one shot, so each one should count as half a try. But some come as a bonus, on an and-one or after a technical. On average, it works out to {n(0.44, 2)}.</p>
+        <p><strong>An example.</strong> A player stays on the floor for {n(e.minutes_joueur)} of a game’s {n(e.minutes_match)} minutes in a game where his team uses {n(e.attaques)} possessions. In that time, his team plays {n(equipe_sur_terrain, 1)} of them. He finishes {n(terminees)} himself, on {n(e.tirs_tentes)} shots and {n(e.pertes)} turnover: {n(terminees)} ÷ {n(equipe_sur_terrain, 1)}, or {p(exemple, 0)}.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div>
+      <h2>Same scoring average, almost nine points apart</h2>
+      <p>In {donnees.saison}, {ball.joueur} and {bane.joueur} both average {n(ball.points_par_match, 1)} points per game. Their usage rates are nothing alike.</p>
+      <div class="duel">
+        {duel.map((j) => (
+          <div>
+            <img src={portrait(j.joueur_id)} alt="" width="56" height="56" loading="lazy" onerror="this.remove()" />
+            <h3>{j.joueur}</h3>
+            <p>{n(j.points_par_match, 1)} points per game<br /><strong>{p(j.usage)} USG%</strong></p>
+          </div>
+        ))}
+      </div>
+      <p>{ball.joueur} finishes {p(ball.usage)} of his team’s possessions, {bane.joueur} {p(bane.usage)}. {bane.joueur} takes {n(tirs(bane), 1)} shots per game, against {n(tirs(ball), 1)} for Ball, and makes {p(reussite(bane))} of them against {p(reussite(ball))}. Points tell you how much a player scores; usage tells you who carries the offense.</p>
+    </div>
+    <div>
+      <h2>What USG% doesn’t tell you</h2>
+      <p>It doesn’t tell you whether a player shoots well. A miss counts as much as a make: {haut.joueur} leads the league at {p(haut.usage)} usage, but a player who missed every shot he took would post the same number. To see what a player’s shots are worth, check his <a href={adresse('true-shooting', 'en')}>True Shooting</a>.</p>
+      <p>It doesn’t show what a player creates for others, either. {passeur.joueur} is at just {p(passeur.usage)} usage, yet he hands out {n(passeur.passes / passeur.matchs, 1)} assists per game: an assist doesn’t count toward his rate. In <a href={adresse('per', 'en')}>PER</a>, it does.</p>
+
+      <h2>Next time you watch</h2>
+      <p>At halftime, if a player has taken {n(m.tirs_joueur)} of his team’s {n(m.tirs_equipe)} shots, he has taken a quarter of its shots, not necessarily finished a quarter of its possessions. To estimate his USG%, add {n(0.44, 2)} times his free throws attempted and turnovers, then compare those same team totals for the minutes he was on the floor.</p>
+    </div>
+  </div>
+
+  <div class="liens-fiche">
+    <p class="note">Source: NBA.com, {donnees.saison} regular season. Formula from <a href="https://www.basketball-reference.com/about/glossary.html">Basketball-Reference</a>. For players traded mid-season, each team stint counts separately.</p>
+    <Signature lang="en" page="usage-rate" />
+  </div>
+</Page>
+<style>
+  h2.calcul { margin: 32px 0 12px; font-size: 28px; }
+</style>

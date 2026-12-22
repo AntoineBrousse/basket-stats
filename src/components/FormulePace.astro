@@ -1,0 +1,63 @@
+---
+// La formule du pace : deux étapes, chacune avec son explication. Chiffres dans src/data/pace.json, styles dans site.css.
+import donnees from '../data/pace.json';
+import { nombre, type Lang } from '../format';
+import Equation from './Equation.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+const n = (v: number, d = 0) => nombre(lang, v, d);
+const e = donnees.exemple;
+const minutes_equipe = 5 * e.minutes_match;
+const exemple = (48 * (e.attaques_equipe + e.attaques_adversaire)) / (2 * minutes_equipe / 5);
+---
+<section class="formule-pace" aria-labelledby="formule-pace">
+  <h2 id="formule-pace">{fr ? 'Comment se calcule le pace\u00a0?' : 'How is pace calculated?'}</h2>
+  <div class="etapes">
+    <article class="etape">
+      <h3><span class="numero" aria-hidden="true">1</span>{fr ? 'Compter les attaques' : 'Count the possessions'}</h3>
+      <Equation nom={fr ? 'attaques' : 'possessions'} termes={fr
+        ? [
+            { texte: 'tirs tentés' },
+            { signe: '+', texte: `${n(0.4, 1)} × lancers francs tentés` },
+            { signe: '+', texte: 'pertes de balle' },
+            { signe: '−', texte: `${n(1.07, 2)} × tirs ratés`, fraction: ['rebonds offensifs', 'rebonds offensifs + rebonds défensifs adverses'] },
+          ]
+        : [
+            { texte: 'shots attempted' },
+            { signe: '+', texte: `${n(0.4, 1)} × free throws attempted` },
+            { signe: '+', texte: 'turnovers' },
+            { signe: '−', texte: `${n(1.07, 2)} × missed shots`, fraction: ['offensive rebounds', 'offensive rebounds + opponent defensive rebounds'] },
+          ]} />
+      <div class="explications">
+        <p>{fr
+          ? 'Une attaque se termine par un tir, des lancers ou une perte de balle. Un tir raté suivi d’un rebond offensif ne la termine pas\u00a0: on retire donc la part des tirs ratés que l’équipe récupère.'
+          : 'A possession ends with a shot, free throws or a turnover. A missed shot that the offense rebounds doesn’t end it: take out the share of missed shots the team gets back.'}</p>
+        {fr
+          ? <p><strong>Pourquoi {n(0.4, 1)} et {n(1.07, 2)}&nbsp;?</strong> Deux lancers francs valent environ un tir, un peu moins car certains arrivent seuls (panier avec faute, faute technique)&nbsp;: chaque lancer compte pour {n(0.4, 1)}. Le {n(1.07, 2)} corrige les rebonds d’équipe, absents des comptes individuels.</p>
+          : <p><strong>Why {n(0.4, 1)} and {n(1.07, 2)}?</strong> Two free throws are worth about one shot, a little less because some come alone (and-ones, technicals): each free throw counts as {n(0.4, 1)}. The {n(1.07, 2)} corrects for team rebounds, which don’t show up in individual totals.</p>}
+      </div>
+    </article>
+    <article class="etape">
+      <h3><span class="numero" aria-hidden="true">2</span>{fr ? 'Ramener à 48 minutes' : 'Scale to 48 minutes'}</h3>
+      <Equation nom="pace" termes={[{ texte: '48', fraction: fr
+        ? ['attaques de l’équipe + attaques de l’adversaire', '2 × minutes de l’équipe ÷ 5']
+        : ['team possessions + opponent possessions', '2 × team minutes ÷ 5'] }]} />
+      <div class="explications">
+        <p>{fr
+          ? 'Les minutes de l’équipe cumulent le temps des cinq joueurs sur le terrain\u00a0; diviser par 5 donne la durée du match, prolongations comprises. Diviser par 2 ramène les attaques des deux équipes à celles d’une seule.'
+          : 'Team minutes add up the time played by all five players on the court. Dividing by 5 gives the length of the game, overtime included. Dividing by 2 turns both teams’ possessions into one team’s share.'}</p>
+        {fr
+          ? <p><strong>Un exemple.</strong> En {n(e.minutes_match)} minutes, une équipe cumule {n(minutes_equipe)} minutes de joueurs. Avec {n(e.attaques_equipe)} attaques pour elle et {n(e.attaques_adversaire)} pour l’adversaire&nbsp;: <span class="insecable">48 × {n(e.attaques_equipe + e.attaques_adversaire)} ÷ (2 × {n(minutes_equipe)} ÷ 5) = {n(exemple)}</span>.</p>
+          : <p><strong>An example.</strong> In {n(e.minutes_match)} minutes, a team logs {n(minutes_equipe)} player minutes. With {n(e.attaques_equipe)} possessions for it and {n(e.attaques_adversaire)} for its opponent: <span class="insecable">48 × {n(e.attaques_equipe + e.attaques_adversaire)} ÷ (2 × {n(minutes_equipe)} ÷ 5) = {n(exemple)}</span>.</p>}
+      </div>
+    </article>
+  </div>
+  {fr
+    ? <p class="note">Sur les feuilles de stats en anglais&nbsp;: <strong>FGA</strong> (tirs tentés), <strong>FTA</strong> (lancers francs tentés), <strong>ORB</strong> (rebonds offensifs), <strong>TOV</strong> (pertes de balle). Les tirs ratés sont les tirs tentés moins les tirs réussis (<strong>FGA − FGM</strong>).</p>
+    : <p class="note">On the box score: <strong>FGA</strong> (field goals attempted), <strong>FTA</strong> (free throws attempted), <strong>ORB</strong> (offensive rebounds), <strong>TOV</strong> (turnovers). Missed shots are field goals attempted minus field goals made (<strong>FGA − FGM</strong>).</p>}
+</section>
+<style>
+  .formule-pace { margin: 28px 0 0; }
+  .formule-pace > h2 { margin: 32px 0 12px; font-size: 28px; }
+</style>

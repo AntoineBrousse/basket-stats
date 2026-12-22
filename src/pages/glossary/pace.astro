@@ -1,0 +1,83 @@
+---
+import Page from '../../layouts/Page.astro';
+import Signature from '../../components/Signature.astro';
+import Reperes from '../../components/Reperes.astro';
+import FormulePace from '../../components/FormulePace.astro';
+import DuelEquipes from '../../components/DuelEquipes.astro';
+import donnees from '../../data/pace.json';
+import { nombre } from '../../format';
+import { adresse } from '../../site';
+
+const n = (v: number, d = 0) => nombre('en', v, d);
+const { reperes: r, equipe_rapide: rapide, equipe_lente: lente, duel } = donnees;
+const [knicks, bulls] = duel;
+
+const paliers = [
+  { valeur: n(r.rapide, 1), label: `${rapide.equipe}, fastest pace` },
+  { valeur: n(r.moyenne, 1), label: 'NBA average', accent: true },
+  { valeur: n(r.lent, 1), label: `${lente.equipe}, slowest pace` },
+];
+
+const face = [
+  { label: 'points per game', valeurs: duel.map((e) => n(e.points_par_match, 1)) },
+  { label: 'pace', valeurs: duel.map((e) => n(e.pace, 1)), accent: true },
+];
+
+const description = `Pace is the number of possessions a team plays per 48 minutes. Formula and NBA benchmarks, from the Heat to the Celtics, with a ${n(r.moyenne, 1)} average in ${donnees.saison}.`;
+---
+<Page lang="en" page="pace" image="couvertures/pace-en.png" imageAlt={`Pace: NBA average ${donnees.saison}, ${n(r.moyenne, 1)}`} titre="Pace: Definition, Formula and NBA Benchmarks" description={description}
+  donnees={{ '@type': 'DefinedTerm', name: 'Pace', termCode: 'Pace', description }}>
+  <div class="fiche">
+    <div class="haut">
+      <h1>Pace</h1>
+      <p class="chapo">Pace is the number of possessions a team plays per {n(48)} minutes, the length of a game. A possession starts when a team gets the ball and ends when the other team gets it. At a pace of {n(100)}, a team attacks about {n(100)} times and defends about as many.</p>
+      <p>A faster pace inflates everyone’s totals without making the team any better. To know whether an offense is good, look at its points per {n(100)} possessions: that’s offensive rating.</p>
+    </div>
+
+    <section aria-label="Pace benchmarks">
+      <Reperes
+        titre="What’s a good pace?"
+        note={`${donnees.saison} regular season, ${n(donnees.equipes)} teams.`}
+        paliers={paliers}
+      />
+      <p class="note">A high pace describes a style, not a better team.</p>
+    </section>
+  </div>
+
+  <FormulePace lang="en" />
+
+  <div class="fiche apres">
+    <div class="haut">
+      <h2>Same scoring average, nearly six possessions apart</h2>
+      <p>In {donnees.saison}, the Knicks and the Bulls average almost the same number of points. Their pace couldn’t be more different.</p>
+    </div>
+    <section aria-label="Knicks and Bulls side by side">
+      <DuelEquipes lang="en" equipes={duel} lignes={face} />
+    </section>
+    <div class="suite">
+      <p>The Knicks play {n(knicks.pace, 1)} possessions per {n(48)} minutes, the Bulls {n(bulls.pace, 1)}: {n(bulls.pace - knicks.pace, 1)} more to score about as much. Yet Chicago scores {n(knicks.offensive_rating - bulls.offensive_rating, 0)} fewer points per {n(100)} possessions than New York ({n(bulls.offensive_rating, 1)} to {n(knicks.offensive_rating, 1)}).</p>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div>
+      <h2>What pace doesn’t tell you</h2>
+      <p>It doesn’t tell you whether a team’s offense is good. Two teams at the same pace can score very different totals based on what they do with each possession. Points per game blend the two: to compare offenses, points are scaled to {n(100)} possessions, which is offensive rating.</p>
+      <p>It doesn’t tell you who sets the tempo, either. In a single game, both teams share the same pace, since the formula adds their possessions together. A fast team facing a slow team plays a game in the middle: over a season, the number also depends on the opponents a team faces. To see which player finishes those possessions, check <a href={adresse('usage-rate', 'en')}>usage rate</a>.</p>
+    </div>
+    <div>
+      <h2>Next time you watch</h2>
+      <p>At the end of the first quarter, a team at a pace of {n(100)} has already played about {n(25)} possessions. Watch shots attempted and turnovers for both teams: if possessions come and go quickly, the game is fast; if they drag, it’s slow.</p>
+
+      <div class="liens-fiche">
+        <p class="note">Source: NBA.com, {donnees.saison} regular season. Formula from <a href="https://www.basketball-reference.com/about/glossary.html">Basketball-Reference</a>. Possessions are estimated from the box score, as the site does.</p>
+        <Signature lang="en" page="pace" />
+      </div>
+    </div>
+  </div>
+</Page>
+<style>
+  .apres { margin-top: 28px; }
+  .apres section { margin-top: 32px; } /* le haut du face-à-face s'aligne sur le titre d'à côté */
+  @media (max-width: 819px) { .apres section { margin: 8px 0 20px; } }
+</style>

@@ -8,9 +8,11 @@ tentés (pour le profil de tir).
 
 Le Portrait = un joueur du même pool, avec poste, taille, pays, université, draft,
 première et dernière saisons en saison régulière, âge au 1er février de la dernière
-saison, maillot et équipes de cette dernière saison.
+saison, maillot et équipes de cette dernière saison, plus ses matchs, points, rebonds et passes
+par match en carrière pour l'écran de fin.
 
-Tous ces joueurs peuvent être proposés. La réponse dépend de deux choix du joueur : le groupe
+Tous les joueurs vus en saison régulière depuis 1997-98 peuvent être proposés, même ceux qui ne
+sont jamais la réponse (voir `_autres`). La réponse dépend de deux choix du joueur : le groupe
 (tous, en activité, anciens : voir `_groupes`) et le niveau (rookie, confirmé, vétéran, du plus
 connu au moins connu : voir `_niveaux`).
 
@@ -41,6 +43,40 @@ PREMIERE_SAISON = "1997-98"  # début des données de tirs
 MIN_MATCHS = 50
 MIN_MINUTES = 25
 MIN_TIRS = 300
+
+# NBA.com écrit la République démocratique du Congo de trois façons (« Congo » : Christian Eyenga, né à
+# Kinshasa). Un seul nom, sinon Le Portrait en fait des pays différents.
+MEME_PAYS = {"Congo": "DRC", "Democratic Republic of the Congo": "DRC"}
+# Pareil pour les universités et les clubs. Relu joueur par joueur : Miami et « Miami (Ohio) », ou « St. Mary's (CA) »
+# et « St. Mary's (TX) », sont bien différents. À compléter si NBA.com invente une nouvelle écriture.
+MEME_UNIVERSITE = {
+    "Barcelona, Spain": "FC Barcelona", "Brisbane Bullets (Australia)": "Brisbane", "CB Gran Canaria": "Gran Canaria",
+    "Cal State-Long Beach": "Long Beach State", "California State-Fullerton": "Cal State-Fullerton",
+    "California-Santa Barbara": "Cal-Santa Barbara", "Charleston": "College of Charleston", "Detroit": "Detroit Mercy",
+    "Efes Pilsen": "Anadolu Efes", "Elan Bearnais": "Pau Orthez", "G League Ignite": "NBA G League Ignite",
+    "Illinois-Urbana-Champaign": "Illinois", "Le Mans Sarthe": "Le Mans", "Louisana-Lafayette": "Louisiana-Lafayette",
+    "Loyola (IL)": "Loyola-Chicago", "Memphis State": "Memphis", "Nevada-Reno": "Nevada",
+    "Ratiopharm Ulm (Germany)": "Ratiopharm Ulm", "Saint Mary's": "St. Mary's (CA)", "St. John's": "St. John's (NY)",
+    "St. John's, N.Y.": "St. John's (NY)", "St. Mary's": "St. Mary's (CA)", "St. Mary's College": "St. Mary's (CA)",
+    "Sydney": "Sydney Kings", "Tau Ceramica": "Baskonia", "Texas Christian": "TCU", "UCONN": "Connecticut",
+    "USC": "Southern California", "University of California, Berkeley": "California",
+    "University of Colorado Boulder": "Colorado", "University of Dayton": "Dayton",
+    "University of Nebraska-Lincoln": "Nebraska", "University of Texas at Austin": "Texas",
+    "Va Commonwealth": "Virginia Commonwealth", "Valencia, Spain": "Valencia", "Wisc.-Green Bay": "Wisconsin-Green Bay",
+}
+
+# Corrections à des données biographiques erronées ou ambiguës de NBA.com.
+CORRECTIONS_JOUEURS = {
+    1642259: {"universite": "Perth Wildcats"},
+    201586: {"pays": "Congo"},
+}
+
+
+def corriger(joueur_id: int, pays: str | None, universite: str | None) -> tuple[str | None, str | None]:
+    correction = CORRECTIONS_JOUEURS.get(joueur_id, {})
+    return correction.get("pays", MEME_PAYS.get(pays, pays)), correction.get(
+        "universite", MEME_UNIVERSITE.get(universite, universite)
+    )
 
 # Joueurs connus (niveaux rookie et confirmé). Un joueur l'est s'il a fait trois saisons à 15 points de
 # moyenne (une seule suffit s'il joue encore), ou huit saisons de titulaire.
@@ -136,7 +172,7 @@ def _connus(con, joueurs: dict[int, list], profils: list[list]) -> set[int]:
     return connus
 
 
-def _groupes(con, joueurs: dict[int, list]) -> dict[str, set[int]]:
+def _groupes(con, joueurs: set[int]) -> dict[str, set[int]]:
     """Joueurs en activité (vus en NBA depuis le début de la saison la plus récente de la base) et
     anciens (plus vus depuis la saison d'avant DERNIERE_SAISON). Les autres, blessés, sans club ou tout
     juste retraités, ne sont dans aucun groupe : la base ne permet pas de trancher."""
@@ -146,6 +182,53 @@ def _groupes(con, joueurs: dict[int, list]) -> dict[str, set[int]]:
         "actifs": {i for i in joueurs if derniere[i] == recente},
         "anciens": {i for i in joueurs if derniere[i] < DERNIERE_SAISON},
     }
+
+
+def _autres(con, reponses: dict[int, list], nom_equipe) -> list[list]:
+    """Les joueurs qu'on peut proposer mais qui ne sont jamais la réponse : tous les autres joueurs vus en
+    saison régulière depuis PREMIERE_SAISON, au format du Portrait, sans les chiffres de carrière.
+
+    Une donnée absente de la base vaut None. Un débutant n'a pas encore de dernière saison complète : elle
+    vaut None aussi, et son âge et son équipe sont ceux de la saison en cours."""
+    autres = []
+    for (
+        joueur_id, nom, poste, taille_cm, taille_pieds, pays, universite, draft_annee, draft_tour, draft_rang,
+        naissance, maillot, premiere_saison, derniere_saison, saison, equipes,
+    ) in con.execute(
+        """
+        WITH saisons AS (
+            SELECT joueur_id, min(saison) AS premiere, max(saison) FILTER (saison <= ?) AS derniere,
+                   coalesce(max(saison) FILTER (saison <= ?), max(saison)) AS saison
+            FROM stats_saison WHERE phase = 'saison' GROUP BY 1 HAVING max(saison) >= ?
+        )
+        SELECT j.joueur_id, j.nom, nullif(trim(j.poste), ''), j.taille_cm, nullif(trim(j.taille_pieds), ''),
+               j.pays, nullif(trim(j.universite, ' -'), ''), j.draft_annee, j.draft_tour, j.draft_rang,
+               j.date_naissance, nullif(trim(j.maillot), ''), saisons.premiere, saisons.derniere, s.saison, s.equipes
+        FROM saisons
+        JOIN joueurs j USING (joueur_id)
+        JOIN stats_saison s ON s.joueur_id = j.joueur_id AND s.saison = saisons.saison AND s.phase = 'saison'
+        """,
+        [DERNIERE_SAISON, DERNIERE_SAISON, PREMIERE_SAISON],
+    ).fetchall():
+        if joueur_id in reponses:
+            continue
+        sigles = equipes.split("/")
+        pays_corrige, universite_corrigee = corriger(joueur_id, pays, universite)
+        autres.append([
+            joueur_id, nom, poste, taille_cm, taille_pieds, pays_corrige,
+            universite_corrigee,
+            [draft_annee, draft_tour, draft_rang] if draft_annee is not None else None,
+            premiere_saison, derniere_saison, age_au_premier_fevrier(naissance, saison), maillot,
+            sigles, [nom_equipe(s, saison) for s in sigles],
+        ])
+
+    # Dix noms sont portés par deux joueurs : on ajoute une équipe et la saison. Une réponse garde son nom
+    # tel quel, « Patrick Ewing » reste le père.
+    noms = Counter(cle_recherche(j[1]) for j in [*reponses.values(), *autres])
+    for a in autres:
+        if noms[cle_recherche(a[1])] > 1:
+            a[1] += f" ({a[12][0]} {a[9] or a[8]})"
+    return sorted(autres, key=lambda a: normaliser(a[1]))
 
 
 def _notoriete(con) -> dict[int, float]:
@@ -217,6 +300,11 @@ def _ecrire(calendriers: dict, groupes: dict, niveaux: dict, reponse=lambda c: c
     lignes = {**{g: sorted(ids) for g, ids in groupes.items()},
               "niveaux": {n: sorted(niveaux[n]) for n in ("rookie", "confirme")}, "programmes": programmes}
     return "".join(f' "{cle}": {json.dumps(v, separators=(",", ":"))},\n' for cle, v in lignes.items())
+
+
+def _lignes(cle: str, elements: list[list]) -> str:
+    """Une liste du JSON, un élément par ligne."""
+    return f' "{cle}": [\n' + ",\n".join("  " + json.dumps(e, ensure_ascii=False, separators=(",", ":")) for e in elements) + "\n ]"
 
 
 def age_au_premier_fevrier(naissance, saison: str) -> int:
@@ -328,25 +416,32 @@ def construire(replanifier: bool = False):
 
         if joueur_id not in joueurs:
             draft = [int(draft_annee), int(draft_tour), int(draft_rang)] if draft_annee is not None else None
+            pays_corrige, universite_corrigee = corriger(joueur_id, pays, universite)
             joueurs[joueur_id] = [
-                int(joueur_id), nom, poste, int(taille_cm), taille_pieds, pays, universite,
-                draft, premiere_saison, carriere.get(joueur_id, []),
+                int(joueur_id), nom, poste, int(taille_cm), taille_pieds, pays_corrige,
+                universite_corrigee, draft, premiere_saison, carriere.get(joueur_id, []),
             ]
 
     # Données du Portrait : attributs du joueur, première et dernière saisons régulières
-    # achevées, âge pendant cette dernière saison et équipes représentées.
+    # achevées, âge pendant cette dernière saison, équipes représentées et chiffres de carrière.
     ids = sorted(joueurs)
     marques = ",".join("?" for _ in ids)
     derniers = con.execute(
         f"""
         WITH saisons AS (
-            SELECT joueur_id, min(saison) AS premiere_saison, max(saison) AS derniere_saison
+            SELECT joueur_id, min(saison) AS premiere_saison, max(saison) AS derniere_saison,
+                   -- × 10 avant l'arrondi : sinon 1,45 devient 1,4, faute de valeur exacte en mémoire
+                   sum(matchs) AS matchs, round(10 * sum(points) / sum(matchs)) / 10 AS points,
+                   round(10 * sum(rebonds) / sum(matchs)) / 10 AS rebonds,
+                   round(10 * sum(passes) / sum(matchs)) / 10 AS passes,
+                   bool_and(stats_completes) AS stats_completes
             FROM stats_saison
             WHERE phase = 'saison' AND saison <= ? AND joueur_id IN ({marques})
             GROUP BY 1
         )
         SELECT j.joueur_id, j.date_naissance, j.maillot,
-               saisons.premiere_saison, saisons.derniere_saison, s.equipes
+               saisons.premiere_saison, saisons.derniere_saison, s.equipes,
+               saisons.matchs, saisons.points, saisons.rebonds, saisons.passes, saisons.stats_completes
         FROM joueurs j
         JOIN saisons USING (joueur_id)
         LEFT JOIN stats_saison s
@@ -357,7 +452,8 @@ def construire(replanifier: bool = False):
         [DERNIERE_SAISON] + ids,
     ).fetchall()
     connus = _connus(con, joueurs, profils)
-    groupes = _groupes(con, joueurs)
+    autres = _autres(con, joueurs, nom_equipe)
+    groupes = _groupes(con, {*joueurs, *(a[0] for a in autres)})
     niveaux = _niveaux(con, joueurs, connus)
     con.close()
 
@@ -398,18 +494,21 @@ def construire(replanifier: bool = False):
     assert len({cle(p) for p in profils}) == len(profils), "profil en double"
     assert all(p[9] + p[10] + p[11] == 100 for p in profils), "profil de tir qui ne fait pas 100 %"
     assert all(p[0] in joueurs for p in profils), "profil sans joueur"
-    assert len({j[1] for j in liste_joueurs}) == len(liste_joueurs), "noms de joueurs en double"
-    assert len({cle_recherche(j[1]) for j in liste_joueurs}) == len(liste_joueurs), "noms confondus par la recherche"
+    proposables = [*liste_joueurs, *autres]
+    assert len({j[0] for j in proposables}) == len(proposables), "joueur en double"
+    assert len({cle_recherche(j[1]) for j in proposables}) == len(proposables), "noms confondus par la recherche"
+    assert all(a[5] and a[8] and a[12] and 18 <= a[10] <= 55 for a in autres), "joueur proposable incomplet"
 
     texte = "{\n"
     texte += f' "source": {json.dumps(f"Base NBA locale (box scores officiels NBA.com). Saison régulière {PREMIERE_SAISON} à {DERNIERE_SAISON}.", ensure_ascii=False)},\n'
     texte += f' "date_debut": {json.dumps(DATE_DEBUT)},\n'
     texte += _ecrire(calendriers_profil, groupes, niveaux, index_profil.get)
-    texte += ' "joueurs": [\n' + ",\n".join("  " + json.dumps(j, ensure_ascii=False, separators=(",", ":")) for j in liste_joueurs) + "\n ],\n"
-    texte += ' "profils": [\n' + ",\n".join("  " + json.dumps(p, ensure_ascii=False, separators=(",", ":")) for p in profils) + "\n ]\n"
+    texte += _lignes("joueurs", liste_joueurs) + ",\n"
+    texte += _lignes("autres", [[a[0], a[1], a[8]] for a in autres]) + ",\n"  # la recherche affiche la première saison
+    texte += _lignes("profils", profils) + "\n"
     texte += "}\n"
     SORTIE.write_text(texte)
-    print(f"jeu : {len(profils)} profils, dont {len(possibles)} possibles, {len(liste_joueurs)} joueurs, dont {len(connus)} connus, {SORTIE.stat().st_size / 1024:.0f} Ko -> {SORTIE.relative_to(RACINE)}")
+    print(f"jeu : {len(profils)} profils, dont {len(possibles)} possibles, {len(liste_joueurs)} joueurs, dont {len(connus)} connus, et {len(autres)} autres proposables, {SORTIE.stat().st_size / 1024:.0f} Ko -> {SORTIE.relative_to(RACINE)}")
 
     print("  " + ", ".join(f"{g} {n} : {len(ids)}" for (g, n), ids in choix.items()))
 
@@ -417,7 +516,10 @@ def construire(replanifier: bool = False):
     portraits: list[list] = []
     exclus_sans_naissance = 0
     exclus_sans_saison = 0
-    for joueur_id, naissance, maillot, premiere_saison, derniere_saison, equipes in derniers:
+    for (
+        joueur_id, naissance, maillot, premiere_saison, derniere_saison, equipes,
+        matchs, points, rebonds, passes, stats_completes,
+    ) in derniers:
         if joueur_id not in joueurs:
             continue
         if naissance is None:
@@ -437,7 +539,9 @@ def construire(replanifier: bool = False):
             int(joueur_id), nom, poste_j, taille_cm_j, taille_pieds_j, pays_j, universite_j,
             draft_j, premiere_saison, derniere_saison, age,
             maillot.strip() if maillot and maillot.strip() else None, sigles, noms,
+            [int(matchs), float(points), float(rebonds), float(passes)],
         ])
+        assert stats_completes, f"chiffres de carrière incomplets : {nom}"
 
     # Par ordre alphabétique : l'ordre du fichier ne doit rien dire du calendrier.
     portraits.sort(key=lambda p: normaliser(p[1]))
@@ -453,7 +557,7 @@ def construire(replanifier: bool = False):
     texte_portrait += f' "source": {json.dumps("Base NBA locale (box scores et référentiels NBA.com). Saisons régulières jusqu’à " + DERNIERE_SAISON + ".", ensure_ascii=False)},\n'
     texte_portrait += f' "date_debut": {json.dumps(DATE_DEBUT)},\n'
     texte_portrait += _ecrire(calendriers_portrait, groupes, niveaux)
-    texte_portrait += ' "joueurs": [\n' + ",\n".join("  " + json.dumps(p, ensure_ascii=False, separators=(",", ":")) for p in portraits) + "\n ]\n"
+    texte_portrait += _lignes("joueurs", portraits) + ",\n" + _lignes("autres", autres) + "\n"
     texte_portrait += "}\n"
     PORTRAIT.write_text(texte_portrait)
     print(

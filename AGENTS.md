@@ -37,26 +37,38 @@ src/
   format.ts             nombre(), pct(), saison(), date() par langue (36,8 % / 36.8%) ; n'importe rien d'autre
   true-shooting.ts      calcul et commentaire du True Shooting (build et navigateur)
   tailles.ts            conversions et réponses du simulateur de taille (build et navigateur)
+  drapeaux.ts           drapeau de chaque pays de la base, fichiers dans public/drapeaux/ (navigateur)
+  ecran-fin.ts          remplit l'écran de fin des deux jeux (navigateur) ; son dessin est dans EcranFin.astro
   layouts/Page.astro    <head> complet : lang, canonical, hreflang en/fr/x-default, Open Graph, JSON-LD ; en-tête EN / FR
-  components/           Liste, Carte (carte de tirs), BandeauAccueil, CalculTS, CourbeMiDistance,
-                        CourbeHouston, TableauZones, TableauVolumes (tous prennent une prop lang),
-                        TableauDonnees (chiffres d'un graphique à déplier), Signature (auteur et date),
+  components/           Liste, Carte (carte de tirs), HeroAccueil (haut de l'accueil), BandeauAccueil, CalculTS,
+                        CourbeMiDistance, CourbeHouston, TableauZones, TableauVolumes (tous prennent une prop lang),
+                        TableauDonnees (chiffres d'un graphique à déplier), SurvolCourbe (les mêmes au survol),
+                        Signature (auteur et date), Equation (formule d'une fiche), LogoNBA (logo d'une équipe),
+                        DuelEquipes (deux équipes face à face, dans une fiche),
                         CartePage (carte vers une page), Continuer (bas de page), OngletsJeux,
+                        EcranFin (fin de partie des deux jeux),
+                        BarresDepart et TableauRescapees (article sur les départs à 0-4),
                         SimulateurTaille et TableauTailles (« Quel joueur NBA fait ta taille ? »)
   data/                 saisons.json (part de mi-distance par saison, depuis 1997-98), cartes.json (cartes de tirs),
                         mi-distance.json et true-shooting.json (chiffres des articles),
+                        depart-0-4.json (article sur les départs à 0-4),
                         tailles.json (simulateur de taille, écrit par nba/tailles.py)
   pages/                anglais : index, glossary/, analysis/, game/, tools/, about, legal, 404
   pages/fr/             français : index, glossaire/, analyses/, jeu/, simulateurs/, a-propos, mentions-legales
   styles/site.css       couleurs (--bleu #2340E0, --jaune #FFD60A…), polices Barlow et Barlow Condensed
-public/                 favicon, partage.png (fr) et share.png (en), couvertures/<article>-<lang>.png
+  styles/polices.css    polices de secours réglées sur Barlow : la page ne saute pas quand la vraie police arrive
+public/                 logo.svg (en-tête), logo.png (JSON-LD), favicon.svg et .ico (logo simplifié pour les petites
+                        tailles), apple-touch-icon.png, partage.png (fr) et share.png (en), couvertures/<article>-<lang>.png,
+                        drapeaux/<code>.svg (tirés de flag-icons, licence MIT)
 outils/
   images_partage.py     génère les images de partage et les couvertures (uv run, polices de node_modules)
   image_tailles.py      génère l'image de partage du simulateur de taille (uv run)
+  photos_manquantes.py  relève les joueurs des jeux que NBA.com n'a pas en photo (src/data/sans-photo.json)
   verifier_site.py      contrôle dist/ : liens, ancres, sitemap, lang, canonical, hreflang réciproques, redirections
   search_console.py     lit Google Search Console (indexation, recherches, réponses IA) et renvoie le sitemap
   bing_webmaster.py     lit Bing Webmaster Tools et lui soumet des URL avec --submit-bing
   seo_automatiser.py    lance les deux et écrit leurs rapports dans rapports-seo/ (accès et clés : README.md)
+  tableau_de_bord.py    page locale qui résume le journal, Search Console et Bing (rapports-seo/, hors Git)
 donnees/                pipeline de la base NBA (projet uv, Python ≥ 3.12, duckdb, nba_api)
   nba/__main__.py       commandes : construire, maj, vues, tests, exemples
   nba/config.py         chemins (base/, donnees-brutes/), saison en cours, phases
@@ -91,11 +103,17 @@ Hors du dépôt, ignorés par Git : `base/` (Parquet et `nba.duckdb`, environ 40
   - Ne jamais écrire une adresse interne en dur : utiliser `adresse()` ou `lien()`.
   - Pas de redirection automatique selon la langue du navigateur.
 - **Props de `Page.astro`** : `lang`, `page` (absente pour la 404), `titre`, `description`, `donnees` (JSON-LD), `article`, `noindex`, `image` et `imageAlt` (image de partage propre à la page).
-- **Ajouter une page** : l'écrire en anglais et en français, puis l'ajouter à `ROUTES` et à `PAGES`. Mettre ses chiffres dans un JSON de `src/data/`. Prévoir au moins un lien depuis une page existante. Dans `PAGES`, une fiche a aussi sa `moyenne` NBA (lue dans son JSON), et une analyse sa `date` et sa `couverture` : la plus récente s'affiche en grand. Les rubriques sont `jeu`, `simulateurs`, `glossaire` et `analyses`.
+- **Ajouter une page** : l'écrire en anglais et en français, puis l'ajouter à `ROUTES` et à `PAGES`. Mettre ses chiffres dans un JSON de `src/data/`. Prévoir au moins un lien depuis une page existante. Dans `PAGES`, une fiche a aussi sa `moyenne` NBA (lue dans son JSON), et une analyse sa `date` et sa `couverture` : la plus récente passe en premier. Les rubriques sont `jeu`, `simulateurs`, `glossaire` et `analyses`.
 - **Bloc « Continuer »** : `Page.astro` l'ajoute tout seul en bas des fiches, des articles, des jeux et du simulateur, avec un jeu, une stat et une analyse par défaut. Rien à écrire dans la page ; pour choisir les cartes, voir `SUITES` dans `src/site.ts`.
+- **Mise en page d'un article** : toute la largeur du site, sans grand vide. Titre, signature et intro en haut sur toute la largeur. Puis des rangées : `.rang` met le texte à gauche et son graphique ou tableau à droite (un tableau `.etire` s'allonge jusqu'en bas du texte), `.colonnes` répartit des parties sans visuel sur deux colonnes. Les deux côtés doivent finir à peu près à la même hauteur. Sur téléphone, tout s'empile dans l'ordre du code. La couverture ne s'affiche que dans la liste des analyses et au partage.
 - **« mi-distance »** ne doit pas se couper en fin de ligne dans les titres et les cartes : `sansCoupure()` (`src/site.ts`), avec `set:html`.
+- **Mode nuit** : bouton dans l'en-tête, réglage de l'appareil par défaut. Un petit script de `Page.astro` pose `data-theme` sur `<html>` avant l'affichage. Les couleurs de nuit sont en haut de `site.css`.
+  - Ne pas écrire de couleur en dur dans un composant : `var(--surface)` pour un fond blanc, `var(--bleu)` pour un texte ou un trait, `var(--bleu-plein)` pour un aplat qui porte du texte blanc, `var(--encre-fixe)` pour un texte sur du jaune.
+  - Une couleur propre à un composant a son équivalent dans une règle `:global([data-theme='dark'])`. Regarder chaque changement dans les deux modes.
 - **Dates** : quand le contenu d'une page change, mettre à jour `DATES` (`src/routes.ts`). Cette date s'affiche sur la page (`Signature.astro`) et part dans le JSON-LD et le sitemap.
-- **Graphiques** : chaque courbe est suivie de ses chiffres en tableau (`TableauDonnees.astro`). Sinon, ni les moteurs ni les IA ne peuvent les lire.
+- **Graphiques** : chaque courbe est suivie de ses chiffres en tableau (`TableauDonnees.astro`). Sinon, ni les moteurs ni les IA ne peuvent les lire. Pour afficher les valeurs au passage de la souris, placer le `<svg>` dans `SurvolCourbe.astro`.
+- **Formules** : une formule longue s'écrit avec `Equation.astro`, dans une carte `.etape` (`site.css`). Il règle la taille du texte (17 à 22 px), les fractions et les coupures de ligne : ne pas les refaire à la main.
+- **Logos d'équipes** : `LogoNBA.astro`, sans fond blanc. Il affiche la version de NBA.com prévue pour un fond clair ou pour un fond sombre. Dans les jeux, `ajouterLogos` (`src/profil.ts`) fait pareil ; son dernier argument sert aux blocs sombres même de jour.
 - **Anciennes adresses françaises** (`/glossaire/`, `/analyses/`…) : elles redirigent vers `/fr/` via `redirects` dans `astro.config.mjs`. Le sitemap les exclut, comme la 404.
 - **Calculateur** (`CalculTS.astro`) : la valeur initiale est calculée au build, et le même module tourne dans le navigateur. La langue est lue dans `data-lang`.
 - **Simulateur de taille** (`SimulateurTaille.astro`) : il liste les joueurs de la saison en cours, arrêtés à la date écrite sur la page. Pour le rafraîchir, lancer `uv run python -m nba.tailles` depuis `donnees/`, relire les deux pages, puis mettre à jour `DATES`. Son image : `uv run outils/image_tailles.py`.

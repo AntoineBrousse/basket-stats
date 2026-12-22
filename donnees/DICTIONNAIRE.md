@@ -30,7 +30,7 @@ Une ligne par joueur ayant joué au moins un match depuis 1946-47.
 | `poste` | G, F, C ou combinaison (G-F…), tel que NBA.com le donne aujourd'hui |
 | `taille_pieds` | Taille au format NBA, « 6-10 » = 6 pieds 10 pouces |
 | `taille_cm`, `poids_kg` | Convertis |
-| `pays`, `universite` | |
+| `pays`, `universite` | tels que NBA.com les écrit, parfois de plusieurs façons : « DRC », « Congo » et « Democratic Republic of the Congo », ou « USC » et « Southern California » |
 | `draft_annee`, `draft_tour`, `draft_rang` | Vides si non drafté |
 | `premiere_saison`, `derniere_saison` | Calculées sur les box scores, toutes phases |
 | `matchs_saison` | Nombre de matchs de saison régulière en carrière |

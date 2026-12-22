@@ -52,7 +52,11 @@ const description = `True Shooting percentage (TS%) is points per scoring try, f
       <p><strong>Why {n(0.44, 2)}?</strong> Two free throws replace one shot, so each one should count as half a try. But some come as a bonus, on an and-one or after a technical. On average, it works out to {n(0.44, 2)}.</p>
       <p><strong>Why “2 ×”?</strong> So that {p(100, 0)} means scoring {n(2)} points on every try, as if a player never missed a two.</p>
       <p><strong>An example.</strong> A player scores {n(c.points)} points on {n(c.tirs)} shots and {n(c.lancers)} free throws. That’s {n(t, 1)} tries, so {n(c.points / t, 1)} points per try: {p(trueShooting(c.points, c.tirs, c.lancers)!, 0)}.</p>
+    </div>
+  </div>
 
+  <div class="fiche apres">
+    <div class="haut">
       <h2>Same eFG%, almost five points apart</h2>
       <p>In {donnees.saison}, {harden.joueur} and {siakam.joueur} had the exact same eFG%. Without free throws, you can’t tell them apart.</p>
       <div class="duel">
@@ -65,22 +69,28 @@ const description = `True Shooting percentage (TS%) is points per scoring try, f
         ))}
       </div>
       <p>Harden gets to the line more often, and hits almost nine out of ten. Siakam hits seven out of ten. eFG% had no way of seeing that.</p>
-
+    </div>
+    <section aria-label="NBA average by season">
       <h2>The league average is up four points in ten years</h2>
       <p>The NBA’s league average true shooting percentage was {p(derniere.ts)} in {derniere.saison}. Ten years earlier, in {avant.saison}, it was {p(avant.ts)}. So a number that looked great back then can be ordinary today: always compare a player with his own season.</p>
       <MoyenneTS lang="en" />
-
+    </section>
+    <div class="suite">
       <h2>What TS% doesn’t tell you</h2>
       <p>It doesn’t tell you who created the shot. A center who only dunks will often post a better number than the point guard setting him up.</p>
-      <p>It doesn’t tell you how often a player shoots, either. {p(60, 0)} on five shots a game or on twenty is the same number, but not the same job.</p>
+      <p>It doesn’t tell you how often a player shoots, either. {p(60, 0)} on five shots a game or on twenty is the same number, but not the same job. <a href={adresse('usage-rate', 'en')}>Usage rate</a> measures that job.</p>
 
       <h2>Next time you watch</h2>
       <p>A player finishes {n(m.reussis)}-for-{n(m.tirs)} and everyone calls it a bad night. Check the free throw line first: at {n(m.lancers_reussis)}-of-{n(m.lancers)} from there, with {n(m.points)} points total, he’s right at the NBA average.</p>
-
-      <div class="liens-fiche">
-        <p class="note">Source: NBA.com, {donnees.saison} regular season.</p>
-        <Signature lang="en" page="true-shooting" />
-      </div>
     </div>
   </div>
+
+  <div class="liens-fiche">
+    <p class="note">Source: NBA.com, {donnees.saison} regular season.</p>
+    <Signature lang="en" page="true-shooting" />
+  </div>
 </Page>
+<style>
+  /* Le titre de droite s'aligne sur celui de gauche. */
+  @media (max-width: 819px) { .apres section { margin-top: 0; } }
+</style>

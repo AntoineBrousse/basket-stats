@@ -1,0 +1,180 @@
+---
+// L'écran de fin des deux jeux : le joueur révélé, ses stats en grand, sa fiche, puis la suite.
+// Le script du jeu le remplit avec src/ecran-fin.ts. La carte du jeu donne --marge, sa marge intérieure.
+import { adresse, type Lang } from '../site';
+import { TEXTES as PORTRAIT } from '../portrait';
+import { TEXTES as PROFIL } from '../profil';
+interface Props { lang: Lang; jeu: 'portrait' | 'profil' }
+const { lang, jeu } = Astro.props;
+const t = (jeu === 'portrait' ? PORTRAIT : PROFIL)[lang];
+---
+<div class="fin" id={`${jeu}-fin`} hidden>
+  <div class:list={['solution', jeu]}>
+    <h2 id={`${jeu}-fin-titre`} tabindex="-1"></h2>
+    <p class="fin-score" id={`${jeu}-fin-score`}></p>
+    <figure class="fiche-photo" id={`${jeu}-photo-bloc`}>
+      <img id={`${jeu}-photo`} alt="" width="520" height="380" hidden />
+    </figure>
+    <p class="fin-reponse" id={`${jeu}-fin-reponse`}></p>
+    <dl class="chiffres" id={`${jeu}-chiffres`}></dl>
+    {jeu === 'profil' && <div class="tirs" id="profil-fin-tirs"></div>}
+    <dl class="faits" id={`${jeu}-faits`}></dl>
+    <div class="actions">
+      <button type="button" class="btn" id={`${jeu}-partager`}>{t.partager}</button>
+      <button type="button" class="btn secondaire" id={`${jeu}-entrainement-suivant`} hidden>{t.entrainementSuivant}</button>
+      <a class="btn secondaire" href={adresse(jeu === 'portrait' ? 'jeu' : 'portrait', lang)}>{t.autreJeuDuJour}</a>
+      <button type="button" class="btn secondaire" id={`${jeu}-fin-entrainement`}>{t.entrainement}</button>
+    </div>
+    <p class="note" id={`${jeu}-fin-note`}></p>
+  </div>
+</div>
+
+<style>
+  .fin { scroll-margin-top: 16px; margin-top: 18px; }
+  h2:focus { outline: none; box-shadow: none; }
+  /* D'un bord à l'autre de la carte : le portrait sur le bleu électrique, le reste sur le bleu nuit, de jour comme de nuit.
+     La rangée « tirs » ne sert qu'au Profil : vide, elle ne prend pas de place. */
+  .solution { --encre: var(--encre-fixe); --haut: 24px; --cote: 32px; display: grid; grid-template: 'photo score note' auto 'photo titre titre' auto 'photo equipe equipe' auto 'photo chiffres chiffres' auto 'photo tirs tirs' auto 'photo faits faits' auto 'photo actions actions' auto / 304px auto minmax(0, 1fr); column-gap: var(--cote); margin: 0 calc(-1 * var(--marge)); padding: var(--haut) var(--marge) var(--haut) 0; background: var(--encre); color: #fff; overflow: hidden; }
+  /* En grand derrière le joueur : son numéro de maillot (Le Portrait) ou le sigle de son équipe (Le Profil).
+     Sans photo, le dos de son maillot : son nom et ce même décor. « / '' » les fait taire dans les lecteurs d'écran.
+     --echelle réduit un décor de plus de deux caractères (ecran-fin.ts) : « GSW », le plus large, tient dans le cadre. */
+  .fiche-photo { grid-area: photo; position: relative; display: flex; justify-content: center; align-items: flex-end; margin: calc(-1 * var(--haut)) 0; background: var(--bleu-plein); overflow: hidden; }
+  .fiche-photo::before { content: attr(data-decor); content: attr(data-decor) / ''; position: absolute; top: 100px; left: 50%; transform: translateX(-51%); font: 800 calc(300px * var(--echelle, 1))/0.72 var(--titre); letter-spacing: -0.03em; white-space: nowrap; color: #3f59ec; }
+  .fiche-photo img { position: relative; flex: 0 0 auto; display: block; width: 336px; max-width: none; height: auto; aspect-ratio: 260 / 190; object-fit: cover; }
+  .fiche-photo img[hidden] { display: none; }
+  .sans-photo { flex-direction: column-reverse; justify-content: center; align-items: center; gap: 20px; }
+  .sans-photo::before { position: static; transform: none; color: #fff; }
+  .sans-photo::after { content: attr(data-nom); content: attr(data-nom) / ''; font: 800 43px/1 var(--titre); letter-spacing: 0.04em; text-align: center; text-transform: uppercase; }
+  .profil .fiche-photo::before { top: auto; bottom: calc(246px - 74px * var(--echelle)); } /* juste au-dessus de la tête, quelle que soit sa taille */
+  h2 { grid-area: titre; margin: 5px 0 9px; font-weight: 800; font-size: 50px; line-height: 1; letter-spacing: -0.01em; } /* 50px : les 918 noms tiennent sur une ligne */
+  .fin-score { grid-area: score; margin: 0; font-size: 15px; font-weight: 700; line-height: 1.3; color: #c9d0e6; }
+  .fin-reponse { grid-area: equipe; display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 12px; min-height: 38px; max-width: none; margin: 0; color: #dfe3f1; font-weight: 600; line-height: 1.3; text-wrap: balance; }
+  .fin-reponse :global(.logos-equipes) { flex: 0 0 auto; gap: 6px; margin: 0; }
+  .fin-reponse :global(.logo-equipe) { width: 38px; height: 38px; }
+  h2 :global(.fin-nom) { display: inline-block; color: var(--jaune); }
+  .fin-reponse :global(.fin-equipe) { color: #fff; font-weight: 700; margin-right: 8px; }
+  .chiffres, .faits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .chiffres { grid-area: chiffres; margin: 28px 0 24px; }
+  .chiffres :global(.fait) { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 9px; padding-right: 8px; }
+  .chiffres :global(dt) { font-size: 14px; font-weight: 600; line-height: 1.2; color: #c9d0e6; }
+  .chiffres :global(dd) { margin: 0; font: 800 60px/0.86 var(--titre); letter-spacing: -0.01em; }
+  /* La répartition des tirs : une barre, puis ses chiffres sous les colonnes du dessus. */
+  .tirs { grid-area: tirs; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px 0; margin-bottom: 24px; }
+  .tirs :global(.tirs-barre) { grid-area: 1 / 1 / 2 / 5; display: flex; gap: 2px; height: 12px; }
+  .tirs :global(.tirs-barre span) { flex-basis: 0; background: var(--part); }
+  .tirs :global(.tirs-titre) { grid-area: 2 / 1; margin: 0; font-size: 13px; font-weight: 600; line-height: 1.3; color: #aeb6d0; }
+  .tirs :global(.tirs-parts) { grid-area: 2 / 2 / 3 / 5; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; font-size: 14px; font-weight: 600; line-height: 1.2; color: #c9d0e6; }
+  .tirs :global(.tirs-parts strong) { color: #fff; font-weight: 700; }
+  .tirs :global(.tirs-parts li)::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 7px; background: var(--part); }
+  .tirs :global(:is(span, li):nth-child(1)) { --part: #edf0f9; }
+  .tirs :global(:is(span, li):nth-child(2)) { --part: #97a8ff; }
+  .tirs :global(:is(span, li):nth-child(3)) { --part: #4a5cc8; }
+  .faits { grid-area: faits; gap: 14px 0; margin: 0 calc(-1 * var(--marge)) 0 calc(-1 * var(--cote)); padding: 17px var(--marge) 19px var(--cote); background: #1b213a; }
+  .faits :global(.fait) { padding-right: 10px; }
+  .faits :global(dt) { font-size: 13px; font-weight: 600; line-height: 1.25; color: #aeb6d0; }
+  .faits :global(dd) { margin: 3px 0 0; font: 700 21px/1.1 var(--titre); }
+  .faits :global(dd)::first-letter { text-transform: uppercase; }
+  .faits :global(.drapeau) { width: 1.2em; height: 0.9em; margin-right: 0.4em; vertical-align: -0.08em; outline-color: rgba(255, 255, 255, 0.2); }
+  .actions { grid-area: actions; display: grid; grid-auto-flow: column; justify-content: start; gap: 10px; margin-top: 24px; }
+  .btn { min-height: 46px; padding: 0 20px; border: 0; border-radius: 6px; background: var(--jaune); color: var(--encre); font: 700 17px/1.15 Barlow, system-ui, sans-serif; text-align: center; white-space: nowrap; cursor: pointer; }
+  .btn:hover { background: #fff; }
+  .btn.secondaire { background: rgba(255, 255, 255, 0.1); color: #fff; font-weight: 600; font-size: 16px; white-space: normal; text-wrap: balance; }
+  .btn.secondaire:hover { background: rgba(255, 255, 255, 0.2); }
+  a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+  .note { grid-area: note; justify-self: end; margin: 0; color: #aeb6d0; font-size: 14px; font-weight: 600; line-height: 1.4; }
+  .note :global(a) { color: var(--jaune); }
+  /* Grand écran : tout grandit avec la carte, au même seuil que la grille du Portrait. */
+  @media (min-width: 1400px) {
+    .solution { --haut: 28px; --cote: 40px; grid-template-columns: 392px auto minmax(0, 1fr); }
+    .fiche-photo::before { top: 84px; font-size: calc(376px * var(--echelle, 1)); }
+    .profil .fiche-photo::before { top: auto; bottom: calc(318px - 94px * var(--echelle)); }
+    .fiche-photo img { width: 434px; }
+    .sans-photo::after { font-size: 54px; }
+    h2 { font-size: 62px; }
+    .fin-score { font-size: 16px; }
+    .fin-reponse { font-size: 18px; }
+    .fin-reponse :global(.logo-equipe) { width: 44px; height: 44px; }
+    .chiffres { margin: 32px 0 28px; }
+    .chiffres :global(dt) { font-size: 16px; }
+    .chiffres :global(dd) { font-size: 74px; }
+    .tirs { margin-bottom: 28px; }
+    .tirs :global(.tirs-barre) { height: 14px; }
+    .tirs :global(.tirs-titre) { font-size: 14px; }
+    .tirs :global(.tirs-parts) { font-size: 15px; }
+    .faits { padding-block: 20px 22px; }
+    .faits :global(dt) { font-size: 14px; }
+    .faits :global(dd) { font-size: 25px; }
+    .actions { margin-top: 28px; }
+    .note { font-size: 15px; }
+  }
+  /* Tablette : la fiche passe sous le portrait, sur toute la largeur. */
+  @media (max-width: 1139px) {
+    .solution { grid-template: 'photo score' auto 'photo titre' auto 'photo equipe' auto 'photo chiffres' auto 'tirs tirs' auto 'faits faits' auto 'actions actions' auto 'note note' auto / 210px minmax(0, 1fr); column-gap: 26px; padding-top: 22px; }
+    .fiche-photo { margin: -22px 0 0; }
+    .fiche-photo::before { top: 32px; font-size: calc(200px * var(--echelle, 1)); }
+    .profil .fiche-photo::before { top: auto; bottom: calc(163px - 56px * var(--echelle)); }
+    .fiche-photo img { width: 224px; }
+    .sans-photo { gap: 12px; }
+    .sans-photo::before { font-size: calc(160px * var(--echelle, 1)); }
+    .sans-photo::after { font-size: 30px; }
+    h2 { font-size: clamp(36px, 4.8vw, 50px); }
+    .chiffres { margin: 24px 0 22px; }
+    .chiffres :global(dt) { font-size: 13px; }
+    .chiffres :global(dd) { font-size: 48px; }
+    .tirs { margin: 20px 0 20px var(--marge); }
+    .faits { margin-left: 0; padding-left: var(--marge); }
+    .actions, .note { margin-left: var(--marge); }
+    .btn { padding: 0 14px; }
+    .btn.secondaire { font-size: 15px; }
+    .note { justify-self: start; margin-top: 12px; }
+  }
+  /* Téléphone : le nom et le portrait sur le bleu électrique, puis la fiche sur le bleu nuit. */
+  @media (max-width: 699px) {
+    .solution { grid-template: 'score score' auto 'titre titre' auto 'equipe photo' minmax(98px, auto) 'chiffres chiffres' auto 'tirs tirs' auto 'faits faits' auto 'actions actions' auto 'note note' auto / minmax(0, 1fr) 128px; column-gap: 10px; padding: 14px var(--marge); }
+    .solution::before { content: ''; grid-area: 1 / 1 / 4 / 3; margin: -14px calc(-1 * var(--marge)) 0; background: var(--bleu-plein); }
+    .solution > * { position: relative; }
+    h2 { margin: 3px 0 0; font-size: 36px; text-wrap: wrap; }
+    .fin-score { color: #dbe1ff; }
+    .fin-reponse { align-self: center; gap: 10px; margin: 10px 0; color: #fff; font-size: 14px; text-wrap: wrap; overflow-wrap: anywhere; }
+    .fin-reponse:has(:global(.logo-equipe + .logo-equipe)) { flex-direction: column-reverse; align-items: flex-start; gap: 8px; } /* plusieurs équipes : les logos passent au-dessus */
+    .fin-reponse :global(.logo-equipe) { width: 36px; height: 36px; }
+    .fin-reponse :global(.fin-equipe) { display: block; margin: 0; }
+    .fiche-photo { margin: 0 -10px 0 0; background: none; overflow: visible; }
+    .fiche-photo::before { top: auto; bottom: 38px; font-size: calc(152px * var(--echelle, 1)); }
+    .profil .fiche-photo::before { bottom: calc(110px - 84px * var(--echelle)); }
+    h2, .fin-reponse { z-index: 1; } /* le texte passe devant le décor */
+    .fiche-photo img { width: 134px; }
+    .sans-photo { justify-content: flex-start; margin-bottom: 14px; }
+    .sans-photo::before { font-size: calc(116px * var(--echelle, 1)); }
+    .sans-photo::after { content: none; } /* le nom est juste au-dessus */
+    .chiffres { grid-template-columns: 1.2fr 1fr 1fr 1fr; margin: 20px 0 18px; }
+    .profil .chiffres { grid-template-columns: repeat(4, 1fr); }
+    .chiffres :global(.fait) { gap: 7px; padding-right: 4px; }
+    .chiffres :global(dt) { font-size: 12.5px; }
+    .chiffres :global(dd) { font-size: 38px; }
+    .tirs { grid-template-columns: 1fr; gap: 7px; margin: 0 0 18px; }
+    .tirs :global(.tirs-titre) { grid-area: 1 / 1; }
+    .tirs :global(.tirs-barre) { grid-area: 2 / 1; }
+    .tirs :global(.tirs-parts) { grid-area: 3 / 1; font-size: 12.5px; }
+    .tirs :global(.tirs-parts strong)::after { content: '\a'; white-space: pre; } /* le chiffre, puis son nom dessous */
+    .faits { grid-template-columns: 1fr 1fr; gap: 13px 0; margin: 0 calc(-1 * var(--marge)); padding: 15px var(--marge) 17px; }
+    .faits :global(dd) { font-size: 20px; }
+    .actions { grid-auto-flow: row; grid-template-columns: 1fr 1fr; justify-content: stretch; gap: 8px; margin: 16px 0 0; }
+    .btn:not(.secondaire) { grid-column: 1 / -1; }
+    .btn.secondaire { min-height: 44px; padding: 0 8px; }
+    .note { margin-left: 0; font-size: 12.5px; }
+  }
+  @media (max-width: 374px) {
+    .solution { grid-template-columns: minmax(0, 1fr) 100px; }
+    h2 { font-size: 33px; }
+    .fin-reponse { gap: 8px; font-size: 13px; }
+    .fin-reponse :global(.logo-equipe) { width: 30px; height: 30px; }
+    .fiche-photo img { width: 116px; }
+    .fiche-photo::before { bottom: 32px; font-size: calc(124px * var(--echelle, 1)); }
+    .sans-photo::before { font-size: calc(104px * var(--echelle, 1)); }
+    .chiffres :global(dt) { font-size: 11.5px; }
+    .chiffres :global(dd) { font-size: 34px; }
+    .profil .chiffres :global(dd) { font-size: 31px; }
+    .tirs :global(.tirs-parts) { font-size: 11.5px; }
+  }
+</style>

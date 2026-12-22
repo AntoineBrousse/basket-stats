@@ -6,6 +6,7 @@
 - images de partage générales : public/partage.png (français) et public/share.png (anglais) ;
 - couvertures d'articles : public/couvertures/<article>-fr.png et -en.png (les deux cartes de tirs
   de src/data/cartes.json, en grand, avec un titre court) ;
+- couverture des départs à 0-4 : un point par équipe (src/data/depart-0-4.json) ;
 - couvertures des jeux et des fiches : même dossier, un titre et un motif (cartes d'indices, grille,
   ou le chiffre moyen de la ligue, lu dans src/data/).
 
@@ -121,6 +122,40 @@ def couverture(article: str, lang: str, tmp: Path) -> Image.Image:
     return img
 
 
+def couverture_departs(lang: str, tmp: Path, sur: int = 3) -> Image.Image:
+    """Départs à 0-4 : un point par équipe, rangé selon son pourcentage de victoires final. En jaune, les qualifiées."""
+    d04 = json.loads((RACINE / "src/data/depart-0-4.json").read_text())
+    t = {
+        "fr": {"titre": "0-4, et après ?", "sous": f"{d04['qualifiees']} équipes sur {d04['departs']} vont en playoffs", "axe": "part de victoires en fin de saison"},
+        "en": {"titre": "0-4. Now what?", "sous": f"{d04['qualifiees']} of {d04['departs']} teams made the playoffs", "axe": "final winning percentage"},
+    }[lang]
+    img = Image.new("RGB", (1200 * sur, 630 * sur), FOND)
+    d = ImageDraw.Draw(img)
+    f = lambda corps: police(800, corps * sur, tmp)
+    ecrire = lambda x, y, texte, corps, couleur, ancre="la": d.text((x * sur, y * sur), texte, font=f(corps), fill=couleur, anchor=ancre)
+    ecrire(56, 40, t["titre"], 104, BLANC)
+    ecrire(56, 158, t["sous"], 46, JAUNE)
+    # Colonnes de 4 points de pourcentage, de 8 à 84 % ; les non-qualifiées en bas de chaque colonne.
+    pas, debut, gauche, sol, rayon = 57, 8, 58, 540, 11
+    x = lambda pct_: gauche + (pct_ - debut) / 4 * pas
+    colonnes: dict[int, list[int]] = {}
+    for valeur, qualifiee in d04["points"]:
+        colonnes.setdefault(int((valeur - debut) // 4), []).append(qualifiee)
+    for c, points in colonnes.items():
+        for i, qualifiee in enumerate(sorted(points)):  # deux points de front
+            cx = gauche + c * pas + pas / 2 + (-13 if i % 2 == 0 else 13)
+            cy = sol - 16 - (i // 2) * 26
+            d.ellipse([(cx - rayon) * sur, (cy - rayon) * sur, (cx + rayon) * sur, (cy + rayon) * sur], fill=JAUNE if qualifiee else (140, 156, 243))
+    d.line([(gauche * sur, sol * sur), ((1200 - 58) * sur, sol * sur)], fill=BLANC, width=2 * sur)
+    for v in (20, 40, 60, 80):
+        ecrire(x(v), sol + 10, pct(v, lang).replace(",0", "").replace(".0", ""), 28, BLANC, "ma")
+    dallas = d04["dallas"]
+    ecrire(1200 - 56, sol - 78, f"Dallas {dallas['an']}-{(dallas['an'] + 1) % 100:02d}", 30, JAUNE, "ra")
+    ecrire(56, sol + 46, NOM, 30, BLANC)
+    ecrire(1200 - 56, sol + 48, t["axe"], 28, BLANC, "ra")
+    return img.resize((1200, 630), Image.LANCZOS)
+
+
 def lire(nom: str) -> dict:
     return json.loads((RACINE / f"src/data/{nom}.json").read_text())
 
@@ -132,7 +167,7 @@ def fiche(nom: str, valeur: str, saison: str) -> dict:
     }
 
 
-efg, ts, per = lire("efg"), lire("true-shooting"), lire("per")
+efg, ts, per, usg, pace = lire("efg"), lire("true-shooting"), lire("per"), lire("usg"), lire("pace")
 AFFICHES = {  # page -> textes par langue ; sans « valeur », le motif est celui du jeu
     "profil": {
         "fr": {"titre": "Le Profil", "sous": "Devine le joueur NBA à ses stats", "bas": "Un joueur par jour"},
@@ -145,6 +180,8 @@ AFFICHES = {  # page -> textes par langue ; sans « valeur », le motif est celu
     "true-shooting": fiche("True Shooting", f"{ts['reperes']['moyenne']:.1f} %", ts["saison"]),
     "efg": fiche("eFG%", f"{efg['reperes']['moyenne']:.1f} %", efg["saison"]),
     "per": fiche("PER", f"{per['reperes']['moyenne']:.0f}", per["saison"]),
+    "usage-rate": fiche("USG%", f"{usg['reperes']['moyenne']:.1f} %", usg["saison"]),
+    "pace": fiche("Pace", f"{pace['reperes']['moyenne']:.1f}", pace["saison"]),
 }
 
 
@@ -192,6 +229,10 @@ def main():
                 cible = RACINE / "public/couvertures" / f"{article}-{lang}.png"
                 couverture(article, lang, Path(tmp)).save(cible, optimize=True)
                 print(f"{cible.relative_to(RACINE)} ({lang})")
+        for lang in ("fr", "en"):
+            cible = RACINE / "public/couvertures" / f"depart-0-4-{lang}.png"
+            couverture_departs(lang, Path(tmp)).save(cible, optimize=True)
+            print(f"{cible.relative_to(RACINE)} ({lang})")
         for page in AFFICHES:
             for lang in ("fr", "en"):
                 cible = RACINE / "public/couvertures" / f"{page}-{lang}.png"

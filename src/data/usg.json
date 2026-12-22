@@ -1,0 +1,58 @@
+{
+  "source": "Base NBA locale (box scores officiels NBA.com), USG% recalculé le 22 décembre 2026",
+  "saison": "2025-26",
+  "seuil": {
+    "minutes": 500
+  },
+  "joueurs": 380,
+  "reperes": {
+    "bas": 15.52,
+    "moyenne": 20.0,
+    "moyenne_joueurs": 19.5,
+    "haut": 23.01,
+    "elite": 27.18
+  },
+  "exemple": {
+    "attaques": 100,
+    "minutes_match": 48,
+    "minutes_joueur": 30,
+    "tirs_tentes": 14,
+    "pertes": 1
+  },
+  "mi_temps": {
+    "tirs_joueur": 10,
+    "tirs_equipe": 40
+  },
+  "duel": [
+    {
+      "joueur": "LaMelo Ball",
+      "joueur_id": 1630163,
+      "points_par_match": 20.069444444444443,
+      "usage": 32.29562283816293,
+      "matchs": 72,
+      "tirs_tentes": 1244,
+      "tirs_reussis": 506
+    },
+    {
+      "joueur": "Desmond Bane",
+      "joueur_id": 1630217,
+      "points_par_match": 20.085365853658537,
+      "usage": 23.39193344660024,
+      "matchs": 82,
+      "tirs_tentes": 1205,
+      "tirs_reussis": 583
+    }
+  ],
+  "plus_haut": {
+    "joueur": "Luka Dončić",
+    "joueur_id": 1629029,
+    "usage": 38.323520943349415
+  },
+  "passeur": {
+    "joueur": "Draymond Green",
+    "joueur_id": 203110,
+    "usage": 16.209198132291043,
+    "passes": 376,
+    "matchs": 68
+  }
+}

@@ -2,7 +2,7 @@
 import Page from '../../../layouts/Page.astro';
 import Signature from '../../../components/Signature.astro';
 import SimulateurTaille from '../../../components/SimulateurTaille.astro';
-import TableauDonnees from '../../../components/TableauDonnees.astro';
+import CourbeTailles from '../../../components/CourbeTailles.astro';
 import TableauTailles from '../../../components/TableauTailles.astro';
 import donnees from '../../../data/tailles.json';
 import { date, nombre, saison } from '../../../format';
@@ -14,6 +14,8 @@ const m = (cm: number) => metres('fr', Math.round(cm));
 const { tailles, moyennes } = donnees;
 const debut = moyennes[0], fin = moyennes[moyennes.length - 1];
 const petit = tailles[0], grand = tailles[tailles.length - 1];
+const vus = tailles.filter((t) => t.actuels.length > 0); // tailles d’au moins un joueur de la saison en cours
+const petitActuel = vus[0], grandActuel = vus[vus.length - 1];
 const SIX_PIEDS = 72;
 const sous = tailles.filter((t) => t.pouces < SIX_PIEDS);
 const sousActuels = sous.flatMap((t) => t.actuels);
@@ -24,39 +26,36 @@ const description = `Entre ta taille et trouve les joueurs NBA qui font la même
 ---
 <Page lang="fr" page="taille" image="couvertures/taille-fr.png" imageAlt="Quel joueur NBA fait ta taille ?" titre="Quel joueur NBA fait ta taille ? Le simulateur" description={description}
   donnees={{ '@type': 'WebApplication', name: 'Quel joueur NBA fait ta taille ?', applicationCategory: 'SportsApplication', operatingSystem: 'Web', isAccessibleForFree: true, description }}>
-  <div class="fiche">
-    <div class="haut">
-      <h1>Quel joueur NBA fait ta taille&nbsp;?</h1>
-      <p class="chapo">Entre ta taille&nbsp;: tu verras qui a joué en NBA à cette hauteur, de {petit.histoire[0].nom} ({m(petit.cm)}) à {grand.histoire[0].nom} ({m(grand.cm)}).</p>
+  <h1>Quel joueur NBA fait ta taille&nbsp;?</h1>
+  <p class="chapo">Entre ta taille&nbsp;: tu verras qui a joué en NBA à cette hauteur, de {petit.histoire[0].nom} ({m(petit.cm)}) à {grand.histoire[0].nom} ({m(grand.cm)}).</p>
+  <section aria-labelledby="calc">
+    <SimulateurTaille lang="fr" depart={vedette.pouces}>
       <p>La NBA mesure en pieds et en pouces. Ta taille est donc arrondie au pouce le plus proche, soit {n(2.5, 1)}&nbsp;cm.</p>
-    </div>
+    </SimulateurTaille>
+  </section>
 
-    <section aria-labelledby="calc">
-      <SimulateurTaille lang="fr" depart={vedette.pouces} />
-    </section>
-
-    <div class="suite">
+  <div class="parties">
+    <div>
       <h2>Quelle est la taille moyenne en NBA&nbsp;?</h2>
       <p>Elle est de <strong>{m(fin.cm)}</strong> en {derniere} ({pieds(enPouces(fin.cm))}). Un arrière mesure {m(fin.arrieres)} en moyenne, un ailier {m(fin.ailiers)} et un pivot {m(fin.pivots)}.</p>
       <p>En {saison(debut.an)}, la moyenne était de {m(debut.cm)}. Les joueurs ont grandi jusque dans les années 1980, puis la courbe s’est aplatie. Les arrières, eux, n’ont jamais été aussi grands dans ce tableau.</p>
-      <TableauDonnees
-        resume="La taille moyenne, décennie par décennie"
-        colonnes={['Saison', 'Tous', 'Arrières', 'Ailiers', 'Pivots']}
-        lignes={moyennes.map((l) => [saison(l.an), m(l.cm), m(l.arrieres), m(l.ailiers), m(l.pivots)])}
-      />
+    </div>
+    <div class="graphique"><CourbeTailles lang="fr" /></div>
 
+    <div>
       <h2>Peut-on jouer en NBA à moins de {m(183)}&nbsp;?</h2>
-      <p>Oui, mais c’est devenu très rare. Sous les 6&nbsp;pieds ({m(183)}), ils sont {n(sousActuels.length)} à avoir joué en {enCours}&nbsp;: {liste}. Depuis 1946, on en compte {n(sous.reduce((s, t) => s + t.total, 0))} sur {n(donnees.joueurs)}.</p>
+      <p>Oui, mais c’est devenu très rare. Sous les 6&nbsp;pieds ({m(183)}), ils sont {n(sousActuels.length)} à avoir joué en {enCours}&nbsp;: {liste}. Depuis 1946, on en compte {n(sous.reduce((s, t) => s + t.total, 0))} sur {n(donnees.joueurs)}. Les plus petits joueurs actuels mesurent {m(petitActuel.cm)}.</p>
       <p>Quelques centimètres de plus, et on croise de très grands noms&nbsp;: {iverson.histoire[0].nom} à {m(iverson.cm)}, {stockton.histoire[0].nom} à {m(stockton.cm)}, {vedette.histoire[0].nom} à {m(vedette.cm)}.</p>
-
+    </div>
+    <div>
       <h2>Ce que la taille officielle ne dit pas</h2>
       <p>Depuis 2019-20, les joueurs sont mesurés pieds nus. Avant, la taille annoncée comptait souvent les chaussures&nbsp;: les anciens sont donc un peu avantagés.</p>
       <p>Elle ne dit rien non plus de l’envergure, la distance d’une main à l’autre bras écartés. Deux joueurs de même taille ne contestent pas un tir de la même façon.</p>
     </div>
   </div>
 
-  <h2>Toutes les tailles vues en NBA</h2>
-  <p>Combien de joueurs à chaque taille, et qui a marqué le plus de points en carrière.</p>
+  <h2>Le plus petit et le plus grand joueur NBA</h2>
+  <p>Le plus petit de l’histoire est {petit.histoire[0].nom} ({m(petit.cm)}), le plus grand {grand.histoire[0].nom} ({m(grand.cm)}). En {enCours}, {grandActuel.actuels.length > 1 ? 'les plus grands sont' : 'le plus grand est'} {new Intl.ListFormat('fr').format(grandActuel.actuels)}, à {m(grandActuel.cm)}. Le tableau compte les joueurs à chaque taille et donne leur meilleur marqueur en carrière.</p>
   <TableauTailles lang="fr" />
   <div class="liens-fiche">
     <p class="note">Source&nbsp;: NBA.com, saisons régulières de 1946-47 au {date('fr', donnees.date, true)}. NBA.com ne donne qu’une taille par joueur, la dernière connue. {n(donnees.sans_taille)} joueurs sans taille connue ne sont pas comptés. Les postes sont ceux de NBA.com. Meilleur marqueur de la saison&nbsp;: {n(donnees.min_matchs)} matchs au moins.</p>
@@ -64,3 +63,14 @@ const description = `Entre ta taille et trouve les joueurs NBA qui font la même
     <Signature lang="fr" page="taille" />
   </div>
 </Page>
+<style>
+  /* Les trois parties à gauche, le graphique à droite sur toute leur hauteur. Sur téléphone, il suit la première. */
+  .parties h2 { margin-top: 32px; font-size: 28px; }
+  .parties > div { min-width: 0; }
+  .graphique { max-width: 720px; }
+  @media (min-width: 1100px) {
+    .parties { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr; column-gap: 56px; }
+    .parties > div { grid-column: 1; }
+    .parties > .graphique { grid-area: 1 / 2 / 4 / 3; align-self: start; max-width: none; position: sticky; top: 24px; padding-top: 32px; }
+  }
+</style>

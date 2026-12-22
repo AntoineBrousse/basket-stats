@@ -1,0 +1,42 @@
+---
+// Les équipes parties à 0-4 et allées en playoffs depuis 2004-05 (src/data/depart-0-4.json).
+import d from '../data/depart-0-4.json';
+import LogoNBA from './LogoNBA.astro';
+import { saison, type Lang } from '../format';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const debut = saison(d.rescapees.at(-1)!.an);
+const t = {
+  fr: { titre: `Parties à 0-4, et quand même en playoffs, depuis ${debut}`, equipe: 'Équipe', bilan: 'Bilan', avant: 'Saison d’avant', series: 'Séries gagnées', note: 'Bilans de saison régulière. Source\u00a0: NBA.com.' },
+  en: { titre: `Started 0-4, made the playoffs anyway, since ${debut}`, equipe: 'Team', bilan: 'Record', avant: 'Year before', series: 'Series won', note: 'Regular season records. Source: NBA.com.' },
+}[lang];
+---
+<div class="rescapees etire">
+  <table>
+    <caption>{t.titre}</caption>
+    <thead><tr><th scope="col">{t.equipe}</th><th scope="col">{t.bilan}</th><th scope="col">{t.avant}</th><th scope="col">{t.series}</th></tr></thead>
+    <tbody>{d.rescapees.map((e) => (
+      <tr>
+        <th scope="row"><span class="equipe"><span class="logo"><LogoNBA equipeId={e.equipe_id} equipe={e.equipe} lang={lang} decoratif /></span><span><b>{e.equipe}</b><small>{saison(e.an)}</small></span></span></th>
+        <td>{e.v}-{e.d}</td><td>{e.avant[0]}-{e.avant[1]}</td><td>{e.series}</td>
+      </tr>
+    ))}</tbody>
+  </table>
+  <p class="note">{t.note}</p>
+</div>
+<style>
+  .rescapees { margin: 28px 0 24px; }
+  table { width: 100%; max-width: 720px; table-layout: fixed; border-collapse: collapse; }
+  caption { padding-bottom: 8px; text-align: left; font: 700 24px/1.2 var(--titre); }
+  th, td { padding: 9px 0 9px 12px; border-bottom: 1px solid var(--trait); text-align: right; font-variant-numeric: tabular-nums; }
+  th:first-child { width: 46%; padding-left: 0; text-align: left; }
+  thead th { color: var(--gris); font-size: 15px; font-weight: 600; vertical-align: bottom; }
+  tbody th { font-weight: 400; }
+  td { white-space: nowrap; }
+  .equipe { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 8px; line-height: 1.25; }
+  .logo { display: flex; height: 28px; }
+  b { display: block; font-weight: 600; }
+  small { color: var(--gris); font-size: 14px; }
+  .note { margin-top: 8px; }
+  @media (max-width: 520px) { th, td { padding-left: 6px; font-size: 14px; } thead th { font-size: 14px; } }
+</style>

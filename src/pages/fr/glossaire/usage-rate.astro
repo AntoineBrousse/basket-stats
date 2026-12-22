@@ -1,0 +1,95 @@
+---
+import Page from '../../../layouts/Page.astro';
+import Signature from '../../../components/Signature.astro';
+import Reperes from '../../../components/Reperes.astro';
+import Equation from '../../../components/Equation.astro';
+import donnees from '../../../data/usg.json';
+import { portrait } from '../../../profil';
+import { nombre, pct } from '../../../format';
+import { adresse } from '../../../site';
+
+const n = (v: number, d = 0) => nombre('fr', v, d);
+const p = (v: number, d = 1) => pct('fr', v, d);
+const { reperes: r, duel, exemple: e, mi_temps: m, plus_haut: haut, passeur } = donnees;
+const [ball, bane] = duel;
+
+const paliers = [
+  { valeur: `< ${p(r.bas)}`, label: 'Quart le plus bas' },
+  { valeur: p(r.moyenne), label: 'Moyenne NBA', accent: true },
+  { valeur: `≥ ${p(r.haut)}`, label: 'Quart le plus haut' },
+  { valeur: `≥ ${p(r.elite)}`, label: 'Top 10 %' },
+];
+
+const equipe_sur_terrain = (e.attaques * e.minutes_joueur) / e.minutes_match;
+const terminees = e.tirs_tentes + e.pertes;
+const exemple = (100 * terminees) / equipe_sur_terrain;
+
+const tirs = (j: typeof ball) => j.tirs_tentes / j.matchs;
+const reussite = (j: typeof ball) => (100 * j.tirs_reussis) / j.tirs_tentes;
+
+const description = `L’usage rate (USG%) mesure la part des attaques de son équipe qu’un joueur termine. Formule et repères NBA : moyenne ${p(r.moyenne)} en ${donnees.saison}.`;
+---
+<Page lang="fr" page="usage-rate" image="couvertures/usage-rate-fr.png" imageAlt={`USG% : moyenne NBA ${donnees.saison}, ${p(r.moyenne)}`} titre="Usage Rate (USG%) : définition, calcul et repères NBA" description={description}
+  donnees={{ '@type': 'DefinedTerm', name: 'Usage Rate', termCode: 'USG%', description }}>
+  <div class="fiche">
+    <div class="haut">
+      <h1>Usage Rate (USG%)</h1>
+      <p class="chapo">L’usage rate (USG%) est la part des attaques de son équipe qu’un joueur termine lui-même quand il est sur le terrain&nbsp;: par un tir, des lancers francs ou une perte de balle. À {p(20, 0)}, il en termine une sur cinq, la part normale dans une équipe de cinq. À {p(30, 0)}, trois sur dix.</p>
+      <p>Les points par match mélangent le rôle et l’adresse. L’usage ne regarde que le rôle&nbsp;: une passe décisive ne compte pas, et un tir raté compte autant qu’un tir réussi.</p>
+    </div>
+
+    <section aria-label="Repères de l’USG%">
+      <Reperes
+        titre={`Comment lire le chiffre\u00a0?`}
+        note={`Repères individuels : joueurs à ${n(donnees.seuil.minutes)} minutes ou plus (n = ${n(donnees.joueurs)}). La moyenne NBA de ${p(r.moyenne)} est pondérée à l’échelle de la ligue\u00a0; la moyenne simple de ce groupe est ${p(r.moyenne_joueurs)}.`}
+        paliers={paliers}
+      />
+      <p class="note">Un chiffre haut décrit un joueur qui porte l’attaque, pas un joueur qui joue mieux.</p>
+    </section>
+  </div>
+
+  <h2 class="calcul">Comment se calcule l’USG%&nbsp;?</h2>
+  <div class="etapes">
+    <div class="etape">
+      <Equation nom="USG%" termes={[{ fraction: ['attaques terminées', 'attaques de l’équipe quand il joue'] }]} />
+      <p class="note">Les attaques terminées par le joueur&nbsp;: tirs tentés + {n(0.44, 2)} × lancers tentés + pertes de balle. Sur les feuilles de stats en anglais&nbsp;: <strong>FGA</strong> (tirs tentés), <strong>FTA</strong> (lancers francs tentés) et <strong>TOV</strong> (pertes de balle). Le nombre d’attaques de l’équipe dépend de son <a href={adresse('pace', 'fr')}>pace</a>.</p>
+      <div class="explications">
+        <p><strong>Pourquoi {n(0.44, 2)}&nbsp;?</strong> Deux lancers francs remplacent un tir, donc un lancer devrait compter pour une demi-tentative. Mais certains arrivent en plus&nbsp;: après un panier avec la faute, ou sur une faute technique. En moyenne, on descend à {n(0.44, 2)}.</p>
+        <p><strong>Un exemple.</strong> Un joueur reste {n(e.minutes_joueur)} minutes sur les {n(e.minutes_match)} d’un match où son équipe utilise {n(e.attaques)} attaques. Pendant ce temps, son équipe en a joué {n(equipe_sur_terrain, 1)}. Lui en a terminé {n(terminees)}, par {n(e.tirs_tentes)} tirs tentés et {n(e.pertes)} perte de balle&nbsp;: {n(terminees)} ÷ {n(equipe_sur_terrain, 1)}, soit {p(exemple, 0)}.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div>
+      <h2>Même moyenne de points, presque neuf points d’écart</h2>
+      <p>En {donnees.saison}, {ball.joueur} et {bane.joueur} marquent tous les deux {n(ball.points_par_match, 1)} points par match. Leur taux d’usage n’a rien à voir.</p>
+      <div class="duel">
+        {duel.map((j) => (
+          <div>
+            <img src={portrait(j.joueur_id)} alt="" width="56" height="56" loading="lazy" onerror="this.remove()" />
+            <h3>{j.joueur}</h3>
+            <p>{n(j.points_par_match, 1)} points par match<br /><strong>{p(j.usage)} d’USG%</strong></p>
+          </div>
+        ))}
+      </div>
+      <p>{ball.joueur} termine {p(ball.usage)} des attaques des siens, {bane.joueur} {p(bane.usage)}. {bane.joueur} prend {n(tirs(bane), 1)} tirs par match, contre {n(tirs(ball), 1)} pour Ball, et il en réussit {p(reussite(bane))} contre {p(reussite(ball))}. Les points disent combien un joueur marque&nbsp;; l’usage dit qui porte l’attaque.</p>
+    </div>
+    <div>
+      <h2>Ce que l’USG% ne dit pas</h2>
+      <p>Il ne dit pas si un joueur tire bien. Un tir raté compte autant qu’un tir réussi&nbsp;: {haut.joueur} mène la ligue à {p(haut.usage)} d’usage, mais un joueur qui raterait tous ses tirs afficherait le même chiffre. Pour savoir ce que valent ses tirs, regarde son <a href={adresse('true-shooting', 'fr')}>True Shooting</a>.</p>
+      <p>Il ne voit pas non plus ce qu’un joueur crée pour les autres. {passeur.joueur} n’est qu’à {p(passeur.usage)} d’usage, mais il distribue {n(passeur.passes / passeur.matchs, 1)} passes par match&nbsp;: une passe décisive ne compte pas dans son taux. Le <a href={adresse('per', 'fr')}>PER</a>, lui, la compte.</p>
+
+      <h2>Au prochain match</h2>
+      <p>À la mi-temps, si un joueur a tenté {n(m.tirs_joueur)} tirs sur les {n(m.tirs_equipe)} de son équipe, il a pris un quart des tirs, pas forcément terminé un quart des attaques. Pour estimer son USG%, ajoute {n(0.44, 2)} fois ses lancers francs tentés et ses pertes de balle, puis compare aux mêmes actions de l’équipe pendant ses minutes sur le terrain.</p>
+    </div>
+  </div>
+
+  <div class="liens-fiche">
+    <p class="note">Source&nbsp;: NBA.com, saison régulière {donnees.saison}. Formule de <a href="https://www.basketball-reference.com/about/glossary.html">Basketball-Reference</a>. Pour les joueurs transférés, chaque passage d’équipe est compté à part.</p>
+    <Signature lang="fr" page="usage-rate" />
+  </div>
+</Page>
+<style>
+  h2.calcul { margin: 32px 0 12px; font-size: 28px; }
+</style>

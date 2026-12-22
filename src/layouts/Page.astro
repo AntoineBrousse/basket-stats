@@ -4,6 +4,7 @@ import '@fontsource/barlow/latin-600.css';
 import '@fontsource/barlow/latin-700.css';
 import '@fontsource/barlow-condensed/latin-700.css';
 import '@fontsource/barlow-condensed/latin-800.css';
+import '../styles/polices.css';
 import '../styles/site.css';
 import Continuer from '../components/Continuer.astro';
 import { DATES, NOM, GOOGLE, LANGUES, TEXTES, adresse, lien, suite, type Lang, type Page } from '../site';
@@ -20,6 +21,7 @@ interface Props {
 }
 const { lang, page, titre, description, donnees, article = false, noindex = false, image: imagePage, imageAlt } = Astro.props;
 const t = TEXTES[lang];
+const [debutNom, finNom] = NOM.split(' '); // le second mot du logo est sur un bloc jaune
 const absolue = (chemin: string) => new URL(chemin, Astro.site).href;
 // Chaque page pointe vers elle-même (canonical) et vers sa version dans chaque langue (hreflang).
 const versions = Object.fromEntries(LANGUES.map((l) => [l, adresse(page ?? 'accueil', l)])) as Record<Lang, string>;
@@ -27,7 +29,7 @@ const url = page ? absolue(versions[lang]) : absolue(Astro.url.pathname);
 const image = absolue(lien(imagePage ?? t.image));
 const complet = page === 'accueil' ? `${NOM}${lang === 'fr' ? ' : ' : ': '}${t.sousTitre}` : `${titre} | ${NOM}`;
 // Un article est signé par le site, avec les mêmes dates que celles affichées (Signature.astro) et que le sitemap.
-const editeur = { '@type': 'Organization', name: NOM, url: absolue(adresse('a-propos', lang)) };
+const editeur = { '@type': 'Organization', name: NOM, url: absolue(adresse('a-propos', lang)), logo: absolue(lien('logo.png')) };
 const signature = article && page && { datePublished: DATES[page].publie?.[lang], dateModified: DATES[page].modifie, author: editeur, publisher: editeur };
 const entrees = suite(page); // bloc « Continuer » : vide sur l'accueil, la 404 et les mentions légales
 const ici = (p: Page) => (Astro.url.pathname.startsWith(adresse(p, lang)) ? 'page' : undefined);
@@ -37,13 +39,40 @@ const ici = (p: Page) => (Astro.url.pathname.startsWith(adresse(p, lang)) ? 'pag
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Avant le premier affichage, pour ne pas montrer la page claire à qui a choisi la nuit. -->
+    <script is:inline>
+      (() => {
+        const cle = 'extra-pass-theme', racine = document.documentElement, systeme = matchMedia('(prefers-color-scheme: dark)');
+        const choix = () => { try { return localStorage.getItem(cle); } catch { return null; } };
+        let memoire = choix();
+        const afficher = () => {
+          const voulu = choix() ?? memoire;
+          racine.dataset.theme = voulu === 'dark' || voulu === 'light' ? voulu : systeme.matches ? 'dark' : 'light';
+          document.querySelector('.theme')?.setAttribute('aria-pressed', String(racine.dataset.theme === 'dark'));
+        };
+        afficher();
+        systeme.addEventListener('change', afficher);
+        addEventListener('storage', afficher); // choix fait dans un autre onglet
+        addEventListener('pageshow', afficher); // retour en arrière : la page peut dater d'avant le choix
+        document.addEventListener('DOMContentLoaded', () => {
+          afficher();
+          document.querySelector('.theme').addEventListener('click', () => {
+            memoire = racine.dataset.theme === 'dark' ? 'light' : 'dark';
+            try { localStorage.setItem(cle, memoire); } catch { /* navigation privée : le choix vaut pour cette page */ }
+            afficher();
+          });
+        });
+      })();
+    </script>
     <title>{complet}</title>
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="robots" content={noindex ? 'noindex' : 'max-image-preview:large'} />
     {page && <link rel="canonical" href={url} />}
     {page && LANGUES.map((l) => <link rel="alternate" hreflang={l} href={absolue(versions[l])} />)}
     {page && <link rel="alternate" hreflang="x-default" href={absolue(versions.en)} />}
-    <link rel="icon" type="image/svg+xml" href={lien('favicon.svg')} />
+    <link rel="icon" href={lien('favicon.ico')} sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href={lien('favicon.svg')} />
+    <link rel="apple-touch-icon" href={lien('apple-touch-icon.png')} />
     <link rel="sitemap" href={lien('sitemap-index.xml')} />
     <meta property="og:type" content={article ? 'article' : 'website'} />
     <meta property="og:locale" content={t.locale} />
@@ -63,20 +92,23 @@ const ici = (p: Page) => (Astro.url.pathname.startsWith(adresse(p, lang)) ? 'pag
   <body>
     <a class="saut" href="#contenu">{t.saut}</a>
     <header class="site"><div class="large">
-      <a class="marque" href={adresse('accueil', lang)}>{NOM}</a>
+      <a class="marque" href={adresse('accueil', lang)}><img src={lien('logo.svg')} alt="" width="36" height="36" />{debutNom} <span>{finNom}</span></a>
       <nav class="rubriques" aria-label={t.rubriques}>
+        <a href={adresse('jeu', lang)} aria-current={ici('jeu')}>{t.jeu}</a>
         <a href={adresse('glossaire', lang)} aria-current={ici('glossaire')}>{t.glossaire}</a>
         <a href={adresse('analyses', lang)} aria-current={ici('analyses')}>{t.analyses}</a>
-        <a href={adresse('jeu', lang)} aria-current={ici('jeu')}>{t.jeu}</a>
       </nav>
       <nav class="langues" aria-label={t.langue}>
-        {LANGUES.map((l, i) => <>
-          {i > 0 && <span aria-hidden="true">/</span>}
+        {LANGUES.map((l) => <>
           {l === lang
             ? <span class="active" aria-current="true">{l.toUpperCase()}</span>
             : <a href={versions[l]} hreflang={l} lang={l} title={TEXTES[l].nomLangue}>{l.toUpperCase()}</a>}
         </>)}
       </nav>
+      <button class="theme" type="button" aria-pressed="false" aria-label={t.nuit} title={t.nuit}>
+        <svg class="lune" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" /></svg>
+        <svg class="soleil" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+      </button>
     </div></header>
     <main id="contenu" class="large">
       <slot />

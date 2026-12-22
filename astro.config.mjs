@@ -30,6 +30,8 @@ export default defineConfig({
   base,
   trailingSlash: 'always',
   redirects: ANCIENNES,
+  // Le script du Profil contient ses données (src/data/jeu.json) : environ 520 Ko, 140 Ko une fois compressé.
+  vite: { build: { chunkSizeWarningLimit: 600 } },
   integrations: [
     sitemap({
       // Toutes les pages des deux langues, sans la 404 ni les anciennes adresses redirigées.

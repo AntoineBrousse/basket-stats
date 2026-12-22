@@ -1,0 +1,91 @@
+---
+// Texte : atelier/debut-0-4/article-fr.md. Chiffres : src/data/depart-0-4.json (les mêmes pour la version anglaise).
+import Page from '../../../layouts/Page.astro';
+import BarresDepart from '../../../components/BarresDepart.astro';
+import TableauRescapees from '../../../components/TableauRescapees.astro';
+import Signature from '../../../components/Signature.astro';
+import { lien } from '../../../site';
+import { date, nombre, pct, saison } from '../../../format';
+import d from '../../../data/depart-0-4.json';
+const p = (v: number) => pct('fr', v, 0);
+const n = (v: number) => nombre('fr', v);
+const { dallas, detroit, lakers, en_cours: miami, saison_avant: veille } = d;
+const jour = date('fr', miami.date);
+const h1 = 'Commencer la saison à 0-4, c’est foutu\u00a0?';
+const titre = 'Départ à 0-4 en NBA\u00a0: quelles chances d’aller en playoffs\u00a0?';
+const description = `Depuis ${d.debut}, ${d.departs} équipes NBA ont commencé la saison à 0-4. Combien sont allées en playoffs\u00a0? Les chiffres, de Dallas ${saison(dallas.an)} au Miami Heat ${saison(miami.an)}.`;
+const couverture = 'couvertures/depart-0-4-fr.png';
+const alt = `Un point par équipe partie à 0-4 depuis ${d.debut}, selon son bilan final\u00a0: ${d.qualifiees} sur ${d.departs} sont allées en playoffs`;
+---
+<Page lang="fr" page="depart-0-4" titre={titre} description={description} article image={couverture} imageAlt={alt}
+  donnees={{ '@type': 'Article', headline: h1, description, image: new URL(lien(couverture), Astro.site).href }}>
+  <article>
+    <h1>{h1}</h1>
+    <Signature lang="fr" page="depart-0-4" />
+    <p class="chapo">Le 26 octobre, Miami perd son quatrième match en quatre matchs. Au {jour}, le Heat est à {miami.v} victoires et {miami.d} défaites&nbsp;: une seule équipe partie à 0-4 a déjà fait mieux à ce stade. Alors, après un départ pareil, quelles chances reste-t-il d’aller en playoffs&nbsp;?</p>
+
+    <div class="rang">
+      <div>
+        <h2>Une équipe sur cinq va quand même en playoffs</h2>
+        <p>Ce n’est pas foutu, mais c’est très mal parti. Depuis {saison(d.debut)}, {d.departs} équipes ont perdu leurs quatre premiers matchs, et {d.qualifiees} se sont qualifiées. C’est une sur cinq, quand plus de la moitié des équipes vont en playoffs d’habitude.</p>
+        <p>Une seule victoire change déjà le tableau. À 1-3, plus d’une équipe sur trois se qualifie. À 2-2, elles sont six sur dix.</p>
+        <p>La saison se joue donc en une semaine&nbsp;? Non. Ces quatre défaites sont surtout le signe d’une équipe en difficulté. Dans tout le reste du calendrier, les équipes parties à 0-4 ne gagnent que {p(d.reste)} de leurs matchs. Même sans leur mauvais départ, leur bilan resterait mauvais.</p>
+        <p>Et pourtant, quatre défaites de suite, ça arrive aussi aux meilleures.</p>
+      </div>
+      <div>
+        <BarresDepart lang="fr" />
+      </div>
+    </div>
+
+    <div class="rang">
+      <div>
+        <h2>Même les bonnes équipes perdent quatre matchs de suite</h2>
+        <p>Prends toutes les équipes qui sont allées en playoffs. Deux sur trois ont perdu quatre matchs d’affilée à un moment de leur saison régulière. New York, champion en {saison(d.fin)}, en fait partie.</p>
+        <p>En octobre, une série pareille saute aux yeux, parce qu’il n’y a rien autour. Le classement affiche 0-4, et tout le monde le voit. En janvier, les mêmes quatre défaites se perdent au milieu de quarante matchs. Elles n’annoncent pourtant pas mieux&nbsp;: dans les deux cas, environ une équipe sur cinq finit en playoffs.</p>
+        <p>Le meilleur exemple reste Dallas, en {saison(dallas.an)}. Les Mavericks perdent leurs quatre premiers matchs, de près de {n(dallas.ecart)} points en moyenne. Quatre matchs plus tard, ils sont revenus à l’équilibre. Ils finissent à {dallas.v} victoires, alors qu’aucune autre équipe partie à 0-4 n’a dépassé les {d.deuxieme}.</p>
+        <p>Mais Dallas n’était pas n’importe qui&nbsp;: la saison d’avant, l’équipe avait gagné {dallas.avant} matchs.</p>
+        <h2>Les équipes déjà en playoffs l’année d’avant s’en remettent mieux</h2>
+        <p>La saison d’avant sépare nettement les rescapées des autres. Parmi les équipes parties à 0-4 qui sortaient d’une saison avec playoffs, quatre sur dix y sont retournées. Parmi celles qui les avaient manqués, une sur sept seulement.</p>
+        <p>Avant de paniquer, regarde donc d’où vient l’équipe. Quatre matchs n’effacent pas une saison entière.</p>
+        <p>Il y a quand même des surprises. Detroit sortait d’une saison à {detroit.avant} victoires quand il a commencé {saison(detroit.an)} par quatre défaites. Les Pistons ont fini à {detroit.v}-{detroit.d}, en playoffs.</p>
+        <p>Les Lakers de {saison(lakers.an)} ont pris encore plus leur temps. Ils ne sont revenus à l’équilibre qu’à leur {lakers.equilibre}e match, puis ils sont allés jusqu’en finale de conférence.</p>
+        <p>Depuis {saison(d.rescapees.at(-1)!.an)}, seulement dix équipes parties à 0-4 ont atteint les playoffs. Cette saison, une onzième est bien placée.</p>
+      </div>
+      <div>
+        <TableauRescapees lang="fr" />
+      </div>
+    </div>
+
+    <div class="colonnes">
+      <div>
+        <h2>Aujourd’hui, Miami est sur les traces de Dallas</h2>
+        <p>Le début du Heat n’avait rien d’encourageant&nbsp;: trois de ses quatre défaites à domicile, dont une de {miami.pire} points contre Minnesota. Et l’équipe n’était pas en playoffs la saison dernière. Depuis, au {jour}, elle a gagné {miami.depuis[0]} matchs sur {miami.depuis[1]}. À ce stade, seul le Dallas de {saison(dallas.an)} avait un meilleur bilan après un 0-4. Rien n’est joué, mais {miami.meme_bilan[1]} des {miami.meme_bilan[0]} équipes qui étaient à {miami.v}-{miami.d} après {miami.v + miami.d} matchs sont allées en playoffs.</p>
+      </div>
+      <p>Les trois autres équipes parties à 0-4 cette saison racontent l’histoire habituelle. Brooklyn, New Orleans et Sacramento ont toutes bien plus de défaites que de victoires.</p>
+      <p>La saison dernière avait donné le même résultat&nbsp;: trois départs à 0-4, aucune équipe en playoffs. Sur les dix dernières saisons terminées, elles sont cinq à s’être qualifiées, sur {d.dix_saisons.departs}.</p>
+      <p>Une place en playoffs, c’est déjà beaucoup après un départ pareil. Pour la suite, c’est une autre affaire.</p>
+      <div>
+        <h2>Oui, mais&nbsp;: une fois en playoffs, ces équipes vont rarement loin</h2>
+        <p>Sur les {d.qualifiees} qualifiées, sept seulement ont gagné une série. Dallas, malgré la meilleure saison de toutes, est tombé dès le premier tour.</p>
+      </div>
+      <p>Aucune équipe partie à 0-4 n’a été championne. Deux sont allées en finale, New York en 1951 et Seattle en 1978, et les deux ont perdu.</p>
+      <p>Ce n’est pas forcément la faute du départ. Une qualifiée sur trois n’avait même pas un bilan positif en fin de saison&nbsp;: elle arrivait déjà en playoffs parmi les plus faibles.</p>
+      <div>
+        <h2>Au prochain match</h2>
+        <p>Quand une équipe vient de perdre quatre matchs de suite, pose-toi deux questions. Où était-elle au printemps dernier&nbsp;? Et combien de temps met-elle à revenir à autant de victoires que de défaites&nbsp;?</p>
+      </div>
+      <p>Parmi les équipes parties à 0-4 qui ont fini avec un bilan positif, la moitié avait refait son retard en {d.retour} matchs ou moins. Miami y est arrivé au {miami.equilibre}e.</p>
+    </div>
+
+    <h2>Méthode</h2>
+    <ul class="methode">
+      <li><b>Période</b>&nbsp;: {d.saisons} saisons régulières, de {saison(d.debut)} à {saison(d.fin)}, soit {n(d.equipes_saisons)} équipes-saisons. La saison {saison(miami.an)} est arrêtée au {date('fr', miami.date, true)} ({n(miami.matchs)} matchs) et ne compte pas dans les totaux.</li>
+      <li><b>Départ à 0-4</b>&nbsp;: quatre défaites dans les quatre premiers matchs de saison régulière. Les équipes parties à 0-5 ou pire sont comprises.</li>
+      <li><b>Playoffs</b>&nbsp;: au moins un match de playoffs joué. Le play-in ne compte pas. Le nombre de places a changé avec les époques&nbsp;: depuis {saison(d.depuis_16.an)} et le passage à 16 équipes, {p(d.depuis_16.part)} des équipes parties à 0-4 se qualifient, presque autant que sur toute la période.</li>
+      <li><b>Séries plus tard dans la saison</b>&nbsp;: on prend chaque suite de quatre défaites, selon le match où elle commence. Une équipe qui perd dix matchs de suite en compte donc plusieurs.</li>
+      <li><b>Playoffs de la saison d’avant</b>&nbsp;: {veille.playoffs[0]} équipes y étaient, {veille.sans[0]} non. Les {veille.nouvelles} équipes sans saison précédente en NBA sont à part.</li>
+      <li><b>Limites</b>&nbsp;: les chiffres montrent quelles équipes se redressent, pas pourquoi. Les blessures, les échanges et les changements d’entraîneur ne sont pas dans la base. La force des quatre premiers adversaires change trop peu le résultat pour qu’on en tire une conclusion.</li>
+      <li><b>Source</b>&nbsp;: NBA.com.</li>
+    </ul>
+  </article>
+</Page>

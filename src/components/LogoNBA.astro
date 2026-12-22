@@ -1,11 +1,19 @@
 ---
+// Logo d'une équipe. NBA.com en fournit deux versions, pour fond clair (L) et pour fond sombre (D) : pas besoin de
+// fond blanc. Les deux sont dans la page, une seule est montrée, et le navigateur ne télécharge que celle-là.
 interface Props {
   equipeId: number;
   equipe: string;
   lang: 'en' | 'fr';
+  taille?: number;
+  decoratif?: boolean; // le nom de l'équipe est écrit juste à côté
 }
-const { equipeId, equipe, lang } = Astro.props;
-const source = `https://cdn.nba.com/logos/nba/${equipeId}/primary/L/logo.svg`;
-const alt = lang === 'fr' ? `Logo des ${equipe}` : `${equipe} logo`;
+const { equipeId, equipe, lang, taille = 28, decoratif = false } = Astro.props;
+const source = (fond: 'L' | 'D') => `https://cdn.nba.com/logos/nba/${equipeId}/primary/${fond}/logo.svg`;
+const alt = decoratif ? '' : lang === 'fr' ? `Logo des ${equipe}` : `${equipe} logo`;
 ---
-<img class="logo-nba" src={source} width="28" height="28" alt={alt} loading="lazy" />
+<img class="logo-nba clair" src={source('L')} width={taille} height={taille} alt={alt} loading="lazy" onerror="this.remove()" />
+<img class="logo-nba sombre" src={source('D')} width={taille} height={taille} alt={alt} loading="lazy" onerror="this.remove()" />
+<style>
+  :global(html:not([data-theme='dark'])) .sombre, :global([data-theme='dark']) .clair { display: none; }
+</style>

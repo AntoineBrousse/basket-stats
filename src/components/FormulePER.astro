@@ -1,7 +1,10 @@
 ---
-// La formule du PER : trois étapes avec des mots, puis la formule exacte à déplier. Chiffres dans src/data/per.json.
+// La formule du PER : trois étapes avec des mots, puis la formule exacte à déplier. Chiffres dans src/data/per.json,
+// étapes dans site.css.
 import donnees from '../data/per.json';
 import { nombre, type Lang } from '../format';
+import { adresse } from '../site';
+import Equation from './Equation.astro';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const fr = lang === 'fr';
@@ -12,29 +15,23 @@ const note = (15 * parMinute) / donnees.moyenne_brute;
 const etapes = fr
   ? [
       { titre: 'Le total par minute', nom: 'uPER', avant: '', haut: 'réussi − gâché', bas: 'minutes', texte: 'On additionne ce que le joueur réussit et on retire ce qu’il gâche, chaque action avec son poids. Puis on divise par les minutes jouées. C’est la note brute\u00a0: u pour «\u00a0unadjusted\u00a0».' },
-      { titre: 'Le rythme de l’équipe', nom: 'aPER', avant: 'uPER ×', haut: 'rythme de la ligue', bas: 'rythme de l’équipe', texte: 'Une équipe rapide a plus de ballons, donc plus d’occasions de remplir la feuille de match. On corrige cet avantage\u00a0: a pour «\u00a0adjusted\u00a0». Le rythme, ou pace, est le nombre de possessions en 48 minutes.' },
-      { titre: 'La moyenne à 15', nom: 'PER', avant: 'aPER ×', haut: '15', bas: 'aPER moyen de la ligue', texte: 'On règle l’échelle pour que la moyenne de la ligue tombe sur 15, quelle que soit la saison.' },
+      { titre: 'Le rythme de l’équipe', nom: 'aPER', avant: 'uPER', haut: 'rythme de la ligue', bas: 'rythme de l’équipe', texte: `Une équipe rapide a plus de ballons, donc plus d’occasions de remplir la feuille de match. On corrige cet avantage\u00a0: a pour «\u00a0adjusted\u00a0». Le rythme, ou <a href="${adresse('pace', 'fr')}">pace</a>, est le nombre de possessions en 48 minutes.` },
+      { titre: 'La moyenne à 15', nom: 'PER', avant: 'aPER', haut: '15', bas: 'aPER moyen de la ligue', texte: 'On règle l’échelle pour que la moyenne de la ligue tombe sur 15, quelle que soit la saison.' },
     ]
   : [
       { titre: 'Total per minute', nom: 'uPER', avant: '', haut: 'good − wasted', bas: 'minutes', texte: 'Add up what the player does well and subtract what he wastes, each play with its own weight. Then divide by minutes played. That’s the raw grade: u for “unadjusted.”' },
-      { titre: 'Team pace', nom: 'aPER', avant: 'uPER ×', haut: 'league pace', bas: 'team pace', texte: 'A fast team gets more possessions, so its players get more chances to fill the box score. This evens things out: a for “adjusted.” Pace is the number of possessions per 48 minutes.' },
-      { titre: 'Average at 15', nom: 'PER', avant: 'aPER ×', haut: '15', bas: 'league average aPER', texte: 'The scale is set so the league average lands on 15, whatever the season.' },
+      { titre: 'Team pace', nom: 'aPER', avant: 'uPER', haut: 'league pace', bas: 'team pace', texte: `A fast team gets more possessions, so its players get more chances to fill the box score. This evens things out: a for “adjusted.” <a href="${adresse('pace', 'en')}">Pace</a> is the number of possessions per 48 minutes.` },
+      { titre: 'Average at 15', nom: 'PER', avant: 'aPER', haut: '15', bas: 'league average aPER', texte: 'The scale is set so the league average lands on 15, whatever the season.' },
     ];
 ---
 <section class="formule-per" aria-labelledby="formule-per">
   <h2 id="formule-per">{fr ? 'Comment se calcule le PER\u00a0?' : 'How is PER calculated?'}</h2>
-  <div class="parcours">
+  <div class="etapes">
     {etapes.map((e, i) => (
       <article class="etape">
-        <span class="numero" aria-hidden="true">{i + 1}</span>
-        <div class="contenu-etape">
-          <h3>{e.titre}</h3>
-          <div class="equation" role="math" aria-label={`${e.nom} = ${e.avant} (${e.haut}) ÷ (${e.bas})`}>
-            <strong>{e.nom}</strong><span class="egal">=</span>{e.avant && <span>{e.avant}</span>}
-            <span class="fraction"><span>{e.haut}</span><span class="bar"></span><span>{e.bas}</span></span>
-          </div>
-          <p>{e.texte}</p>
-        </div>
+        <h3><span class="numero" aria-hidden="true">{i + 1}</span>{e.titre}</h3>
+        <Equation nom={e.nom} termes={[{ texte: e.avant, fraction: [e.haut, e.bas] }]} />
+        <p set:html={e.texte}></p>
       </article>
     ))}
   </div>
@@ -50,18 +47,15 @@ const etapes = fr
   <details class="formule-complete">
     <summary>{fr ? 'Afficher la formule complète de l’uPER' : 'Show the full uPER formula'}</summary>
     <div class="detail">
-      <div class="equation-def" role="math" aria-label={fr ? 'uPER égale ce qui est réussi moins ce qui est gâché, divisé par les minutes jouées' : 'uPER equals good plays minus wasted plays, divided by minutes played'}>
-        <strong>uPER</strong><span class="egal">=</span>
-        <span class="fraction"><span>{fr ? 'réussi − gâché' : 'good − wasted'}</span><span class="bar"></span><span>MP</span></span>
-      </div>
+      <div class="definition"><Equation nom="uPER" termes={[{ fraction: [fr ? 'réussi − gâché' : 'good − wasted', 'MP'] }]} /></div>
 
       <section class="groupe">
         <h3>{fr ? 'Tirs et passes' : 'Shots and assists'}</h3>
         <ul>
           <li><span class="signe plus">+</span><div><strong>3P</strong><small>{fr ? 'Tirs à 3 points réussis' : 'Made three-pointers'}</small></div></li>
           <li><span class="signe plus">+</span><div><strong>⅔ × AST</strong><small>{fr ? 'Passes décisives pondérées' : 'Weighted assists'}</small></div></li>
-          <li><span class="signe plus">+</span><div><strong>(2 − factor × <span class="fraction inline-fraction"><span>tmAST</span><span class="bar"></span><span>tmFG</span></span>) × FG</strong><small>{fr ? 'Paniers réussis, ajustés aux passes de l’équipe' : 'Made field goals, adjusted for team assists'}</small></div></li>
-          <li><span class="signe plus">+</span><div><strong>{n(0.5, 1)} × (1 + (1 − <span class="fraction inline-fraction"><span>tmAST</span><span class="bar"></span><span>tmFG</span></span>) + ⅔ × <span class="fraction inline-fraction"><span>tmAST</span><span class="bar"></span><span>tmFG</span></span>) × FT</strong><small>{fr ? 'Lancers francs réussis, pondérés' : 'Weighted made free throws'}</small></div></li>
+          <li><span class="signe plus">+</span><div><strong>(2 − factor ×&nbsp;<span class="fraction inline-fraction"><span>tmAST</span><span>tmFG</span></span>) × FG</strong><small>{fr ? 'Paniers réussis, ajustés aux passes de l’équipe' : 'Made field goals, adjusted for team assists'}</small></div></li>
+          <li><span class="signe plus">+</span><div><strong>{n(0.5, 1)} × (1 + (1 − <span class="fraction inline-fraction"><span>tmAST</span><span>tmFG</span></span>) + ⅔ ×&nbsp;<span class="fraction inline-fraction"><span>tmAST</span><span>tmFG</span></span>) × FT</strong><small>{fr ? 'Lancers francs réussis, pondérés' : 'Weighted made free throws'}</small></div></li>
         </ul>
       </section>
 
@@ -81,17 +75,17 @@ const etapes = fr
           <li><span class="signe moins">−</span><div><strong>VOP × TOV</strong><small>{fr ? 'Pertes de balle' : 'Turnovers'}</small></div></li>
           <li><span class="signe moins">−</span><div><strong>VOP × DRBP × (FGA − FG)</strong><small>{fr ? 'Tirs au panier ratés' : 'Missed field goals'}</small></div></li>
           <li><span class="signe moins">−</span><div><strong>VOP × {n(0.44, 2)} × ({n(0.44, 2)} + {n(0.56, 2)} × DRBP) × (FTA − FT)</strong><small>{fr ? 'Lancers francs ratés' : 'Missed free throws'}</small></div></li>
-          <li><span class="signe moins">−</span><div><strong>PF × (<span class="fraction inline-fraction"><span>lgFT</span><span class="bar"></span><span>lgPF</span></span> − {n(0.44, 2)} × <span class="fraction inline-fraction"><span>lgFTA</span><span class="bar"></span><span>lgPF</span></span> × VOP)</strong><small>{fr ? 'Fautes personnelles' : 'Personal fouls'}</small></div></li>
+          <li><span class="signe moins">−</span><div><strong>PF × (<span class="fraction inline-fraction"><span>lgFT</span><span>lgPF</span></span> − {n(0.44, 2)} ×&nbsp;<span class="fraction inline-fraction"><span>lgFTA</span><span>lgPF</span></span> × VOP)</strong><small>{fr ? 'Fautes personnelles' : 'Personal fouls'}</small></div></li>
         </ul>
       </section>
 
       <section class="coefficients">
         <h3>{fr ? 'Les coefficients' : 'The coefficients'}</h3>
         <dl>
-          <div><dt>factor</dt><dd><span>⅔ −</span> <span class="fraction"><span>{n(0.5, 1)} × (<span class="fraction inline-fraction"><span>lgAST</span><span class="bar"></span><span>lgFG</span></span>)</span><span class="bar"></span><span>2 × (<span class="fraction inline-fraction"><span>lgFG</span><span class="bar"></span><span>lgFT</span></span>)</span></span></dd><small>{fr ? 'Ce que le marqueur cède à ses passeurs' : 'What the scorer gives up to his passers'}</small></div>
-          <div><dt>VOP</dt><dd><span class="fraction"><span>lgPTS</span><span class="bar"></span><span>lgFGA − lgORB + lgTOV + {n(0.44, 2)} × lgFTA</span></span></dd><small>{fr ? 'Ce que vaut une possession, en points' : 'What a possession is worth, in points'}</small></div>
-          <div><dt>DRBP</dt><dd><span class="fraction"><span>lgTRB − lgORB</span><span class="bar"></span><span>lgTRB</span></span></dd><small>{fr ? 'Part des rebonds pris par la défense' : 'Share of rebounds grabbed by the defense'}</small></div>
-          <div><dt>lg_aPER</dt><dd><span class="fraction"><span>Σ(aPER × MP)</span><span class="bar"></span><span>Σ(MP)</span></span></dd><small>{fr ? 'Moyenne NBA de l’aPER, pondérée par les minutes' : 'NBA average aPER, weighted by minutes'}</small></div>
+          <div><dt>factor</dt><dd><span>⅔ −</span> <span class="fraction"><span>{n(0.5, 1)} × (<span class="fraction inline-fraction"><span>lgAST</span><span>lgFG</span></span>)</span><span>2 × (<span class="fraction inline-fraction"><span>lgFG</span><span>lgFT</span></span>)</span></span></dd><small>{fr ? 'Ce que le marqueur cède à ses passeurs' : 'What the scorer gives up to his passers'}</small></div>
+          <div><dt>VOP</dt><dd><span class="fraction"><span>lgPTS</span><span>lgFGA − lgORB + lgTOV + {n(0.44, 2)} × lgFTA</span></span></dd><small>{fr ? 'Ce que vaut une possession, en points' : 'What a possession is worth, in points'}</small></div>
+          <div><dt>DRBP</dt><dd><span class="fraction"><span>lgTRB − lgORB</span><span>lgTRB</span></span></dd><small>{fr ? 'Part des rebonds pris par la défense' : 'Share of rebounds grabbed by the defense'}</small></div>
+          <div><dt>lg_aPER</dt><dd><span class="fraction"><span>Σ(aPER × MP)</span><span>Σ(MP)</span></span></dd><small>{fr ? 'Moyenne NBA de l’aPER, pondérée par les minutes' : 'NBA average aPER, weighted by minutes'}</small></div>
         </dl>
       </section>
 
@@ -104,59 +98,51 @@ const etapes = fr
 <style>
   .formule-per { margin: 28px 0 0; }
   .formule-per > h2 { margin: 32px 0 12px; font-size: 28px; }
-  .parcours { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 12px 0 16px; }
-  .etape { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-content: start; gap: 10px; min-width: 0; padding: 14px; border: 1px solid var(--trait); border-radius: 8px; background: #fff; }
-  .numero { z-index: 1; display: grid; place-items: center; width: 34px; height: 34px; border: 3px solid #fff; border-radius: 50%; background: var(--bleu); color: #fff; font: 800 12px/1 var(--titre); }
-  .contenu-etape h3 { margin: 0 0 8px; color: var(--encre); font-size: 21px; }
-  .equation, .equation-def { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: fit-content; max-width: 100%; padding: 8px 10px; border: 1px solid #dce2fb; border-radius: 6px; background: #f5f7ff; font-size: 15px; font-weight: 650; line-height: 1.3; }
-  .equation > strong, .equation-def > strong { color: var(--bleu); font: 800 18px/1 var(--titre); }
-  .egal { color: var(--gris); }
-  .fraction { display: inline-grid; grid-template-rows: auto 1px auto; justify-items: stretch; vertical-align: middle; text-align: center; line-height: 1.25; }
-  .fraction > span:not(.bar) { padding: 1px 3px; }
-  .fraction .bar { min-width: 14px; height: 1px; background: currentColor; }
-  .inline-fraction { margin: 0 1px; font-size: .82em; font-weight: 600; vertical-align: middle; }
-  .inline-fraction > span:not(.bar) { padding: 0 1px; }
-  .etape .fraction { font-size: 13px; }
-  .contenu-etape > p { margin: 10px 0 0; color: var(--gris); font-size: 15px; line-height: 1.45; }
+  @media (min-width: 1180px) { .etapes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .explications { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; margin: 20px 0 4px; }
-  .formule-complete { overflow: hidden; border: 1px solid var(--trait); border-radius: 8px; background: #fff; }
+  .formule-complete { overflow: hidden; border: 1px solid var(--trait); border-radius: 8px; background: var(--surface); }
   .formule-complete summary { position: relative; padding: 12px 40px 12px 14px; cursor: pointer; color: var(--bleu); font-weight: 750; list-style: none; }
   .formule-complete summary::-webkit-details-marker { display: none; }
   .formule-complete summary::after { position: absolute; right: 15px; top: 50%; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; content: ''; transform: translateY(-70%) rotate(45deg); transition: transform .18s ease; }
   .formule-complete[open] summary::after { transform: translateY(-20%) rotate(225deg); }
-  .detail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px; border-top: 1px solid var(--trait); }
-  .equation-def, .coefficients, .legende { grid-column: 1 / -1; }
-  .equation-def { margin: 0; }
-  .groupe { min-width: 0; margin: 0; padding: 11px; border: 1px solid #dce2fb; border-radius: 7px; background: #f5f7ff; }
-  .groupe h3, .coefficients h3 { margin: 0 0 8px; font-size: 19px; }
-  .groupe ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-  .groupe li { display: grid; grid-template-columns: 22px minmax(0, 1fr); align-items: start; gap: 8px; min-width: 0; padding: 8px; border: 1px solid #e1e4ee; border-radius: 5px; background: #fff; }
-  .signe { display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; font-size: 16px; font-weight: 800; line-height: 1; }
+  /* Même dépliée, la formule ne descend pas sous 15 px : 17 px pour les calculs, 15 px pour leurs légendes. */
+  .detail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 16px; border-top: 1px solid var(--trait); }
+  .definition, .coefficients, .legende { grid-column: 1 / -1; }
+  .fraction { display: inline-grid; vertical-align: middle; text-align: center; line-height: 1.25; }
+  .fraction > :first-child { padding: 0 3px 2px; border-bottom: 1px solid; }
+  .fraction > :last-child { padding: 2px 3px 0; }
+  .inline-fraction { margin: 0 2px; font-size: 15px; }
+  .groupe { min-width: 0; margin: 0; padding: 14px; border: 1px solid #dce2fb; border-radius: 8px; background: #f5f7ff; }
+  .groupe h3, .coefficients h3 { margin: 0 0 10px; font-size: 21px; }
+  .groupe ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .groupe li { display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: start; gap: 10px; min-width: 0; padding: 10px; border: 1px solid #e1e4ee; border-radius: 6px; background: var(--surface); }
+  .signe { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 18px; font-weight: 800; line-height: 1; }
   .signe.plus { background: #e8ecff; color: var(--bleu); }
   .signe.moins { background: #fff0a8; color: #5b4800; }
-  .groupe li strong { display: block; color: var(--encre); font-size: 14px; line-height: 1.4; font-weight: 650; overflow-wrap: break-word; }
-  .groupe li small { display: block; margin-top: 2px; color: var(--gris); font-size: 12px; line-height: 1.35; }
+  .groupe li strong { display: block; color: var(--encre); font-size: 17px; line-height: 1.4; font-weight: 600; overflow-wrap: break-word; }
+  .groupe li small { display: block; margin-top: 2px; color: var(--gris); font-size: 15px; line-height: 1.35; }
   .groupe.defense { background: #f7f8fb; border-color: #e0e3ec; }
   .groupe.couts { grid-column: 1 / -1; background: #fff9dc; border-color: #efe1a4; }
   .groupe.couts ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .coefficients { min-width: 0; margin: 0; }
-  .coefficients dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin: 0; }
-  .coefficients dl > div { display: grid; grid-template-columns: 68px minmax(0, 1fr); align-items: center; gap: 2px 8px; padding: 8px 9px; border: 1px solid var(--trait); border-radius: 5px; }
-  .coefficients dt { color: var(--bleu); font-weight: 800; }
-  .coefficients dd { min-width: 0; margin: 0; font-size: 13px; line-height: 1.35; overflow-wrap: break-word; }
+  .coefficients dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+  .coefficients dl > div { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: center; align-content: center; gap: 6px 10px; padding: 12px; border: 1px solid var(--trait); border-radius: 6px; }
+  .coefficients dt { color: var(--bleu); font-weight: 700; }
+  .coefficients dd { min-width: 0; margin: 0; font-size: 17px; line-height: 1.35; overflow-wrap: break-word; }
   .coefficients dd .fraction { max-width: 100%; }
-  .coefficients dd .fraction > span:not(.bar) { padding-inline: 1px; }
-  .coefficients small { grid-column: 2; color: var(--gris); font-size: 11px; line-height: 1.35; }
-  .legende { margin: 0; color: var(--gris); font-size: 12px; line-height: 1.45; }
+  .coefficients small { grid-column: 2; color: var(--gris); font-size: 15px; line-height: 1.35; }
+  .legende { margin: 0; color: var(--gris); font-size: 15px; line-height: 1.5; }
   @media (max-width: 860px) {
-    .parcours, .explications, .detail, .groupe.couts ul, .coefficients dl { grid-template-columns: 1fr; }
+    .explications, .detail, .groupe.couts ul, .coefficients dl { grid-template-columns: 1fr; }
   }
   @media (max-width: 430px) {
-    .etape { grid-template-columns: 30px minmax(0, 1fr); gap: 8px; padding: 11px; }
-    .numero { width: 30px; height: 30px; }
-    .equation, .equation-def { font-size: 14px; }
     .detail { padding: 10px; }
-    .groupe { padding: 8px; }
+    .groupe { padding: 10px; }
   }
   @media (prefers-reduced-motion: reduce) { .formule-complete summary::after { transition: none; } }
+  :global([data-theme='dark']) :is(.groupe, .groupe li) { border-color: var(--trait); }
+  :global([data-theme='dark']) .groupe { background: var(--relief); }
+  :global([data-theme='dark']) .groupe.couts { border-color: #5C5020; background: #2B2715; }
+  :global([data-theme='dark']) .signe.plus { background: #2A3566; }
+  :global([data-theme='dark']) .signe.moins { background: #4A3F12; color: #FFE27A; }
 </style>

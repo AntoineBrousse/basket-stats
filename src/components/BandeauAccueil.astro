@@ -10,6 +10,7 @@ const avant = saisons.find((s) => s.an === analyse.an_avant)!, apres = saisons.a
 const debut = saisons[0];
 const maximum = Math.max(...saisons.map((s) => s.mi));
 const hauteur = (v: number) => `${((100 * v) / maximum).toFixed(1)}%`;
+const milieu = (i: number) => `${((100 * (i + 0.5)) / saisons.length).toFixed(1)}%`;
 const voisines = Math.max(...saisons.slice(-6).map((s) => s.mi)); // la dernière valeur s'écrit au-dessus de ces barres
 const p = (v: number) => pct(lang, v);
 const t = {
@@ -38,9 +39,9 @@ const t = {
   <figure>
     <figcaption set:html={sansCoupure(t.graphique)} />
     <div class="graphique" role="img" aria-label={t.resume}>
-      <span class="valeur">{p(debut.mi)}</span>
       <div class="barres">
-        {saisons.map((s) => <span class="saison" title={`${s.saison}${t.deuxPoints} ${p(s.mi)}`}><i style={`height:${hauteur(s.mi)}`}></i></span>)}
+        {saisons.map((s, i) => <span class:list={['saison', { derniere: s === apres }]} data-bulle={`${s.saison}${t.deuxPoints} ${p(s.mi)}`} style={`--x:${milieu(i)};--h:${hauteur(s.mi)}`}><i></i></span>)}
+        <span class="valeur">{p(debut.mi)}</span>
         <span class="valeur fin" style={`bottom:${hauteur(voisines)}`}>{p(apres.mi)}</span>
       </div>
       <div class="annees"><span>{debut.saison}</span><span>{apres.saison}</span></div>
@@ -50,14 +51,15 @@ const t = {
 <style>
   .bandeau {
     position: relative;
-    overflow: hidden;
+    overflow: clip; /* « hidden » laisserait le contenu glisser quand un lien mène à un texte du bandeau */
     display: grid;
     grid-template-columns: minmax(0, 1.08fr) minmax(280px, 0.92fr);
     align-items: center;
     gap: 40px;
     padding: 36px;
     border-radius: 16px;
-    background: var(--bleu);
+    --encre: var(--encre-fixe);
+    background: var(--bleu-plein);
     color: #fff;
   }
   .bandeau::after {
@@ -115,16 +117,36 @@ const t = {
     border-radius: 14px;
     background: rgba(16, 20, 38, 0.1);
   }
-  figcaption { margin-bottom: 14px; font: 700 22px/1.15 var(--titre); }
-  .valeur { font-size: 16px; font-weight: 700; line-height: 1.5; }
-  .valeur.fin { position: absolute; right: 1px; color: var(--jaune); pointer-events: none; }
+  figcaption { font: 700 22px/1.15 var(--titre); }
+  .valeur { position: absolute; left: 0; bottom: 100%; font-size: 16px; font-weight: 700; line-height: 1.5; pointer-events: none; }
+  .valeur.fin { left: auto; right: 1px; color: var(--jaune); }
   .annees { display: flex; justify-content: space-between; margin-top: 8px; color: #dfe4ff; font-size: 13px; font-weight: 700; }
   /* Une barre par saison. Toute la hauteur de la colonne réagit au survol, pas seulement la barre. */
-  .barres { position: relative; display: flex; height: 180px; border-bottom: 1px solid rgba(255, 255, 255, 0.4); }
-  .saison { flex: 1 1 0; display: flex; align-items: end; padding: 0 1px; }
-  .saison i { flex: 1; border-radius: 3px 3px 0 0; background: rgba(255, 255, 255, 0.6); }
+  .barres { position: relative; display: flex; height: 180px; margin-top: 40px; border-bottom: 1px solid rgba(255, 255, 255, 0.4); }
+  .saison { flex: 1 1 0; display: flex; align-items: end; padding: 0 1px; cursor: crosshair; }
+  .saison i { flex: 1; height: var(--h); border-radius: 3px 3px 0 0; background: rgba(255, 255, 255, 0.6); }
   .saison:hover i { background: #fff; }
-  .saison:nth-last-child(2) i { background: var(--jaune); }
+  .derniere i, .derniere:hover i { background: var(--jaune); }
+  /* La bulle : la saison et sa valeur, juste au-dessus de la barre. Son décalage suit --x, elle ne sort donc jamais du graphique. */
+  .saison:hover::after {
+    content: attr(data-bulle);
+    position: absolute;
+    bottom: calc(var(--h) + 6px);
+    left: var(--x);
+    transform: translateX(calc(-1 * var(--x)));
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--encre);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .saison:hover ~ .valeur { visibility: hidden; }
+  /* Écran tactile : sur iPhone, un élément ne réagit au toucher que s'il a ce curseur. */
+  @media (hover: none) { .saison { cursor: pointer; -webkit-tap-highlight-color: transparent; } }
   @media (max-width: 820px) {
     .bandeau { grid-template-columns: 1fr; gap: 26px; padding: 28px 24px; }
     .barres { height: 150px; }

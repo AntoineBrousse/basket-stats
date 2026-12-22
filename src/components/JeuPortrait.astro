@@ -5,6 +5,7 @@ import { adresse, type Lang } from '../site';
 import { TEXTES, TRACES } from '../portrait';
 import { TEXTES_CHOIX } from '../profil';
 import ChoixJoueurs from './ChoixJoueurs.astro';
+import EcranFin from './EcranFin.astro';
 import GrillePortrait from './GrillePortrait.astro';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -23,26 +24,7 @@ const t = TEXTES[lang];
       </div>
     </div>
     <ChoixJoueurs lang={lang} />
-    <div class="fin" id="portrait-fin" hidden>
-      <h2 id="portrait-fin-titre" tabindex="-1"></h2>
-      <p id="portrait-fin-score"></p>
-      <div class="fiche-joueur">
-        <figure class="fiche-photo" id="portrait-photo-bloc" hidden>
-          <img id="portrait-photo" alt="" width="130" height="95" />
-        </figure>
-        <div class="fiche-texte">
-          <p class="fin-reponse" id="portrait-fin-reponse"></p>
-        </div>
-      </div>
-      <div class="actions">
-        <button type="button" class="btn" id="portrait-partager">{t.partager}</button>
-        <button type="button" class="btn secondaire" id="portrait-entrainement-suivant" hidden>{t.entrainementSuivant}</button>
-        <a class="btn secondaire" href={adresse('jeu', lang)}>{t.autreJeuDuJour}</a>
-        <button type="button" class="btn secondaire" id="portrait-fin-entrainement">{t.entrainement}</button>
-      </div>
-      <p class="note" id="portrait-fin-note"></p>
-      <dl class="faits" id="portrait-faits"></dl>
-    </div>
+    <EcranFin lang={lang} jeu="portrait" />
     <div id="portrait-zone">
       <form id="portrait-form" class="devinette" autocomplete="off">
         <div class="recherche">
@@ -95,6 +77,8 @@ const t = TEXTES[lang];
 
 <script>
   import donneesBrutes from '../data/portrait.json';
+  import { ajouterDrapeau } from '../drapeaux';
+  import { creer, ecranFin } from '../ecran-fin';
   import { avantMinuit, duree, surveillerMinuit } from '../minuit';
   import {
     ajouterLogos, ancreChoix, brancherChoix, calendrier, cleChoix, confirme, selonChoix, dateParis,
@@ -102,7 +86,7 @@ const t = TEXTES[lang];
   } from '../profil';
   import {
     ENTETES, TEXTES, TRACES, cases, ecrireEtatPortrait, fiche, grillePartage,
-    lireEtatPortrait, type DonneesPortrait, type EtatPortrait, type FinPortrait, type Issue, type JoueurPortrait,
+    lireEtatPortrait, type DonneesPortrait, type EtatPortrait, type FinPortrait, type Issue, type Proposition,
   } from '../portrait';
 
   const donnees = donneesBrutes as unknown as DonneesPortrait;
@@ -135,24 +119,20 @@ const t = TEXTES[lang];
     const lignes = chercher<HTMLTableSectionElement>('portrait-lignes');
     const fin = chercher<HTMLDivElement>('portrait-fin');
     const finTitre = chercher<HTMLHeadingElement>('portrait-fin-titre');
-    const finScore = chercher<HTMLParagraphElement>('portrait-fin-score');
-    const finReponse = chercher<HTMLParagraphElement>('portrait-fin-reponse');
-    const faits = chercher<HTMLDListElement>('portrait-faits');
-    const photoBloc = chercher<HTMLElement>('portrait-photo-bloc');
-    const photo = chercher<HTMLImageElement>('portrait-photo');
     const boutonPartager = chercher<HTMLButtonElement>('portrait-partager');
 
-    const joueursParId = new Map<number, JoueurPortrait>(donnees.joueurs.map((j) => [j[0], j]));
+    const joueursParId = new Map<number, Proposition>([...donnees.joueurs, ...donnees.autres].map((j) => [j[0], j]));
     type Entree = { id: number; nom: string; saison: string; cle: string };
-    const tousJoueurs: Entree[] = donnees.joueurs.map((j) => ({
-      id: j[0], nom: j[1], saison: j[9], cle: normaliser(j[1]),
+    const tousJoueurs: Entree[] = [...joueursParId.values()].map((j) => ({
+      id: j[0], nom: j[1], saison: j[9] ?? j[8], cle: normaliser(j[1]),
     }));
 
     // Chaque choix de joueurs et de niveau a son défi du jour et sa sauvegarde.
     const { numero } = jourDuJeu(donnees.date_debut, donnees.programmes.tous.rookie.length);
     const ouvrirDefi = (choix: Choix) => {
       const jours = calendrier(donnees, choix);
-      const cible = joueursParId.get(jours[jourDuJeu(donnees.date_debut, jours.length).index])!;
+      const reponse = jours[jourDuJeu(donnees.date_debut, jours.length).index];
+      const cible = donnees.joueurs.find((j) => j[0] === reponse)!;
       const cle = cleChoix('portrait', choix, numero);
       const etat: EtatPortrait = lireEtatPortrait(cle) ?? { essais: [], fin: null };
       etat.essais = etat.essais.filter((id, i, arr) => joueursParId.has(id) && arr.indexOf(id) === i);
@@ -171,25 +151,6 @@ const t = TEXTES[lang];
 
     const sauver = () => {
       if (!entrainement) ecrireEtatPortrait(defi.cle, etat);
-    };
-
-    // La photo vient du CDN de NBA.com : si elle manque (joueur ancien), on masque le cadre.
-    let photoChargee = false;
-    const ficheJoueur = photoBloc.parentElement!;
-    photo.addEventListener('load', () => {
-      photoBloc.hidden = false;
-      ficheJoueur.classList.remove('sans-photo');
-    });
-    photo.addEventListener('error', () => {
-      photoBloc.hidden = true;
-      ficheJoueur.classList.add('sans-photo');
-    });
-
-    const creer = <K extends keyof HTMLElementTagNameMap>(balise: K, classe: string, texte = '') => {
-      const el = document.createElement(balise);
-      el.className = classe;
-      el.textContent = texte;
-      return el;
     };
 
     // Prénom au-dessus, nom en grand : « Jahlil / Okafor », « Tim / Hardaway Jr. », « Nene » tout court.
@@ -212,7 +173,7 @@ const t = TEXTES[lang];
       return svg;
     };
 
-    const creerLigne = (essai: JoueurPortrait) => {
+    const creerLigne = (essai: Proposition) => {
       const tr = creer('tr', 'grille-ligne');
       tr.role = 'row';
       tr.dataset.joueur = String(essai[0]);
@@ -237,10 +198,11 @@ const t = TEXTES[lang];
         td.dataset.issue = c.issue;
         if (c.titre) td.title = c.titre;
         const valeur = creer('span', 'grille-valeur', c.colonne === 'equipes' ? '' : c.valeur);
+        if (c.colonne === 'pays') ajouterDrapeau(valeur, essai[5]);
         if (c.colonne === 'equipes') {
           for (const sigle of essai[12]) {
             const equipe = creer('span', 'grille-equipe');
-            ajouterLogos(equipe, [sigle], essai[9]);
+            ajouterLogos(equipe, [sigle], essai[9] ?? '');
             equipe.append(sigle);
             valeur.append(equipe);
           }
@@ -259,7 +221,7 @@ const t = TEXTES[lang];
     };
 
     const afficherGrille = () => {
-      const essais = etat.essais.map((id) => joueursParId.get(id)).filter((j): j is JoueurPortrait => !!j);
+      const essais = etat.essais.map((id) => joueursParId.get(id)).filter((j): j is Proposition => !!j);
       lignes.replaceChildren(...essais.map(creerLigne));
       vide.hidden = etat.essais.length > 0 || etat.fin !== null;
       cadre.hidden = etat.essais.length === 0 && etat.fin !== null;
@@ -279,9 +241,6 @@ const t = TEXTES[lang];
       champ.value = '';
       selectionId = null;
       statut.textContent = '';
-      photoChargee = false;
-      photoBloc.hidden = true;
-      ficheJoueur.classList.remove('sans-photo');
       afficherTout();
     };
 
@@ -314,29 +273,6 @@ const t = TEXTES[lang];
       zone.hidden = etat.fin !== null;
     };
 
-    const afficherFiche = () => {
-      const f = fiche(lang, cible);
-      finReponse.replaceChildren(document.createTextNode(f.equipeSaison));
-      ajouterLogos(finReponse, cible[12], cible[9]);
-      faits.replaceChildren(
-        ...f.faits.map(({ label, valeur }) => {
-          const div = document.createElement('div');
-          div.className = 'fait';
-          const dt = document.createElement('dt');
-          dt.textContent = label;
-          const dd = document.createElement('dd');
-          dd.textContent = valeur;
-          div.append(dt, dd);
-          return div;
-        }),
-      );
-      if (!photoChargee) {
-        photoChargee = true;
-        photo.alt = lang === 'fr' ? `Portrait de ${cible[1]}` : `Portrait of ${cible[1]}`;
-        photo.src = portrait(cible[0]);
-      }
-    };
-
     // Le temps qui reste avant le prochain défi. Passé minuit à Paris, un lien ouvre le nouveau.
     const jour = dateParis();
     const majNote = () => {
@@ -352,16 +288,20 @@ const t = TEXTES[lang];
     };
     surveillerMinuit(majNote);
 
+    const montrerFin = ecranFin(racine, 'portrait', lang);
     const afficherFin = () => {
       if (!etat.fin) {
-        fin.hidden = true;
+        montrerFin(null);
         return;
       }
-      fin.hidden = false;
-      finTitre.textContent = etat.fin === 'gagne' ? t.gagne(cible[1]) : t.solutionTitre(cible[1]);
-      finScore.textContent =
-        etat.fin === 'gagne' ? t.scoreGagne(etat.essais.length) : t.scoreRevele(etat.essais.length);
-      afficherFiche();
+      const [id, nom] = cible;
+      const n = etat.essais.length;
+      montrerFin({
+        id, nom,
+        titre: etat.fin === 'gagne' ? t.gagne(nom) : t.solutionTitre(nom),
+        score: etat.fin === 'gagne' ? t.scoreGagne(n) : t.scoreRevele(n),
+        fiche: fiche(lang, cible),
+      });
       boutonPartager.textContent = t.partager;
       boutonEntrainementSuivant.hidden = !entrainement;
       boutonFinEntrainement.hidden = entrainement;
@@ -572,7 +512,7 @@ const t = TEXTES[lang];
     boutonPartager.addEventListener('click', async () => {
       if (!etat.fin) return;
       const url = new URL(lien + ancreChoix(defi.choix), location.href).href;
-      const essais = etat.essais.map((id) => joueursParId.get(id)).filter((j): j is JoueurPortrait => !!j);
+      const essais = etat.essais.map((id) => joueursParId.get(id)).filter((j): j is Proposition => !!j);
       const grille = grillePartage(cible, essais);
       const resume = t.resume(etat.essais.length, etat.fin);
       const ok = await copier(t.partage(entrainement ? null : numero, nomChoix(lang, defi.choix), grille, resume, url));
@@ -611,65 +551,52 @@ const t = TEXTES[lang];
 <style>
   .jeu { display: block; width: 100%; margin-top: 28px; }
   /* Pas de marge en bas : la grille, toujours en dernier, va jusqu'aux bords de la carte. */
-  .plateau { --marge: 24px; background: #fff; border: 1px solid var(--trait); border-radius: 12px; padding: 22px var(--marge) 0; min-width: 0; }
+  .plateau { --marge: 24px; background: var(--surface); border: 1px solid var(--trait); border-radius: 12px; padding: 22px var(--marge) 0; min-width: 0; }
   .entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; padding-bottom: 14px; border-bottom: 1px solid var(--trait); }
   .numero { font: 800 26px/1.1 var(--titre); color: var(--bleu); }
   .outils { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
   .compteur { font-size: 14px; font-weight: 600; color: var(--gris); }
-  .aide-bouton { width: 36px; height: 36px; padding: 0; border: 1px solid var(--trait); border-radius: 50%; background: #fff; color: var(--bleu); font: 800 18px Barlow, system-ui, sans-serif; cursor: pointer; }
-  .aide-bouton:hover { background: var(--jaune); border-color: var(--encre); }
-  .solution-ouvrir { min-height: 34px; padding: 0 12px; border: 1px solid var(--trait); border-radius: 999px; background: #fff; color: var(--encre); font: 600 14px Barlow, system-ui, sans-serif; cursor: pointer; }
-  .solution-ouvrir:hover { background: var(--jaune); border-color: var(--encre); }
+  .aide-bouton { width: 36px; height: 36px; padding: 0; border: 1px solid var(--trait); border-radius: 50%; background: var(--surface); color: var(--bleu); font: 800 18px Barlow, system-ui, sans-serif; cursor: pointer; }
+  .aide-bouton:hover { --encre: var(--encre-fixe); --bleu: var(--bleu-plein); background: var(--jaune); border-color: var(--encre); }
+  .solution-ouvrir { min-height: 34px; padding: 0 12px; border: 1px solid var(--trait); border-radius: 999px; background: var(--surface); color: var(--encre); font: 600 14px Barlow, system-ui, sans-serif; cursor: pointer; }
+  .solution-ouvrir:hover { --encre: var(--encre-fixe); --bleu: var(--bleu-plein); color: var(--encre-fixe); background: var(--jaune); border-color: var(--encre); }
   .solution-ouvrir[hidden] { display: none; }
   .devinette { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
   .recherche { position: relative; flex: 1 1 240px; min-width: 0; }
-  input { width: 100%; height: 52px; padding: 0 14px; border: 2px solid var(--encre); border-radius: 6px; background: #fff; color: var(--encre); font: 600 18px Barlow, system-ui, sans-serif; }
-  .suggestions { position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none; background: #fff; border: 1px solid var(--trait); border-radius: 8px; box-shadow: 0 8px 24px rgba(16, 20, 38, 0.14); max-height: 300px; overflow-y: auto; }
+  input { width: 100%; height: 52px; padding: 0 14px; border: 2px solid var(--encre); border-radius: 6px; background: var(--surface); color: var(--encre); font: 600 18px Barlow, system-ui, sans-serif; }
+  .suggestions { position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none; background: var(--surface); border: 1px solid var(--trait); border-radius: 8px; box-shadow: 0 8px 24px rgba(16, 20, 38, 0.14); max-height: 300px; overflow-y: auto; }
   .suggestions :global(li) { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; }
-  .suggestions :global(li:hover), .suggestions :global(li.actif) { background: var(--jaune); }
-  :global(.suggestion-joueur) { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+  .suggestions :global(li:hover), .suggestions :global(li.actif) { --encre: var(--encre-fixe); --bleu: var(--bleu-plein); color: var(--encre-fixe); background: var(--jaune); }
+  :global(.suggestion-joueur) { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
   :global(.suggestion-photo) { flex: 0 0 auto; width: 44px; height: 32px; object-fit: cover; object-position: top; border-radius: 5px; background: var(--fond); }
   :global(.suggestion-derniere) { font-size: 13px; font-weight: 500; color: var(--gris); white-space: nowrap; }
-  .btn { min-height: 48px; padding: 0 20px; border: 2px solid var(--bleu); border-radius: 6px; background: var(--bleu); color: #fff; font: 700 17px Barlow, system-ui, sans-serif; cursor: pointer; }
-  .btn:hover { background: var(--encre); border-color: var(--encre); }
-  .btn.secondaire { background: #fff; color: var(--encre); border-color: var(--trait); }
-  .btn.secondaire:hover { background: var(--jaune); border-color: var(--encre); }
+  .btn { min-height: 48px; padding: 0 20px; border: 2px solid var(--bleu-plein); border-radius: 6px; background: var(--bleu-plein); color: #fff; font: 700 17px Barlow, system-ui, sans-serif; cursor: pointer; }
+  .btn:hover { background: var(--bouton-survol); border-color: var(--bouton-survol); }
+  .btn.secondaire { background: var(--surface); color: var(--encre); border-color: var(--trait); }
+  .btn.secondaire:hover { --encre: var(--encre-fixe); --bleu: var(--bleu-plein); color: var(--encre-fixe); background: var(--jaune); border-color: var(--encre); }
   a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
   .statut { min-height: 1.5em; margin: 12px 0 0; font-weight: 600; max-width: none; }
   :global(.logos-equipes) { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
   :global(.logo-equipe) { display: inline-block; width: 50px; height: 50px; object-fit: contain; }
-  .fin { scroll-margin-top: 16px; margin: 18px 0; }
-  .fin .note { margin: 12px 0 18px; font-weight: 600; }
-  .fin h2 { margin: 0 0 4px; font-size: 28px; }
-  .fin h2:focus { outline: none; box-shadow: none; }
-  .fiche-joueur { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 16px; align-items: start; margin: 14px 0 16px; }
-  .fiche-joueur.sans-photo { grid-template-columns: minmax(0, 1fr); }
-  .fiche-photo { margin: 0; width: 130px; overflow: hidden; border-radius: 10px; border: 1px solid var(--trait); background: var(--fond); }
-  .fiche-photo img { display: block; width: 100%; height: auto; aspect-ratio: 260 / 190; object-fit: cover; object-position: top; }
-  .fiche-texte { min-width: 0; }
-  .fin-reponse { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 0 0 4px; font-weight: 700; text-wrap: balance; }
-  .faits { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 24px; margin: 0 0 18px; }
-  :global(.fait) { border-top: 1px solid var(--trait); padding-top: 6px; }
-  :global(.fait dt) { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gris); }
-  :global(.fait dd) { margin: 2px 0 0; font-weight: 600; line-height: 1.3; }
-  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-  .aide-boite { width: min(620px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 22px 24px; border: 1px solid var(--trait); border-radius: 12px; background: #fff; color: var(--encre); box-shadow: 0 18px 50px rgba(16,20,38,.22); }
+  /* L'écran de fin touche la grille. Sans proposition, pas de grille : il ferme la carte et prend ses coins ronds. */
+  .plateau :global(.fin) { margin-bottom: -14px; }
+  .plateau :global(.fin:has(~ .grille-cadre[hidden])) { margin-bottom: 0; }
+  .plateau :global(.fin:has(~ .grille-cadre[hidden]) .solution) { border-radius: 0 0 11px 11px; }
+  .aide-boite { width: min(620px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 22px 24px; border: 1px solid var(--trait); border-radius: 12px; background: var(--surface); color: var(--encre); box-shadow: 0 18px 50px rgba(16,20,38,.22); }
   .aide-boite::backdrop { background: rgba(16,20,38,.48); }
   .aide-entete { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
   .aide-entete h2 { margin: 0; }
-  .aide-fermer { width: 36px; height: 36px; padding: 0; border: 1px solid var(--trait); border-radius: 50%; background: #fff; color: var(--encre); font-size: 24px; line-height: 1; cursor: pointer; }
+  .aide-fermer { width: 36px; height: 36px; padding: 0; border: 1px solid var(--trait); border-radius: 50%; background: var(--surface); color: var(--encre); font-size: 24px; line-height: 1; cursor: pointer; }
   .aide-boite ol { margin: 0 0 14px; padding-left: 20px; }
   .aide-boite li { margin-bottom: 7px; }
   .aide-boite h3 { margin: 16px 0 6px; }
   .liens { margin: 0; padding-left: 18px; }
   .liens li { margin-bottom: 6px; }
+  @media (max-width: 1139px) { .plateau :global(.fin) { margin-bottom: 0; } }
   @media (max-width: 520px) {
     .plateau { --marge: 16px; padding-top: 16px; }
     .numero { font-size: 22px; }
     .btn { width: 100%; }
     .devinette .recherche { flex-basis: 100%; }
-    .fiche-joueur { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; }
-    .fiche-photo { width: 96px; }
-    .faits { grid-template-columns: 1fr 1fr; gap: 10px 16px; }
   }
 </style>

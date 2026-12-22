@@ -6,6 +6,7 @@ import Reperes from '../../../components/Reperes.astro';
 import donnees from '../../../data/per.json';
 import { portrait } from '../../../profil';
 import { nombre, pct } from '../../../format';
+import { adresse } from '../../../site';
 
 const n = (v: number, d = 0) => nombre('fr', v, d);
 const { reperes: r, duel, poids, seuil_tir: tir, temps_de_jeu: [reed, mitchell], match: { a, b } } = donnees;
@@ -75,7 +76,7 @@ const sourceFormule = 'https://www.basketball-reference.com/about/per.html';
     </section>
     <div class="suite">
       <h2>Ce que le PER ne dit pas</h2>
-      <p>Il ne dit pas si un joueur tire bien. Un tir à 2 points de plus fait monter la note dès {pct('fr', tir.deux_points, 0)} de réussite, alors que la ligue est à {pct('fr', tir.ligue, 0)}. Tirer beaucoup, même mal, peut donc aider son PER.</p>
+      <p>Il ne dit pas si un joueur tire bien. Un tir à 2 points de plus fait monter la note dès {pct('fr', tir.deux_points, 0)} de réussite, alors que la ligue est à {pct('fr', tir.ligue, 0)}. Tirer beaucoup, même mal, peut donc aider son PER. Pour voir qui porte l’attaque, regarde l’<a href={adresse('usage-rate', 'fr')}>usage rate</a>.</p>
       <p>Il ne dit pas non plus si un joueur tiendrait ce niveau plus longtemps. {reed.joueur} est devant {mitchell.joueur}, mais il joue {n(reed.minutes_par_match)} minutes par match, contre {n(mitchell.minutes_par_match)} pour Mitchell.</p>
 
       <h2>Au prochain match</h2>

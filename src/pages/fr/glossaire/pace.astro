@@ -1,0 +1,83 @@
+---
+import Page from '../../../layouts/Page.astro';
+import Signature from '../../../components/Signature.astro';
+import Reperes from '../../../components/Reperes.astro';
+import FormulePace from '../../../components/FormulePace.astro';
+import DuelEquipes from '../../../components/DuelEquipes.astro';
+import donnees from '../../../data/pace.json';
+import { nombre } from '../../../format';
+import { adresse } from '../../../site';
+
+const n = (v: number, d = 0) => nombre('fr', v, d);
+const { reperes: r, equipe_rapide: rapide, equipe_lente: lente, duel } = donnees;
+const [knicks, bulls] = duel;
+
+const paliers = [
+  { valeur: n(r.rapide, 1), label: `${rapide.equipe}, rythme le plus rapide` },
+  { valeur: n(r.moyenne, 1), label: 'Moyenne NBA', accent: true },
+  { valeur: n(r.lent, 1), label: `${lente.equipe}, rythme le plus lent` },
+];
+
+const face = [
+  { label: 'points par match', valeurs: duel.map((e) => n(e.points_par_match, 1)) },
+  { label: 'pace', valeurs: duel.map((e) => n(e.pace, 1)), accent: true },
+];
+
+const description = `Le pace mesure le nombre d’attaques qu’une équipe joue en 48 minutes. Formule, repères NBA et moyenne de ${n(r.moyenne, 1)} en ${donnees.saison}, du Heat aux Celtics.`;
+---
+<Page lang="fr" page="pace" image="couvertures/pace-fr.png" imageAlt={`Pace : moyenne NBA ${donnees.saison}, ${n(r.moyenne, 1)}`} titre="Pace en NBA : définition, formule et repères" description={description}
+  donnees={{ '@type': 'DefinedTerm', name: 'Pace', termCode: 'Pace', description }}>
+  <div class="fiche">
+    <div class="haut">
+      <h1>Pace</h1>
+      <p class="chapo">Le pace est le nombre d’attaques qu’une équipe joue en {n(48)} minutes, la durée d’un match. Une attaque, ou possession, commence quand l’équipe récupère le ballon et finit quand l’adversaire le récupère. À {n(100)} de pace, elle attaque environ {n(100)} fois et défend autant.</p>
+      <p>Plus le pace est haut, plus les totaux montent, sans que l’équipe joue mieux. Pour savoir si elle attaque bien, regarde ses points pour {n(100)} possessions&nbsp;: c’est l’offensive rating.</p>
+    </div>
+
+    <section aria-label="Repères du pace">
+      <Reperes
+        titre={`Comment lire le chiffre\u00a0?`}
+        note={`Saison régulière ${donnees.saison}, ${n(donnees.equipes)} équipes.`}
+        paliers={paliers}
+      />
+      <p class="note">Un pace élevé décrit un style, pas une meilleure équipe.</p>
+    </section>
+  </div>
+
+  <FormulePace lang="fr" />
+
+  <div class="fiche apres">
+    <div class="haut">
+      <h2>Même moyenne de points, presque six attaques d’écart</h2>
+      <p>En {donnees.saison}, les Knicks et les Bulls affichent presque la même moyenne de points. Leur pace n’a rien à voir.</p>
+    </div>
+    <section aria-label="Knicks et Bulls face à face">
+      <DuelEquipes lang="fr" equipes={duel} lignes={face} />
+    </section>
+    <div class="suite">
+      <p>Les Knicks jouent {n(knicks.pace, 1)} attaques par {n(48)} minutes, les Bulls {n(bulls.pace, 1)}&nbsp;: {n(bulls.pace - knicks.pace, 1)} de plus pour marquer presque autant. Mais Chicago marque {n(knicks.offensive_rating - bulls.offensive_rating, 0)} points de moins pour {n(100)} possessions que New York ({n(bulls.offensive_rating, 1)} contre {n(knicks.offensive_rating, 1)}).</p>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div>
+      <h2>Ce que le pace ne dit pas</h2>
+      <p>Il ne dit pas si une équipe attaque bien. Deux équipes au même pace peuvent marquer des points très différents selon ce qu’elles font de chaque possession. Les points par match mélangent les deux&nbsp;: l’offensive rating ramène les points à {n(100)} possessions.</p>
+      <p>Il ne dit pas non plus qui donne le rythme. Sur un match, les deux équipes ont le même pace, puisque le calcul additionne leurs attaques. Une équipe rapide qui affronte une équipe lente joue un match au milieu&nbsp;: sur une saison, le chiffre dépend aussi des adversaires rencontrés. Pour savoir quel joueur termine ces attaques, regarde l’<a href={adresse('usage-rate', 'fr')}>usage rate</a>.</p>
+    </div>
+    <div>
+      <h2>Au prochain match</h2>
+      <p>À la fin du premier quart-temps, une équipe à {n(100)} de pace a déjà joué environ {n(25)} attaques. Regarde les tirs tentés et les pertes de balle&nbsp;: si les possessions s’enchaînent, le match est rapide&nbsp;; si elles s’étirent, il est lent.</p>
+
+      <div class="liens-fiche">
+        <p class="note">Source&nbsp;: NBA.com, saison régulière {donnees.saison}. Formule de <a href="https://www.basketball-reference.com/about/glossary.html">Basketball-Reference</a>. Les possessions sont estimées depuis les feuilles de match, comme le fait le site.</p>
+        <Signature lang="fr" page="pace" />
+      </div>
+    </div>
+  </div>
+</Page>
+<style>
+  .apres { margin-top: 28px; }
+  .apres section { margin-top: 32px; } /* le haut du face-à-face s'aligne sur le titre d'à côté */
+  @media (max-width: 819px) { .apres section { margin: 8px 0 20px; } }
+</style>

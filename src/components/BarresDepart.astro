@@ -1,0 +1,58 @@
+---
+// Part des équipes qualifiées pour les playoffs selon leur bilan après quatre matchs (src/data/depart-0-4.json).
+// Les valeurs sont écrites dans le tableau lui-même : pas besoin d'un second tableau à déplier.
+import d from '../data/depart-0-4.json';
+import { nombre, pct, saison, type Lang } from '../format';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const periode = `${saison(d.debut)}${lang === 'fr' ? ' à ' : ' to '}${saison(d.fin)}`;
+const t = {
+  fr: {
+    titre: 'Une victoire en quatre matchs change déjà la suite', depart: 'Après quatre matchs', part: 'En playoffs', equipes: 'équipes',
+    moyenne: `Moyenne\u00a0: ${pct('fr', d.part_qualifiees)}`, note: `Part des équipes qui sont allées en playoffs, saisons ${periode}. Trait\u00a0: moyenne de toutes les équipes. Source\u00a0: NBA.com.`,
+  },
+  en: {
+    titre: 'One win in four games already changes the picture', depart: 'After four games', part: 'Made the playoffs', equipes: 'teams',
+    moyenne: `Average: ${pct('en', d.part_qualifiees)}`, note: `Share of teams that made the playoffs, ${periode}. Dashed line: average for all teams. Source: NBA.com.`,
+  },
+}[lang];
+---
+<div class="departs" style={`--moyenne:${d.part_qualifiees / 100}`}>
+  <table>
+    <caption>{t.titre}</caption>
+    <thead><tr><th scope="col">{t.depart}</th><th scope="col">{t.part}</th></tr></thead>
+    <tbody>
+      {d.selon_depart.map((l) => (
+        <tr class={l.v === 0 ? 'accent' : undefined}>
+          <th scope="row"><b>{l.v}-{4 - l.v}</b><span>{nombre(lang, l.equipes)} {t.equipes}</span></th>
+          <td><div class="piste"><i style={`width:${l.part}%`}></i></div><strong>{pct(lang, l.part)}</strong></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="repere">{t.moyenne}</p>
+  <p class="note">{t.note}</p>
+</div>
+<style>
+  .departs { --nom: 108px; --valeur: 74px; max-width: 720px; margin: 28px 0 24px; }
+  table, tbody, caption { display: block; }
+  caption { padding-bottom: 14px; text-align: left; font: 700 24px/1.2 var(--titre); }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tr { display: grid; grid-template-columns: var(--nom) minmax(0, 1fr); align-items: center; }
+  tbody th { text-align: left; font-weight: 400; }
+  b { display: block; font: 700 24px/1 var(--titre); }
+  th span { color: var(--gris); font-size: 14px; }
+  td { display: grid; grid-template-columns: minmax(0, 1fr) var(--valeur); align-items: center; padding: 0; }
+  /* Le trait de la moyenne est dessiné dans chaque piste : bout à bout, il ne fait qu'une ligne. */
+  .piste { position: relative; padding: 9px 0; }
+  .piste::after { content: ''; position: absolute; top: 0; bottom: 0; left: calc(100% * var(--moyenne)); border-left: 2px dashed var(--encre); }
+  i { display: block; height: 30px; border-radius: 0 4px 4px 0; background: #A9B2D0; }
+  .accent i { background: var(--bleu); }
+  strong { text-align: right; font: 700 24px/1 var(--titre); font-variant-numeric: tabular-nums; }
+  .accent :is(b, strong) { color: var(--bleu); }
+  .repere { margin: 6px 0 12px var(--nom); padding-left: calc((100% - var(--nom) - var(--valeur)) * var(--moyenne)); font-size: 15px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+  .repere::before { content: '↑ '; }
+  :global([data-theme='dark']) i { background: #56618C; }
+  :global([data-theme='dark']) .accent i { background: var(--bleu); }
+  @media (max-width: 520px) { .departs { --nom: 86px; --valeur: 62px; } b, strong { font-size: 21px; } .repere { font-size: 14px; } }
+</style>

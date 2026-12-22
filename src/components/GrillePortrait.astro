@@ -30,6 +30,10 @@ const entetes = ENTETES[lang];
   #portrait [data-issue='exact'] { --teinte: #d3eedc; --signe: #17703d; }
   #portrait [data-issue='partiel'] { --teinte: #fde7c6; --signe: #8f5200; }
   #portrait [data-issue='faux'] { --teinte: #fcefee; --signe: #b9484a; }
+  [data-theme='dark'] #portrait { --nuit: #0A0E1C; --filet: #2E3656; --attenue: #B3A6B4; }
+  [data-theme='dark'] #portrait [data-issue='exact'] { --teinte: #17432F; --signe: #86E0AC; }
+  [data-theme='dark'] #portrait [data-issue='partiel'] { --teinte: #4D3813; --signe: #FFCB7D; }
+  [data-theme='dark'] #portrait [data-issue='faux'] { --teinte: #35202B; --signe: #F59C9E; }
 
   /* La grille va d'un bord à l'autre de la carte blanche (--marge vient de .plateau). */
   .grille-cadre { position: relative; margin: 14px calc(-1 * var(--marge)) 0; border-top: 1px solid var(--filet); border-radius: 0 0 11px 11px; overflow: hidden; overflow: clip; }
@@ -44,13 +48,14 @@ const entetes = ENTETES[lang];
   .grille-prenom { font: 600 13px/1.2 Barlow, system-ui, sans-serif; color: #aeb6d0; }
   .grille-patronyme { font: 700 20px/1.02 var(--titre); }
 
-  .grille-case { background: var(--teinte, #fff); color: var(--encre); text-align: left; vertical-align: middle; }
+  .grille-case { background: var(--teinte, var(--surface)); color: var(--encre); text-align: left; vertical-align: middle; }
   .grille-libelle { font: 600 12px/1.2 Barlow, system-ui, sans-serif; word-spacing: 0.1em; color: var(--gris); }
   .grille-valeur { display: block; font: 700 15px/1.2 Barlow, system-ui, sans-serif; font-variant-numeric: tabular-nums; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 12 4 4; }
   .grille-valeur::first-letter { text-transform: uppercase; }
   .grille-case[data-issue='faux'] .grille-valeur, .grille-case[data-issue='indisponible'] .grille-valeur { color: var(--attenue); font-weight: 600; }
   .grille-repere { display: flex; align-items: center; gap: 3px; margin: 5px 0 0 -1px; font: 600 12px/14px Barlow, system-ui, sans-serif; color: var(--signe, var(--gris)); white-space: nowrap; word-spacing: 0.1em; }
   .grille-signe { flex: 0 0 auto; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .grille-valeur .drapeau { display: block; margin: 0 0 4px; } /* au-dessus du nom : à côté, « États-Unis » serait coupé */
   .grille-equipe { display: flex; align-items: center; gap: 5px; height: 18px; } /* le logo dépasse, sans décaler le signe */
   .grille-equipe + .grille-equipe { margin-top: 6px; }
   .grille-equipe .logos-equipes { margin: 0; }
@@ -60,28 +65,37 @@ const entetes = ENTETES[lang];
   .grille-legende { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; font-size: 15px; line-height: 1.35; }
   #portrait .grille-legende li { display: grid; grid-template-columns: 70px 1fr; align-items: center; margin: 0; }
   .grille-legende-cases { display: flex; gap: 4px; }
-  .grille-legende-case { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 7px; background: var(--teinte, #fff); color: var(--signe, var(--gris)); box-shadow: inset 0 0 0 1px rgba(17, 21, 38, 0.08); }
+  .grille-legende-case { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 7px; background: var(--teinte, var(--surface)); color: var(--signe, var(--gris)); box-shadow: inset 0 0 0 1px rgba(17, 21, 38, 0.08); }
 
-  /* Tableau, dès que la page atteint sa largeur maximale (1120 px, plus une barre de défilement).
+  /* Tableau, dès 1140 px de large.
      Colonnes fixes, pour que rien ne bouge d'une proposition à l'autre. L'université prend le reste. */
   @media (min-width: 1140px) {
     .grille { table-layout: fixed; }
-    .grille thead th { position: sticky; top: 0; z-index: 1; padding: 12px 4px 12px 13px; border-bottom: 1px solid var(--filet); background: #f6f7fb; color: var(--gris); font: 600 13px/1.15 Barlow, system-ui, sans-serif; text-align: left; vertical-align: bottom; }
+    .grille thead th { position: sticky; top: 0; z-index: 1; padding: 12px 4px 12px 13px; border-bottom: 1px solid var(--filet); background: var(--relief); color: var(--gris); font: 600 13px/1.15 Barlow, system-ui, sans-serif; text-align: left; vertical-align: bottom; }
     .grille thead th:first-child { width: 206px; padding-left: 24px; }
     .grille th[data-colonne='poste'] { width: 88px; }
     .grille th[data-colonne='taille'] { width: 90px; }
-    .grille th[data-colonne='pays'] { width: 102px; }
-    .grille th[data-colonne='draft'] { width: 82px; }
+    .grille th[data-colonne='pays'] { width: 105px; } /* « United States » sur une ligne */
+    .grille th[data-colonne='draft'] { width: 88px; }
     .grille th[data-colonne='premiere'], .grille th[data-colonne='derniere'] { width: 75px; word-spacing: 100vw; } /* un mot par ligne */
-    .grille th[data-colonne='age'] { width: 88px; }
+    .grille th[data-colonne='age'] { width: 84px; }
     .grille th[data-colonne='maillot'] { width: 60px; }
-    .grille th[data-colonne='equipes'] { width: 84px; }
+    .grille th[data-colonne='equipes'] { width: 82px; }
     .grille-nom { position: relative; height: 76px; padding: 0 4px 0 84px; vertical-align: middle; }
     .grille-photo { position: absolute; left: -10px; bottom: 0; width: 90px; height: 66px; } /* posé en bas, même si la ligne est plus haute */
-    .grille-case { padding: 8px 0 8px 12px; border-left: 1px solid #fff; }
+    .grille-case { padding: 8px 0 8px 12px; border-left: 1px solid var(--surface); }
     .grille-libelle { display: none; }
     .grille-ligne + .grille-ligne > * { border-top: 1px solid var(--filet); }
     .grille-ligne + .grille-ligne > .grille-nom { border-top-color: #2a3050; }
+  }
+  /* Grand écran : la place en plus se répartit entre les colonnes, au lieu d'aller toute à l'université. */
+  @media (min-width: 1400px) {
+    .grille thead th:first-child { width: 230px; }
+    .grille th[data-colonne='poste'], .grille th[data-colonne='taille'], .grille th[data-colonne='draft'] { width: 104px; }
+    .grille th[data-colonne='pays'] { width: 118px; }
+    .grille th[data-colonne='premiere'], .grille th[data-colonne='derniere'], .grille th[data-colonne='age'] { width: 94px; }
+    .grille th[data-colonne='maillot'] { width: 72px; }
+    .grille th[data-colonne='equipes'] { width: 96px; }
   }
   @media (min-width: 1140px) and (hover: hover) {
     .grille-ligne:hover > .grille-case { background-image: linear-gradient(rgba(17, 21, 38, 0.035), rgba(17, 21, 38, 0.035)); }
@@ -96,6 +110,8 @@ const entetes = ENTETES[lang];
     .grille-case { padding: 10px 4px 11px 12px; }
     .grille-libelle { display: block; margin-bottom: 4px; }
     .grille-equipe .logo-equipe { width: 22px; height: 22px; }
+    .grille-case[data-colonne='pays'] { position: relative; }
+    .grille-valeur .drapeau { position: absolute; top: 8px; right: 10px; margin: 0; } /* en face du libellé : la fiche garde sa hauteur */
   }
   /* Tablette : le joueur à gauche, ses dix attributs sur deux rangées. */
   @media (min-width: 760px) and (max-width: 1139px) {
@@ -118,5 +134,6 @@ const entetes = ENTETES[lang];
   @media (max-width: 340px) {
     .grille-case { padding-inline: 10px 0; }
     .grille-valeur { font-size: 14px; }
+    .grille-valeur .drapeau { right: 6px; width: 20px; height: 15px; }
   }
 </style>

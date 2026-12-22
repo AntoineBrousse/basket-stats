@@ -1,6 +1,6 @@
 ---
 // Liste de cartes : toutes les pages, ou celles d'une rubrique.
-// L'analyse la plus récente prend toute la largeur, avec son image de couverture.
+// Les analyses sont côte à côte, chacune avec son image de couverture, la plus récente en premier.
 import CartePage from './CartePage.astro';
 import { PAGES, type Lang, type Rubrique } from '../site';
 interface Props { lang: Lang; rubrique?: Rubrique; niveau?: 2 | 3 }
@@ -8,16 +8,16 @@ const { lang, rubrique, niveau = 2 } = Astro.props;
 const pages = PAGES.filter((p) => !rubrique || p.rubrique === rubrique);
 const badge = new Set(pages.map((p) => p.rubrique)).size > 1; // inutile quand toutes les cartes sont de la même catégorie
 if (rubrique === 'analyses') pages.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
-const grande = (i: number) => rubrique === 'analyses' && i === 0;
+const image = rubrique === 'analyses';
 ---
 <ul class="liste">
-  {pages.map((entree, i) => (
-    <li class:list={{ grande: grande(i) }}><CartePage lang={lang} entree={entree} badge={badge} grande={grande(i)} niveau={niveau} /></li>
+  {pages.map((entree) => (
+    <li><CartePage lang={lang} entree={entree} badge={badge} image={image} niveau={niveau} /></li>
   ))}
 </ul>
 <style>
   .liste { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; margin: 22px 0 0; padding: 0; list-style: none; }
   li { min-width: 0; }
-  .grande { grid-column: 1 / -1; }
+  @media (min-width: 1440px) { .liste { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); } }
   @media (max-width: 520px) { .liste { gap: 10px; } }
 </style>

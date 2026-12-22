@@ -30,8 +30,8 @@ const choix = [
   label { position: relative; cursor: pointer; }
   input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
   span { display: flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; color: var(--encre); font: 700 14px Barlow, system-ui, sans-serif; white-space: nowrap; }
-  input:hover + span { background: var(--jaune); }
-  input:checked + span { background: var(--bleu); color: #fff; }
+  input:hover + span { background: var(--jaune); color: var(--encre-fixe); }
+  input:checked + span { background: var(--bleu-plein); color: #fff; }
   input:focus-visible + span { outline: 3px solid var(--encre); outline-offset: 2px; }
   @media (max-width: 520px) {
     fieldset, .choix { width: 100%; }

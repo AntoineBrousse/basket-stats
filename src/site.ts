@@ -1,7 +1,10 @@
 // Les réglages du site : tout se change ici.
 import type { Lang } from './format';
+import depart from './data/depart-0-4.json';
 import efg from './data/efg.json';
 import per from './data/per.json';
+import usg from './data/usg.json';
+import pace from './data/pace.json';
 import { ROUTES, type Page } from './routes';
 import saisons from './data/saisons.json';
 import ts from './data/true-shooting.json';
@@ -25,8 +28,9 @@ export const TEXTES = {
     analyses: 'Analyses',
     jeu: 'Jeux',
     langue: 'Langue',
+    nuit: 'Mode nuit',
     nomLangue: 'Français',
-    sousTitre: 'glossaire, calculateurs et analyses NBA',
+    sousTitre: 'stats NBA expliquées, quiz et jeux du jour',
     source: 'Source des statistiques :',
     independant: 'Site indépendant, sans lien avec la NBA.',
     aPropos: 'À propos',
@@ -43,8 +47,9 @@ export const TEXTES = {
     analyses: 'Analysis',
     jeu: 'Games',
     langue: 'Language',
+    nuit: 'Dark mode',
     nomLangue: 'English',
-    sousTitre: 'NBA stats glossary, calculators and analysis',
+    sousTitre: 'NBA stats explained, daily quiz and games',
     source: 'Stats source:',
     independant: 'Independent site, not affiliated with the NBA.',
     aPropos: 'About',
@@ -63,7 +68,7 @@ export interface EntreePage {
   titre: Record<Lang, string>;
   resume: Record<Lang, string>;
   moyenne?: { valeur: number; saison: string; pourcentage?: boolean }; // glossaire : la moyenne NBA de la stat
-  date?: string; // analyses : la plus récente passe en premier, en grand
+  date?: string; // analyses : la plus récente passe en premier
   couverture?: string; // analyses : public/couvertures/<couverture>-<lang>.png
 }
 
@@ -72,7 +77,7 @@ export const PAGES: EntreePage[] = [
   {
     page: 'jeu',
     rubrique: 'jeu',
-    titre: { fr: 'Le Profil, le jeu quotidien', en: 'The Stat Sheet, the daily game' },
+    titre: { fr: 'Le Profil, le quiz NBA du jour', en: 'The Stat Sheet, the daily NBA quiz' },
     resume: {
       fr: 'Un joueur et une saison cachés, six indices statistiques. Moins tu en ouvres, mieux c’est.',
       en: 'A hidden player and season, six stat clues. The fewer you open, the better.',
@@ -81,7 +86,7 @@ export const PAGES: EntreePage[] = [
   {
     page: 'portrait',
     rubrique: 'jeu',
-    titre: { fr: 'Le Portrait, la grille quotidienne', en: 'The Portrait, the daily grid' },
+    titre: { fr: 'Le Portrait, devine le joueur NBA', en: 'The Portrait, guess the NBA player' },
     resume: {
       fr: 'Un joueur NBA caché, une grille d’attributs colorée. Propose des noms et trouve-le.',
       en: 'A hidden NBA player and a colored attribute grid. Guess names and find him.',
@@ -127,6 +132,26 @@ export const PAGES: EntreePage[] = [
     moyenne: { valeur: per.reperes.moyenne, saison: per.saison },
   },
   {
+    page: 'usage-rate',
+    rubrique: 'glossaire',
+    titre: { fr: 'Usage Rate (USG%)', en: 'Usage Rate (USG%)' },
+    resume: {
+      fr: 'La part des attaques de son équipe qu’un joueur termine lui-même, par un tir, des lancers francs ou une perte de balle.',
+      en: 'The share of his team’s possessions a player finishes himself, with a shot, free throws or a turnover.',
+    },
+    moyenne: { valeur: usg.reperes.moyenne, saison: usg.saison, pourcentage: true },
+  },
+  {
+    page: 'pace',
+    rubrique: 'glossaire',
+    titre: { fr: 'Pace', en: 'Pace' },
+    resume: {
+      fr: 'Le nombre d’attaques qu’une équipe joue en 48 minutes, la durée d’un match.',
+      en: 'The number of possessions a team plays per 48 minutes, the length of a game.',
+    },
+    moyenne: { valeur: pace.reperes.moyenne, saison: pace.saison },
+  },
+  {
     page: 'mi-distance',
     rubrique: 'analyses',
     titre: { fr: 'Pourquoi le tir à mi-distance a presque disparu de la NBA', en: 'Why the Midrange Shot Has Nearly Vanished from the NBA' },
@@ -136,6 +161,17 @@ export const PAGES: EntreePage[] = [
     },
     date: '2026-12-18',
     couverture: 'mi-distance',
+  },
+  {
+    page: 'depart-0-4',
+    rubrique: 'analyses',
+    titre: { fr: 'Commencer la saison à 0-4, c’est foutu\u00a0?', en: 'Is an 0-4 Start a Death Sentence in the NBA?' },
+    resume: {
+      fr: `${depart.departs} équipes ont perdu leurs quatre premiers matchs. Voici combien sont quand même allées en playoffs.`,
+      en: `${depart.departs} teams lost their first four games. Here’s how many still made the playoffs.`,
+    },
+    date: '2026-12-22',
+    couverture: 'depart-0-4',
   },
 ];
 
@@ -148,9 +184,15 @@ export const CATEGORIES: Record<Lang, Record<Rubrique, string>> = {
 // Bloc « Continuer » : un jeu, une stat et une analyse, jamais la page ouverte.
 // Sans précision ici, on prend la première page de chaque rubrique dans PAGES.
 const SUITES: Partial<Record<Page, Page[]>> = {
-  'mi-distance': ['jeu', 'efg', 'true-shooting'],
+  'mi-distance': ['jeu', 'efg', 'depart-0-4'],
+  'depart-0-4': ['jeu', 'pace', 'mi-distance'],
   portrait: ['jeu', 'taille', 'mi-distance'],
   taille: ['portrait', 'efg', 'mi-distance'],
+  per: ['jeu', 'usage-rate', 'mi-distance'],
+  'usage-rate': ['portrait', 'per', 'mi-distance'],
+  pace: ['portrait', 'usage-rate', 'mi-distance'],
+  glossaire: ['jeu', 'taille', 'mi-distance'],
+  analyses: ['portrait', 'taille', 'true-shooting'],
 };
 export const suite = (page?: Page): EntreePage[] => {
   const rubriqueEntiere = page === 'glossaire' || page === 'analyses' ? page : undefined;

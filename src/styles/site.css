@@ -1,7 +1,15 @@
 :root { --encre: #101426; --gris: #4A5170; --bleu: #2340E0; --jaune: #FFD60A; --fond: #EEF1F8; --trait: #C6CCE0;
-  --titre: 'Barlow Condensed', 'Arial Narrow', sans-serif; }
+  --surface: #fff; --relief: #f6f7fb; --quadrillage: #D5DAEA;
+  /* Ne changent pas la nuit : texte sur fond jaune ou blanc, et aplats bleus qui portent du texte blanc. */
+  --encre-fixe: #101426; --bleu-plein: #2340E0; --bouton-survol: #101426;
+  --titre: 'Barlow Condensed', 'Barlow Condensed secours', 'Barlow Condensed secours Android', 'Arial Narrow', sans-serif; }
+/* Mode nuit : Page.astro pose data-theme sur <html>, d'après le bouton ou le réglage de l'appareil.
+   Un bloc toujours bleu (calculateurs, bandeau) remet --encre à --encre-fixe. */
+[data-theme='dark'] { color-scheme: dark; --encre: #EDF0F9; --gris: #A9B1CC; --bleu: #97A8FF; --fond: #0D1120; --trait: #333C5E;
+  --surface: #181D31; --relief: #20263D; --quadrillage: #2A3150; --bouton-survol: #3D57EE; }
+[data-theme='dark'] :is(.plateau, .recherche) input::placeholder { color: var(--gris); opacity: 1; }
 * { box-sizing: border-box; }
-body { margin: 0; font: 17px/1.5 Barlow, system-ui, sans-serif; color: var(--encre); background: var(--fond); }
+body { margin: 0; font: 17px/1.5 Barlow, 'Barlow secours', 'Barlow secours Android', system-ui, sans-serif; color: var(--encre); background: var(--fond); }
 a { color: var(--bleu); } a:hover { color: var(--encre); }
 :focus-visible { outline: 3px solid var(--jaune); outline-offset: 2px; box-shadow: 0 0 0 2px var(--encre); }
 h1, h2, h3 { font-family: var(--titre); line-height: 1.1; margin: 0; text-wrap: balance; }
@@ -9,34 +17,56 @@ h1 { font-weight: 800; font-size: clamp(42px, 6vw, 70px); line-height: 1; max-wi
 h2 { font-weight: 700; font-size: clamp(26px, 3vw, 34px); margin: 48px 0 12px; }
 p { margin: 0 0 16px; max-width: 720px; }
 svg, img { max-width: 100%; }
-.large { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+.large { max-width: 1448px; margin: 0 auto; padding: 0 24px; }
 main.large { padding-top: 40px; padding-bottom: 24px; }
 .chapo { font-size: 21px; line-height: 1.45; margin: 16px 0 0; }
 .chapo + p { margin-top: 16px; }
 .note { font-size: 15px; color: var(--gris); }
 .insecable { white-space: nowrap; }
-.saut { position: absolute; left: -999px; } .saut:focus { left: 24px; top: 8px; background: #fff; padding: 8px; }
-header.site { background: #fff; border-bottom: 1px solid rgba(198, 204, 224, 0.72); }
-header.site .large { min-height: 68px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; padding: 10px 24px; }
-.marque { font: 800 28px var(--titre); color: var(--encre); text-decoration: none; margin-right: auto; letter-spacing: -0.02em; }
+.saut { position: absolute; left: -999px; } .saut:focus { left: 24px; top: 8px; background: var(--surface); padding: 8px; }
+header.site { background: var(--surface); border-bottom: 1px solid rgba(198, 204, 224, 0.72); }
+[data-theme='dark'] header.site { border-color: var(--trait); }
+header.site .large { min-height: 68px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 20px; padding: 0 24px; }
+.marque { font: 800 32px/1 var(--titre); color: var(--encre); text-decoration: none; margin-right: auto; letter-spacing: -0.02em; white-space: nowrap; }
+.marque img { width: 36px; height: 36px; margin-right: 9px; vertical-align: -7px; }
+.marque span { display: inline-block; padding: 1px 7px 4px; background: var(--jaune); color: var(--encre-fixe); }
 nav { display: flex; margin-left: -12px; }
 nav a { position: relative; min-height: 44px; display: flex; align-items: center; padding: 0 12px; font-weight: 600; color: var(--encre); text-decoration: none; border-bottom: 3px solid transparent; transition: color 140ms ease, border-color 140ms ease; }
 nav a::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 3px; height: 2px; border-radius: 999px; background: var(--bleu); transform: scaleX(0); transition: transform 140ms ease; }
 nav a[aria-current] { color: var(--bleu); }
 nav a[aria-current]::after, nav a:hover::after { transform: scaleX(1); }
 nav a:hover { color: var(--bleu); }
-.langues { margin-left: 0; align-items: center; gap: 2px; font-weight: 600; color: var(--gris); }
-.langues a, .langues .active { min-height: 44px; min-width: 36px; display: flex; align-items: center; justify-content: center; padding: 0 6px; }
-.langues a { border-bottom-color: transparent; color: var(--bleu); }
+/* Rubriques : la barre de la page active est posée sur le bord bas de l'en-tête. */
+.rubriques { align-self: stretch; margin-left: 0; }
+.rubriques a { padding: 0 14px; border-bottom: 0; font: 700 21px/1 var(--titre); letter-spacing: 0.01em; }
+.rubriques a::after { left: 0; right: 0; bottom: -1px; height: 5px; border-radius: 0; }
+.langues { position: relative; margin: 0; padding-left: 14px; align-items: center; font-size: 15px; font-weight: 600; color: var(--gris); }
+.langues::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 1px; background: var(--trait); }
+.langues a, .langues .active { min-height: 44px; min-width: 32px; display: flex; align-items: center; justify-content: center; padding: 0 6px; }
+.langues a { border-bottom: 0; color: var(--gris); }
+.langues a:hover { color: var(--bleu); }
 .langues a::after { display: none; }
-.langues .active { color: var(--encre); font-weight: 700; }
+/* Langue en cours : bloc plein, pour ne pas la confondre avec celle qu'on peut choisir. */
+.langues .active { min-height: 28px; margin: 0 4px; background: var(--encre); color: var(--surface); font-weight: 700; }
+.langues > .active:last-child { margin-right: 0; }
+/* Jour ou nuit : l'icône montre le mode que le bouton va mettre. Sans script, il n'apparaît pas. */
+.theme { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 -11px 0 -12px; padding: 0; border: 0; background: none; color: var(--gris); cursor: pointer; }
+.theme:hover { color: var(--bleu); }
+.theme svg { grid-area: 1 / 1; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html:not([data-theme]) .theme, [data-theme='light'] .soleil, [data-theme='dark'] .lune { display: none; }
 @media (max-width: 600px) {
-  header.site .large { min-height: 64px; gap: 2px 8px; padding: 8px 16px; }
-  .marque { font-size: 26px; }
-  .langues { order: 2; }
-  .rubriques { order: 3; flex-basis: 100%; margin: 0 -8px; }
-  .rubriques a { min-height: 40px; padding-inline: 8px; }
-  .rubriques a::after { left: 8px; right: 8px; }
+  header.site .large { gap: 0 8px; padding: 8px 24px 0; }
+  .marque { font-size: 29px; }
+  .langues, .theme { order: 2; }
+  .langues::before { display: none; }
+  .rubriques { order: 3; flex-basis: 100%; margin: 0 -12px; }
+  .rubriques a { min-height: 46px; padding-inline: 12px; }
+  .rubriques a::after { left: 12px; right: 12px; }
+}
+@media (max-width: 350px) {
+  header.site .large { column-gap: 4px; }
+  .marque { font-size: 24px; }
+  .marque img { width: 28px; height: 28px; margin-right: 6px; vertical-align: -6px; }
 }
 footer { padding: 24px 0 40px; font-size: 14px; color: var(--gris); }
 footer a { color: inherit; }
@@ -44,22 +74,10 @@ footer a { color: inherit; }
 .deux > * { flex: 1 1 320px; min-width: 0; }
 .deux h2 { margin-top: 32px; font-size: 28px; }
 h1.accueil { max-width: 760px; font-size: clamp(38px, 5vw, 58px); letter-spacing: -0.025em; }
-.accueil-intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 0.62fr);
-  align-items: end;
-  gap: 28px 48px;
-  margin: 0;
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--trait);
-}
-.accueil-intro .chapo { justify-self: end; max-width: 420px; margin: 0 0 4px; font-size: 18px; }
 .accueil-partie { margin: 28px 0 36px; }
 .accueil-partie h2 { margin: 0; }
 @media (max-width: 760px) {
-  .accueil-intro { grid-template-columns: 1fr; gap: 14px; padding-bottom: 18px; }
   .accueil-partie { margin: 22px 0 28px; }
-  .accueil-intro .chapo { justify-self: start; max-width: 600px; }
   h1.accueil { font-size: clamp(36px, 10vw, 48px); }
 }
 .cartes { margin: 32px 0 12px; gap: 32px; }
@@ -69,9 +87,19 @@ h1.accueil { max-width: 760px; font-size: clamp(38px, 5vw, 58px); letter-spacing
 .fiche section { margin-top: 24px; }
 .fiche h2 { font-size: 28px; margin-top: 32px; }
 @media (min-width: 820px) { .fiche { grid-template: auto 1fr / 1fr 1fr; } .fiche section { grid-area: 1 / 2 / 3 / 3; margin-top: 0; } .haut, .suite { grid-column: 1; } }
-.formule { background: #fff; border-radius: 6px; padding: 16px 20px; font-weight: 600; }
+.formule { background: var(--surface); border-radius: 6px; padding: 16px 20px; font-weight: 600; }
+/* Formule longue (FormulePER, FormulePace) : une carte par étape, son équation est écrite par Equation.astro. */
+.etapes { display: grid; gap: 16px; margin: 12px 0 20px; }
+.etape { min-width: 0; padding: 22px 24px; border: 1px solid var(--trait); border-radius: 10px; background: var(--surface); }
+.etape h3 { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; font-size: 24px; }
+.etape .numero { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--bleu-plein); color: #fff; font-size: 18px; line-height: 1; }
+.etape p { margin: 14px 0 0; }
+/* Même gouttière que la fiche : la seconde colonne tombe sous la colonne de droite du haut de la page. */
+.etape .explications { display: grid; gap: 0 56px; }
+@media (min-width: 820px) { .etape .explications { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .etape { padding: 18px 16px; } }
 .duel { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0 20px; max-width: 720px; }
-.duel > div { background: #fff; border: 1px solid var(--trait); border-radius: 8px; padding: 16px 18px; }
+.duel > div { background: var(--surface); border: 1px solid var(--trait); border-radius: 8px; padding: 16px 18px; }
 .duel h3 { font-size: 22px; margin: 0 0 6px; }
 .duel p { margin: 0; font-size: 15px; color: var(--gris); }
 .duel strong { color: var(--bleu); font-weight: 700; }
@@ -79,7 +107,33 @@ h1.accueil { max-width: 760px; font-size: clamp(38px, 5vw, 58px); letter-spacing
 @media (max-width: 520px) { .duel { grid-template-columns: 1fr; } }
 .liens-fiche { max-width: 720px; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--trait); }
 .liens-fiche p { margin-bottom: 8px; }
-/* Articles : image de couverture en tête, méthode en liste. */
-.couverture { display: block; width: 100%; height: auto; border-radius: 10px; margin: 0 0 28px; }
+/* Sous une fiche en deux colonnes : la source à gauche, la signature à droite. */
+main > .liens-fiche { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 56px; max-width: none; }
+main > .liens-fiche .signature { margin: 0; }
+/* Articles : le titre et l'intro sur toute la largeur, puis, sur grand écran, des rangées sans vide :
+   .rang met le texte à gauche et son visuel à droite (un tableau .etire s'allonge jusqu'en bas du texte),
+   .colonnes répartit des parties sans visuel sur deux colonnes de même hauteur.
+   Sur téléphone, tout s'empile dans l'ordre de la page. */
+article > :is(h1, .chapo) { max-width: none; }
+.rang > * { min-width: 0; }
+@media (min-width: 960px) {
+  .rang { display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; }
+  .rang + .rang { margin-top: 16px; }
+  .rang > :last-child > :first-child:not(h2) { margin-top: 48px; }
+  .rang > :has(> .etire) { display: flex; flex-direction: column; }
+  .etire { flex: 1; display: flex; flex-direction: column; }
+  .etire table { flex: 1; }
+  .colonnes { columns: 2; column-gap: 56px; margin-top: 64px; }
+  .colonnes > * { break-inside: avoid; } /* un titre et son premier paragraphe, dans un <div>, restent ensemble */
+  .colonnes > :first-child h2 { margin-top: 0; }
+  article > .methode { max-width: none; columns: 2; column-gap: 56px; }
+  article > .methode li { break-inside: avoid; }
+}
+/* Colonnes larges : un texte un peu plus grand, plus lisible, qui suit la hauteur des graphiques. */
+@media (min-width: 1440px) { .colonnes p, .rang > div > p:not(.note) { font-size: 18px; line-height: 1.6; } }
+/* Méthode d'un article, en liste. */
 .methode { max-width: 720px; padding-left: 20px; margin: 0 0 16px; }
 .methode li { margin-bottom: 8px; }
+/* Drapeau d'un pays, avant son nom (src/drapeaux.ts). Le filet détache les drapeaux blancs du fond clair, et les foncés la nuit. */
+.drapeau { width: 24px; height: 18px; margin-right: 8px; border-radius: 3px; vertical-align: -3px; outline: 1px solid rgba(16, 20, 38, 0.16); outline-offset: -1px; }
+[data-theme='dark'] .drapeau { outline-color: rgba(255, 255, 255, 0.2); }

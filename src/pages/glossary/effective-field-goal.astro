@@ -49,7 +49,11 @@ const description = `eFG% is shooting percentage where a made three counts as on
       <p><strong>Why {n(0.5, 1)}?</strong> A three is worth half again as much as a two. So every make counts as 1, and every made three adds another {n(0.5, 1)}.</p>
       <p><strong>An example.</strong> A player goes {n(c.reussis)}-for-{n(c.tentes)} with {n(c.trois)} threes. That’s worth {n(c.reussis + 0.5 * c.trois)} makes on {n(c.tentes)} shots: {p(effectiveFG(c.reussis, c.trois, c.tentes)!, 0)}. Check it against the points: he scored {n(points)}, or {n(points / c.tentes, 1)} per shot.</p>
       <p><strong>Can it go over {p(100, 0)}?</strong> Yes. On {date('en', x.date, true)}, {x.joueur} went {n(x.reussis)}-for-{n(x.tentes)} with {n(x.trois)} threes: {p(effectiveFG(x.reussis, x.trois, x.tentes)!, 0)}.</p>
+    </div>
+  </div>
 
+  <div class="fiche">
+    <div>
       <h2>Same shooting percentage, almost nine points apart</h2>
       <p>In {donnees.saison}, {curry.joueur} and {flagg.joueur} made the same share of their shots. eFG% pulls them far apart.</p>
       <div class="duel">
@@ -62,18 +66,19 @@ const description = `eFG% is shooting percentage where a made three counts as on
         ))}
       </div>
       <p>Half of Curry’s makes are threes. For Flagg, it’s one in eight. So at the same FG%, Curry scores a lot more per shot.</p>
-
+    </div>
+    <div>
       <h2>What eFG% doesn’t tell you</h2>
       <p>It doesn’t tell you who the best shooter is. Among players with at least {n(donnees.seuil.tirs_tentes)} FGA, Rudy Gobert ranks {n(g.rang_gobert)}nd and Stephen Curry {n(g.rang_curry)}th. Gobert takes almost nine out of ten shots at the rim, where the league makes two out of three.</p>
       <p>It doesn’t see shot difficulty, either. A wide-open three and a three with a hand in your face count the same.</p>
 
       <h2>Next time you watch</h2>
       <p>At halftime, the broadcast shows each team’s shooting percentage. Check the made threes too. A team at {n(m.reussis)}-for-{n(m.tentes)} with {n(m.trois)} threes is shooting {p(fieldGoalPct(m.reussis, m.tentes)!, 0)}, but its eFG% is {p(effectiveFG(m.reussis, m.trois, m.tentes)!, 0)}: better than the NBA average.</p>
-
-      <div class="liens-fiche">
-        <p class="note">Source: NBA.com, {donnees.saison} regular season.</p>
-        <Signature lang="en" page="efg" />
-      </div>
     </div>
+  </div>
+
+  <div class="liens-fiche">
+    <p class="note">Source: NBA.com, {donnees.saison} regular season.</p>
+    <Signature lang="en" page="efg" />
   </div>
 </Page>

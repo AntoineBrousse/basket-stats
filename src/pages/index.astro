@@ -1,16 +1,14 @@
 ---
 import Page from '../layouts/Page.astro';
 import Liste from '../components/Liste.astro';
+import HeroAccueil from '../components/HeroAccueil.astro';
 import BandeauAccueil from '../components/BandeauAccueil.astro';
 import { NOM } from '../site';
 import saisons from '../data/saisons.json';
 ---
-<Page lang="en" page="accueil" titre={NOM} description={`Understand the NBA through the numbers: advanced stats explained simply, calculators and analysis built on ${saisons.length} seasons of shot data.`}
-  donnees={{ '@type': 'WebSite', name: NOM }}>
-  <section class="accueil-intro" aria-labelledby="accueil-titre">
-    <h1 class="accueil" id="accueil-titre">The NBA, explained by the numbers</h1>
-    <p class="chapo">Advanced stats in plain English, calculators for your own games and analysis built on real NBA data.</p>
-  </section>
+<Page lang="en" page="accueil" titre={NOM} description={`Understand the NBA through the numbers: two daily games, advanced stats explained simply and analysis built on ${saisons.length} seasons of shot data.`}
+  donnees={{ '@type': 'WebSite', name: NOM, alternateName: Astro.site?.hostname }}>
+  <HeroAccueil lang="en" />
   <section class="accueil-partie" aria-labelledby="accueil-jeux">
     <h2 id="accueil-jeux">Today’s two games</h2>
     <Liste lang="en" rubrique="jeu" niveau={3} />

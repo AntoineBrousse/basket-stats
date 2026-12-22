@@ -1,0 +1,79 @@
+---
+// Une équation avec des mots, plus grande que le texte autour. La ligne ne se coupe que devant un signe, et une fraction
+// garde son « × ». Sur téléphone, une somme se pose comme à l'école : un terme par ligne, les signes à gauche.
+interface Terme {
+  signe?: '+' | '−'; // absent pour le premier terme
+  texte?: string; // « 0,4 × lancers francs tentés »
+  fraction?: [haut: string, bas: string]; // multiplie le texte, s'il y en a un
+}
+interface Props {
+  nom: string; // ce que l'équation calcule
+  termes: Terme[];
+}
+const { nom, termes } = Astro.props;
+// Chaque « + … » ou « − … » reste d'un bloc, et un signe est suivi d'une espace insécable : on coupe devant lui.
+const signes = (t: string) =>
+  t.split(/ (?=[+−] )/).map((bloc) => `<span class="bloc">${bloc.replace(/(^| )([+−×÷]) /g, '$1<span class="op">$2</span>\u00a0')}</span>`).join(' ');
+const phrase = termes.map((t) => [t.signe, t.texte, t.texte && t.fraction && '×', t.fraction && `(${t.fraction[0]}) ÷ (${t.fraction[1]})`].filter(Boolean).join(' '));
+const court = (t: Terme) => t.fraction && t.texte && !t.texte.includes(' '); // « 48 × » reste devant sa fraction
+---
+<div class="cadre">
+  <div class:list={['equation', { somme: termes.length > 1 }]} role="math" aria-label={`${nom} = ${phrase.join(' ')}`}>
+    <strong>{nom}&nbsp;=</strong>
+    <span class="termes">
+      {termes.map((t) => (
+        <span class:list={['terme', { ligne: t.fraction }]}>
+          {t.signe && <span class="op signe">{t.signe}</span>}
+          {t.texte && !court(t) && <span set:html={signes(t.texte)} />}
+          {t.fraction && (
+            <span class="fraction">
+              {t.texte && <span class="devant">{court(t) && <>{t.texte}&nbsp;</>}<span class="op">×</span></span>}
+              <span class="lu">(</span>
+              <span class="haut" set:html={signes(t.fraction[0])} />
+              <span class="lu">) ÷ (</span>
+              <span class="bas" set:html={signes(t.fraction[1])} />
+              <span class="lu">)</span>
+            </span>
+          )}
+        </span>
+      ))}
+    </span>
+  </div>
+</div>
+<style>
+  .cadre { container-type: inline-size; } /* la taille du texte suit la largeur de la carte, pas celle de l'écran */
+  .equation { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 0.5em; padding: 18px 20px; border-radius: 8px; background: #EEF1FD; font-size: clamp(17px, 4.6cqi, 18.5px); font-weight: 600; line-height: 1.3; }
+  :global([data-theme='dark']) .equation { background: var(--relief); }
+  strong { flex: none; color: var(--bleu); font: 700 1.4em/1 var(--titre); }
+  .termes { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 0.5em; min-width: 0; }
+  .terme { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 0.35em; min-width: 0; }
+  .equation :global(.bloc) { display: inline-block; }
+  .equation :global(.op) { margin: 0 0.06em; color: var(--bleu); font-size: 1.3em; font-weight: 700; line-height: 1; vertical-align: -0.07em; }
+  /* « 48 × » est centré sur la barre, même quand le haut ou le bas de la fraction passe sur deux lignes. */
+  .fraction { position: relative; flex: 1 1 24em; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.35em; max-width: max-content; text-align: center; line-height: 1.25; }
+  .devant { grid-area: 1 / 1; align-self: end; line-height: 1; transform: translateY(50%); }
+  .haut { grid-area: 1 / 2; align-self: end; padding: 0 0.35em 0.2em; border-bottom: 2px solid; }
+  .bas { grid-area: 2 / 2; padding: 0.2em 0.35em 0; }
+  .lu { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* pour Google, les IA et le copier-coller */
+  /* Une somme tient sur une ligne dès que la carte est assez large. Sinon, le terme avec une fraction passe dessous, aligné après le « = ». */
+  .somme { flex-wrap: nowrap; align-items: baseline; }
+  .somme .ligne { flex-basis: 100%; }
+  @container (min-width: 900px) { .equation { font-size: 22px; } }
+  /* Réglé sur la somme du pace : 65 fois la taille du texte en français, 71 en anglais. */
+  @container (min-width: 1130px) {
+    .somme:lang(fr) { font-size: clamp(17px, 1.48cqi, 20px); }
+    .somme:lang(fr) .ligne { flex-basis: auto; }
+  }
+  @container (min-width: 1250px) {
+    .somme:lang(en) { font-size: clamp(17px, 1.34cqi, 18px); }
+    .somme:lang(en) .ligne { flex-basis: auto; }
+  }
+  @container (max-width: 760px) {
+    .equation { padding: 14px; }
+    .haut, .bas { padding-inline: 0.1em; }
+    .somme, .somme .termes { flex-direction: column; align-items: start; }
+    .somme .ligne { flex-basis: auto; }
+    .somme .terme { position: relative; padding-left: 26px; }
+    .somme .signe { position: absolute; left: 0; top: 0; margin: 0; }
+  }
+</style>
