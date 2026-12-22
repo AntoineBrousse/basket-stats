@@ -38,6 +38,8 @@ const SIGNATURES_IA: readonly [string, RegExp][] = [
   ['ChatGPT-User', /chatgpt-user/i],
   ['GPTBot', /gptbot/i],
   ['ClaudeBot', /claudebot/i],
+  ['Claude-User', /claude-user/i],
+  ['Claude-SearchBot', /claude-searchbot/i],
   ['Claude-Web', /claude-web/i],
   ['anthropic-ai', /anthropic-ai/i],
   ['Perplexity-User', /perplexity-user/i],
@@ -47,6 +49,7 @@ const SIGNATURES_IA: readonly [string, RegExp][] = [
   ['MistralAI-User', /mistralai-user/i],
   ['Meta-ExternalAgent', /meta-externalagent/i],
   ['Meta-ExternalFetcher', /meta-externalfetcher/i],
+  ['Meta-WebIndexer', /meta-webindexer/i],
   ['Applebot-Extended', /applebot-extended/i],
   ['Bytespider', /bytespider/i],
   ['CCBot', /ccbot/i],
@@ -105,7 +108,9 @@ export function classerUserAgent(ua: string | null): Classification {
   for (const [nom, motif] of SIGNATURES_AUTRES_ROBOTS) {
     if (motif.test(ua)) return { categorie: 'autre_robot', robot: nom };
   }
-  if (/\b(?:bot|crawler|spider|scraper|headless)\b/i.test(ua)) {
+  // « AhrefsBot », « HeadlessChrome », « GoogleOther » : le mot est souvent collé au nom.
+  // Les téléphones Cubot ne sont pas des robots.
+  if (/(?<!cu)bot\b|crawler|spider|scraper|headless|googleother|google-inspectiontool/i.test(ua)) {
     return { categorie: 'autre_robot', robot: null };
   }
   if (/mozilla\//i.test(ua)) {

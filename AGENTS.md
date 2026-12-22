@@ -71,6 +71,8 @@ donnees/                pipeline de la base NBA (projet uv, Python ≥ 3.12, duc
   hebdo/                maj.sh (mise à jour du lundi) et installer.sh (son timer systemd, sur le PC)
   DICTIONNAIRE.md       tables, colonnes, conventions et pièges (fait foi)
   exemples.sql          questions d'exemple en SQL
+journal/                Worker Cloudflare : une ligne par requête dans une base D1, sans donnée personnelle.
+                        Se déploie à part (npx wrangler deploy), pas avec le site ; voir journal/README.md
 BASE_NBA.md             cahier des charges de la base, décisions, tests attendus
 ```
 
