@@ -54,10 +54,11 @@ h1.accueil { max-width: 760px; font-size: clamp(38px, 5vw, 58px); letter-spacing
   border-bottom: 1px solid var(--trait);
 }
 .accueil-intro .chapo { justify-self: end; max-width: 420px; margin: 0 0 4px; font-size: 18px; }
-.accueil-intro + .liste { margin-top: 18px; }
+.accueil-partie { margin: 28px 0 36px; }
+.accueil-partie h2 { margin: 0; }
 @media (max-width: 760px) {
   .accueil-intro { grid-template-columns: 1fr; gap: 14px; padding-bottom: 18px; }
-  .accueil-intro + .liste { margin-top: 16px; }
+  .accueil-partie { margin: 22px 0 28px; }
   .accueil-intro .chapo { justify-self: start; max-width: 600px; }
   h1.accueil { font-size: clamp(36px, 10vw, 48px); }
 }

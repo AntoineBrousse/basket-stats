@@ -75,7 +75,6 @@ const ici = (p: Page) => (Astro.url.pathname.startsWith(adresse(p, lang)) ? 'pag
         </>)}
       </nav>
     </div></header>
-    <slot name="bandeau" />
     <main id="contenu" class="large">
       <slot />
       {entrees.length > 0 && <Continuer lang={lang} entrees={entrees} />}
