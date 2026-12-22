@@ -13,6 +13,7 @@ export type JoueurPortrait = [
 export interface DonneesPortrait {
   source: string;
   date_debut: string;
+  programme: number[]; // identifiant du joueur de chaque jour, à partir de date_debut
   joueurs: JoueurPortrait[];
 }
 
@@ -232,7 +233,7 @@ export const TEXTES = {
       'Tu peux proposer autant de joueurs que tu veux. Tu gagnes en trouvant le joueur caché.',
       'Un nouveau portrait chaque jour à minuit, heure de Paris. Le même pour tout le monde, en français comme en anglais.',
     ],
-    note: 'Les attributs viennent de la base NBA locale d’Extra Pass : poste, taille, pays, université, draft, première et dernière saisons du joueur en saison régulière. L’âge est celui au 1er février de sa dernière saison.',
+    note: 'Le défi du jour ne retient que des joueurs connus ; l’entraînement pioche parmi tous. Les attributs viennent de la base NBA locale d’Extra Pass : poste, taille, pays, université, draft, première et dernière saisons du joueur en saison régulière. L’âge est celui au 1er février de sa dernière saison.',
     autreJeuTitre: 'Autre jeu',
     autreJeu: 'Le Profil : un joueur et une saison cachés, six indices statistiques',
     liensTitre: 'Pour aller plus loin',
@@ -252,6 +253,12 @@ export const TEXTES = {
     scoreRevele: (n: number) =>
       n === 0 ? 'Solution affichée.' : `Solution affichée après ${n} essai${n > 1 ? 's' : ''}.`,
     voirSolution: 'Voir la solution',
+    confirmerSolution: 'Vraiment voir la solution ?',
+    entrainement: 'Entraînement illimité',
+    entrainementTitre: 'Entraînement',
+    entrainementSuivant: 'Joueur suivant',
+    entrainementInfo: 'Mode entraînement : aucun résultat n’est ajouté aux défis quotidiens.',
+    defiDuJour: 'Revenir au défi du jour',
     partager: 'Partager mon résultat',
     copie: 'Copié !',
     reviens: 'Nouveau portrait demain.',
@@ -259,8 +266,8 @@ export const TEXTES = {
       fin === 'gagne'
         ? `trouvé en ${n} essai${n === 1 ? '' : 's'}`
         : `solution affichée${n > 0 ? ` · ${n} essai${n === 1 ? '' : 's'}` : ''}`,
-    partage: (numero: number, grille: string, resume: string, url: string) =>
-      [`Extra Pass · Le Portrait n° ${numero}`, grille, resume, url].filter(Boolean).join('\n'),
+    partage: (numero: number | null, grille: string, resume: string, url: string) =>
+      [`Extra Pass · ${numero === null ? 'Entraînement — Le Portrait' : `Le Portrait n° ${numero}`}`, grille, resume, url].filter(Boolean).join('\n'),
     ariaListe: 'Suggestions de joueurs',
     ariaEtat: 'Résultat de la proposition',
     ariaGrille: 'Grille des propositions',
@@ -279,7 +286,7 @@ export const TEXTES = {
       'You can guess as many players as you want. Find the hidden player to win.',
       'A new portrait every day at midnight, Paris time. The same for everyone, in English and in French.',
     ],
-    note: 'Attributes come from Extra Pass’s local NBA database: position, height, country, college, draft, and the player’s first and last regular seasons. Age is as of February 1 of the last season.',
+    note: 'The daily challenge sticks to well-known players; practice draws from everyone. Attributes come from Extra Pass’s local NBA database: position, height, country, college, draft, and the player’s first and last regular seasons. Age is as of February 1 of the last season.',
     autreJeuTitre: 'Another game',
     autreJeu: 'The Stat Sheet: a hidden player and season, six stat clues',
     liensTitre: 'Go deeper',
@@ -299,6 +306,12 @@ export const TEXTES = {
     scoreRevele: (n: number) =>
       n === 0 ? 'Answer revealed.' : `Answer revealed after ${n} guess${n === 1 ? '' : 'es'}.`,
     voirSolution: 'Show the answer',
+    confirmerSolution: 'Really show the answer?',
+    entrainement: 'Unlimited practice',
+    entrainementTitre: 'Practice',
+    entrainementSuivant: 'Next player',
+    entrainementInfo: 'Practice mode: results are not added to your daily challenges.',
+    defiDuJour: 'Return to today’s challenge',
     partager: 'Share my result',
     copie: 'Copied!',
     reviens: 'New portrait tomorrow.',
@@ -306,8 +319,8 @@ export const TEXTES = {
       fin === 'gagne'
         ? `found in ${n} guess${n === 1 ? '' : 'es'}`
         : `answer revealed${n > 0 ? ` · ${n} guess${n === 1 ? '' : 'es'}` : ''}`,
-    partage: (numero: number, grille: string, resume: string, url: string) =>
-      [`Extra Pass · The Portrait #${numero}`, grille, resume, url].filter(Boolean).join('\n'),
+    partage: (numero: number | null, grille: string, resume: string, url: string) =>
+      [`Extra Pass · ${numero === null ? 'Practice — The Portrait' : `The Portrait #${numero}`}`, grille, resume, url].filter(Boolean).join('\n'),
     ariaListe: 'Player suggestions',
     ariaEtat: 'Guess result',
     ariaGrille: 'Guess grid',

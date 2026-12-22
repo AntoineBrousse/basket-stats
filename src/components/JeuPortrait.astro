@@ -14,7 +14,10 @@ const entetes = ENTETES[lang];
       <strong class="numero" id="portrait-numero">{t.titre}</strong>
       <div class="outils">
         <span class="compteur" id="portrait-compteur">{t.essais(0)}</span>
-        <button type="button" class="solution-ouvrir" id="portrait-solution">{t.voirSolution}</button>
+        <button type="button" class="aide-bouton" id="portrait-aide-bouton" aria-label={t.commentTitre} title={t.commentTitre}>?</button>
+        <button type="button" class="solution-ouvrir" id="portrait-entrainement">{t.entrainement}</button>
+        <button type="button" class="solution-ouvrir" id="portrait-quotidien" hidden>{t.defiDuJour}</button>
+        <button type="button" class="solution-ouvrir" id="portrait-solution" aria-live="polite">{t.voirSolution}</button>
       </div>
     </div>
     <div id="portrait-zone">
@@ -29,9 +32,7 @@ const entetes = ENTETES[lang];
       </form>
       <p class="statut" id="portrait-statut" role="status" aria-live="polite"></p>
     </div>
-    <p class="legende">{t.legende}</p>
     <p class="vide" id="portrait-vide">{t.vide}</p>
-    <p class="aide-defile">{t.defiler}</p>
     <div class="grille-defile" id="portrait-defile" role="region" aria-label={t.ariaGrille} tabindex="0">
       <table class="grille" id="portrait-grille">
         <thead>
@@ -44,7 +45,7 @@ const entetes = ENTETES[lang];
       </table>
     </div>
     <div class="fin" id="portrait-fin" hidden>
-      <h2 id="portrait-fin-titre"></h2>
+      <h2 id="portrait-fin-titre" tabindex="-1"></h2>
       <p id="portrait-fin-score"></p>
       <div class="fiche-joueur">
         <figure class="fiche-photo" id="portrait-photo-bloc" hidden>
@@ -57,39 +58,41 @@ const entetes = ENTETES[lang];
       <dl class="faits" id="portrait-faits"></dl>
       <div class="actions">
         <button type="button" class="btn" id="portrait-partager">{t.partager}</button>
-        <span class="note">{t.reviens}</span>
+        <button type="button" class="btn" id="portrait-entrainement-suivant" hidden>{t.entrainementSuivant}</button>
+        <span class="note" id="portrait-fin-note">{t.reviens}</span>
       </div>
     </div>
     <noscript><p class="statut">{t.noscript}</p></noscript>
   </section>
-  <aside class="cote">
+  <dialog id="portrait-aide" class="aide-boite" aria-labelledby="portrait-aide-titre">
+    <div class="aide-entete">
+      <h2 id="portrait-aide-titre">{t.commentTitre}</h2>
+      <button type="button" class="aide-fermer" id="portrait-aide-fermer" aria-label={lang === 'fr' ? 'Fermer' : 'Close'}>×</button>
+    </div>
+    <ol>{t.etapes.map((etape) => <li>{etape}</li>)}</ol>
+    <p class="legende">{t.legende}</p>
+    <p class="note">{t.note}</p>
+    <p class="aide-defile">{t.defiler}</p>
     <section>
-      <h2>{t.commentTitre}</h2>
-      <ol>{t.etapes.map((etape) => <li>{etape}</li>)}</ol>
-      <p class="note">{t.note}</p>
+      <h3>{t.autreJeuTitre}</h3>
+      <ul class="liens"><li><a href={adresse('jeu', lang)}>{t.autreJeu}</a></li></ul>
     </section>
     <section>
-      <h2>{t.autreJeuTitre}</h2>
-      <ul class="liens">
-        <li><a href={adresse('jeu', lang)}>{t.autreJeu}</a></li>
-      </ul>
-    </section>
-    <section>
-      <h2>{t.liensTitre}</h2>
+      <h3>{t.liensTitre}</h3>
       <ul class="liens">
         <li><a href={adresse('true-shooting', lang)}>{t.lienTS}</a></li>
         <li><a href={adresse('mi-distance', lang)}>{t.lienMiDistance}</a></li>
       </ul>
     </section>
-  </aside>
+  </dialog>
 </div>
 
 <script>
   import donneesBrutes from '../data/portrait.json';
-  import { jourDuJeu, normaliser, portrait } from '../profil';
+  import { ajouterLogos, confirme, jourDuJeu, normaliser, portrait, suggerer } from '../profil';
   import {
     ENTETES, TEXTES, cases, classe, ecrireEtatPortrait, fiche, grillePartage,
-    lireEtatPortrait, type DonneesPortrait, type EtatPortrait, type JoueurPortrait,
+    lireEtatPortrait, type DonneesPortrait, type EtatPortrait, type FinPortrait, type JoueurPortrait,
   } from '../portrait';
 
   const donnees = donneesBrutes as unknown as DonneesPortrait;
@@ -105,11 +108,19 @@ const entetes = ENTETES[lang];
     const numeroEl = chercher<HTMLElement>('portrait-numero');
     const compteur = chercher<HTMLElement>('portrait-compteur');
     const boutonSolution = chercher<HTMLButtonElement>('portrait-solution');
+    const boutonEntrainement = chercher<HTMLButtonElement>('portrait-entrainement');
+    const boutonQuotidien = chercher<HTMLButtonElement>('portrait-quotidien');
+    const boutonEntrainementSuivant = chercher<HTMLButtonElement>('portrait-entrainement-suivant');
+    const finNote = chercher<HTMLSpanElement>('portrait-fin-note');
+    const boutonAide = chercher<HTMLButtonElement>('portrait-aide-bouton');
+    const boiteAide = chercher<HTMLDialogElement>('portrait-aide');
+    const fermerAide = chercher<HTMLButtonElement>('portrait-aide-fermer');
     const form = chercher<HTMLFormElement>('portrait-form');
     const champ = chercher<HTMLInputElement>('portrait-champ');
     const suggestions = chercher<HTMLUListElement>('portrait-suggestions');
     const statut = chercher<HTMLParagraphElement>('portrait-statut');
     const vide = chercher<HTMLParagraphElement>('portrait-vide');
+    const defile = chercher<HTMLDivElement>('portrait-defile');
     const lignes = chercher<HTMLTableSectionElement>('portrait-lignes');
     const fin = chercher<HTMLDivElement>('portrait-fin');
     const finTitre = chercher<HTMLHeadingElement>('portrait-fin-titre');
@@ -127,15 +138,21 @@ const entetes = ENTETES[lang];
     }));
     const parCle = new Map(tousJoueurs.map((j) => [j.cle, j]));
 
-    const { numero, index } = jourDuJeu(donnees.date_debut, donnees.joueurs.length);
-    const cible = donnees.joueurs[index];
+    const { numero, index } = jourDuJeu(donnees.date_debut, donnees.programme.length);
+    const cibleQuotidienne = joueursParId.get(donnees.programme[index])!;
+    let cible = cibleQuotidienne;
     const cleStockage = `extrapass:portrait:${numero}`;
-    let etat: EtatPortrait = lireEtatPortrait(cleStockage) ?? { essais: [], fin: null };
-    etat.essais = etat.essais.filter((id, i, arr) => joueursParId.has(id) && arr.indexOf(id) === i);
-    if (etat.essais.includes(cible[0])) etat.fin = 'gagne';
-    else if (etat.fin === 'gagne') etat.fin = null;
+    const etatQuotidien: EtatPortrait = lireEtatPortrait(cleStockage) ?? { essais: [], fin: null };
+    etatQuotidien.essais = etatQuotidien.essais.filter((id, i, arr) => joueursParId.has(id) && arr.indexOf(id) === i);
+    if (etatQuotidien.essais.includes(cibleQuotidienne[0])) etatQuotidien.fin = 'gagne';
+    else if (etatQuotidien.fin === 'gagne') etatQuotidien.fin = null;
+    let etat = etatQuotidien;
+    let entrainement = false;
+    let dernierJoueurEntrainement = donnees.joueurs.indexOf(cibleQuotidienne);
 
-    const sauver = () => ecrireEtatPortrait(cleStockage, etat);
+    const sauver = () => {
+      if (!entrainement) ecrireEtatPortrait(cleStockage, etat);
+    };
 
     // La photo vient du CDN de NBA.com : si elle manque (joueur ancien), on masque le cadre.
     let photoChargee = false;
@@ -160,7 +177,21 @@ const entetes = ENTETES[lang];
         const nom = document.createElement('th');
         nom.scope = 'row';
         nom.className = 'grille-nom';
-        nom.textContent = essai[1];
+        const identite = document.createElement('div');
+        identite.className = 'grille-identite';
+        const photoEssai = document.createElement('img');
+        photoEssai.className = 'grille-photo';
+        photoEssai.width = 52;
+        photoEssai.height = 38;
+        photoEssai.loading = 'lazy';
+        photoEssai.alt = lang === 'fr' ? `Portrait de ${essai[1]}` : `Portrait of ${essai[1]}`;
+        photoEssai.src = portrait(essai[0]);
+        photoEssai.addEventListener('error', () => photoEssai.remove());
+        const nomEssai = document.createElement('span');
+        nomEssai.className = 'grille-nom-texte';
+        nomEssai.textContent = essai[1];
+        identite.append(photoEssai, nomEssai);
+        nom.append(identite);
         tr.append(nom);
         for (const c of cases(lang, cible, essai)) {
           const td = document.createElement('td');
@@ -179,24 +210,74 @@ const entetes = ENTETES[lang];
           sr.className = 'grille-sr';
           sr.textContent = c.titre ? ` ${c.titre} (${c.description})` : ` (${c.description})`;
           td.append(valeur, signe, sr);
+          if (c.colonne === 'equipes') ajouterLogos(td, essai[12], essai[9]);
           tr.append(td);
         }
         lignes.append(tr);
       }
-      vide.hidden = etat.essais.length > 0;
+      vide.hidden = etat.essais.length > 0 || etat.fin !== null;
+      defile.hidden = etat.essais.length === 0 && etat.fin !== null;
     };
 
+    const choisirJoueurEntrainement = () => {
+      if (donnees.joueurs.length < 2) return;
+      let prochain = dernierJoueurEntrainement;
+      while (prochain === dernierJoueurEntrainement) {
+        prochain = Math.floor(Math.random() * donnees.joueurs.length);
+      }
+      dernierJoueurEntrainement = prochain;
+      cible = donnees.joueurs[prochain];
+    };
+
+    const commencerEntrainement = () => {
+      entrainement = true;
+      choisirJoueurEntrainement();
+      etat = { essais: [], fin: null };
+      fermerSuggestions();
+      champ.value = '';
+      selectionId = null;
+      statut.textContent = '';
+      photoChargee = false;
+      photoBloc.hidden = true;
+      ficheJoueur.classList.remove('sans-photo');
+      afficherTout();
+      champ.focus();
+    };
+
+    boutonEntrainement.addEventListener('click', commencerEntrainement);
+    boutonEntrainementSuivant.addEventListener('click', commencerEntrainement);
+    boutonQuotidien.addEventListener('click', () => {
+      entrainement = false;
+      cible = cibleQuotidienne;
+      etat = etatQuotidien;
+      fermerSuggestions();
+      champ.value = '';
+      selectionId = null;
+      statut.textContent = '';
+      photoChargee = false;
+      photoBloc.hidden = true;
+      ficheJoueur.classList.remove('sans-photo');
+      afficherTout();
+      if (etat.fin) finTitre.focus();
+      else champ.focus();
+    });
+
     const afficherCompteurs = () => {
-      numeroEl.textContent = lang === 'fr' ? `${t.titre} n° ${numero}` : `${t.titre} #${numero}`;
+      numeroEl.textContent = entrainement
+        ? t.entrainementTitre
+        : lang === 'fr' ? `${t.titre} n° ${numero}` : `${t.titre} #${numero}`;
       compteur.textContent = t.essais(etat.essais.length);
+      boutonEntrainement.hidden = entrainement;
+      boutonQuotidien.hidden = !entrainement;
       boutonSolution.hidden = etat.fin !== null;
-      boutonSolution.disabled = etat.fin !== null;
+      boutonSolution.textContent = t.voirSolution;
       zone.hidden = etat.fin !== null;
     };
 
     const afficherFiche = () => {
       const f = fiche(lang, cible);
-      finReponse.textContent = f.equipeSaison;
+      finReponse.replaceChildren(document.createTextNode(f.equipeSaison));
+      ajouterLogos(finReponse, cible[12], cible[9]);
       faits.replaceChildren(
         ...f.faits.map(({ label, valeur }) => {
           const div = document.createElement('div');
@@ -227,12 +308,24 @@ const entetes = ENTETES[lang];
         etat.fin === 'gagne' ? t.scoreGagne(etat.essais.length) : t.scoreRevele(etat.essais.length);
       afficherFiche();
       boutonPartager.textContent = t.partager;
+      boutonEntrainementSuivant.hidden = !entrainement;
+      finNote.textContent = entrainement ? t.entrainementInfo : t.reviens;
     };
 
     const afficherTout = () => {
       afficherGrille();
       afficherCompteurs();
       afficherFin();
+    };
+
+    // La page descend jusqu'au résultat, pas jusqu'au bouton de partage qui est plus bas.
+    const terminer = (resultat: FinPortrait) => {
+      etat.fin = resultat;
+      statut.textContent = '';
+      sauver();
+      afficherTout();
+      fin.scrollIntoView({ block: 'start' });
+      finTitre.focus({ preventScroll: true });
     };
 
     // --- Recherche et propositions ---
@@ -270,15 +363,8 @@ const entetes = ENTETES[lang];
     };
 
     const ouvrirSuggestions = () => {
-      const q = normaliser(champ.value);
       selectionId = null;
-      if (!q) {
-        fermerSuggestions();
-        return;
-      }
-      const debut = tousJoueurs.filter((j) => j.cle.startsWith(q));
-      const dedans = tousJoueurs.filter((j) => !j.cle.startsWith(q) && j.cle.includes(q));
-      const resultats = [...debut, ...dedans].slice(0, 7);
+      const resultats = suggerer(tousJoueurs, champ.value);
       if (resultats.length === 0) {
         fermerSuggestions();
         return;
@@ -291,12 +377,27 @@ const entetes = ENTETES[lang];
         li.id = `portrait-option-${i}`;
         li.setAttribute('role', 'option');
         li.setAttribute('aria-selected', 'false');
+        const joueurSuggestion = joueursParId.get(entree.id);
+        const contenuNom = document.createElement('span');
+        contenuNom.className = 'suggestion-joueur';
+        if (joueurSuggestion) {
+          const photoSuggestion = document.createElement('img');
+          photoSuggestion.className = 'suggestion-photo';
+          photoSuggestion.width = 44;
+          photoSuggestion.height = 32;
+          photoSuggestion.loading = 'lazy';
+          photoSuggestion.alt = '';
+          photoSuggestion.src = portrait(joueurSuggestion[0]);
+          photoSuggestion.addEventListener('error', () => photoSuggestion.remove());
+          contenuNom.append(photoSuggestion);
+        }
         const nom = document.createElement('span');
         nom.textContent = entree.nom;
+        contenuNom.append(nom);
         const derniere = document.createElement('span');
         derniere.className = 'suggestion-derniere';
         derniere.textContent = entree.saison;
-        li.append(nom, derniere);
+        li.append(contenuNom, derniere);
         li.addEventListener('mousedown', (e) => {
           e.preventDefault();
           choisir(entree);
@@ -314,7 +415,9 @@ const entetes = ENTETES[lang];
     champ.addEventListener('focus', () => {
       if (champ.value.trim()) ouvrirSuggestions();
     });
-    champ.addEventListener('blur', () => setTimeout(fermerSuggestions, 120));
+    champ.addEventListener('blur', () => setTimeout(() => {
+      if (document.activeElement !== champ) fermerSuggestions();
+    }, 120));
     champ.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         fermerSuggestions();
@@ -372,11 +475,7 @@ const entetes = ENTETES[lang];
       fermerSuggestions();
       etat.essais.push(trouve.id);
       if (trouve.id === cible[0]) {
-        etat.fin = 'gagne';
-        statut.textContent = '';
-        sauver();
-        afficherTout();
-        boutonPartager.focus();
+        terminer('gagne');
       } else {
         statut.textContent = t.faux(trouve.nom);
         sauver();
@@ -386,12 +485,7 @@ const entetes = ENTETES[lang];
     });
 
     boutonSolution.addEventListener('click', () => {
-      if (etat.fin) return;
-      etat.fin = 'revele';
-      statut.textContent = '';
-      sauver();
-      afficherTout();
-      boutonPartager.focus();
+      if (!etat.fin && confirme(boutonSolution, t.confirmerSolution)) terminer('revele');
     });
 
     // --- Partage ---
@@ -425,7 +519,7 @@ const entetes = ENTETES[lang];
       const essais = etat.essais.map((id) => joueursParId.get(id)).filter((j): j is JoueurPortrait => !!j);
       const grille = grillePartage(cible, essais);
       const resume = t.resume(etat.essais.length, etat.fin);
-      const ok = await copier(t.partage(numero, grille, resume, url));
+      const ok = await copier(t.partage(entrainement ? null : numero, grille, resume, url));
       boutonPartager.textContent = ok ? t.copie : t.partager;
       window.clearTimeout(minuteur);
       if (ok) {
@@ -435,21 +529,38 @@ const entetes = ENTETES[lang];
       }
     });
 
+    boutonAide.addEventListener('click', () => {
+      if (typeof boiteAide.showModal === 'function') boiteAide.showModal();
+      else boiteAide.setAttribute('open', '');
+      fermerAide.focus();
+    });
+    fermerAide.addEventListener('click', () => {
+      if (typeof boiteAide.close === 'function') boiteAide.close();
+      else boiteAide.removeAttribute('open');
+    });
+    boiteAide.addEventListener('click', (e) => {
+      if (e.target !== boiteAide) return;
+      const r = boiteAide.getBoundingClientRect();
+      const dedans = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (!dedans) {
+        if (typeof boiteAide.close === 'function') boiteAide.close();
+        else boiteAide.removeAttribute('open');
+      }
+    });
+
     afficherTout();
   }
 </script>
 
 <style>
-  .jeu { display: grid; gap: 32px; margin-top: 28px; }
-  @media (min-width: 920px) {
-    .jeu { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: 48px; }
-    .cote { position: sticky; top: 24px; }
-  }
+  .jeu { display: block; width: 100%; margin-top: 28px; }
   .plateau { background: #fff; border: 1px solid var(--trait); border-radius: 12px; padding: 22px 24px; min-width: 0; }
   .entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; padding-bottom: 14px; border-bottom: 1px solid var(--trait); }
   .numero { font: 800 26px/1.1 var(--titre); color: var(--bleu); }
   .outils { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
   .compteur { font-size: 14px; font-weight: 600; color: var(--gris); }
+  .aide-bouton { width: 36px; height: 36px; padding: 0; border: 1px solid var(--trait); border-radius: 50%; background: #fff; color: var(--bleu); font: 800 18px Barlow, system-ui, sans-serif; cursor: pointer; }
+  .aide-bouton:hover { background: var(--jaune); border-color: var(--encre); }
   .solution-ouvrir { min-height: 34px; padding: 0 12px; border: 1px solid var(--trait); border-radius: 999px; background: #fff; color: var(--encre); font: 600 14px Barlow, system-ui, sans-serif; cursor: pointer; }
   .solution-ouvrir:hover { background: var(--jaune); border-color: var(--encre); }
   .solution-ouvrir[hidden] { display: none; }
@@ -459,6 +570,8 @@ const entetes = ENTETES[lang];
   .suggestions { position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none; background: #fff; border: 1px solid var(--trait); border-radius: 8px; box-shadow: 0 8px 24px rgba(16, 20, 38, 0.14); max-height: 300px; overflow-y: auto; }
   .suggestions :global(li) { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; }
   .suggestions :global(li:hover), .suggestions :global(li.actif) { background: var(--jaune); }
+  :global(.suggestion-joueur) { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+  :global(.suggestion-photo) { flex: 0 0 auto; width: 44px; height: 32px; object-fit: cover; object-position: top; border-radius: 5px; background: var(--fond); }
   :global(.suggestion-derniere) { font-size: 13px; font-weight: 500; color: var(--gris); white-space: nowrap; }
   .btn { min-height: 48px; padding: 0 20px; border: 2px solid var(--bleu); border-radius: 6px; background: var(--bleu); color: #fff; font: 700 17px Barlow, system-ui, sans-serif; cursor: pointer; }
   .btn:hover { background: var(--encre); border-color: var(--encre); }
@@ -467,21 +580,28 @@ const entetes = ENTETES[lang];
   .aide-defile { margin: 8px 0 4px; font-size: 13px; color: var(--gris); max-width: none; }
   .vide { margin: 0 0 12px; padding: 18px 14px; border: 1px dashed var(--trait); border-radius: 8px; background: var(--fond); color: var(--gris); text-align: center; max-width: none; }
   .vide[hidden] { display: none; }
-  .grille-defile { overflow-x: auto; margin: 0 0 16px; padding: 2px 2px 8px; -webkit-overflow-scrolling: touch; border-radius: 8px; }
-  .grille { border-collapse: separate; border-spacing: 4px; width: max-content; min-width: 100%; }
+  /* position: relative garde les textes masqués (.grille-sr) dans la grille : sans elle, la page déborde. */
+  .grille-defile { position: relative; overflow-x: auto; margin: 0 0 16px; padding: 2px 2px 8px; -webkit-overflow-scrolling: touch; border-radius: 8px; }
+  .grille { border-collapse: separate; border-spacing: 4px; width: 100%; min-width: 980px; }
   .grille thead th { padding: 6px 8px; background: #fff; color: var(--gris); font: 700 12px/1.15 Barlow, system-ui, sans-serif; letter-spacing: 0.03em; text-transform: uppercase; text-align: center; white-space: nowrap; }
   .grille thead th:first-child { position: sticky; left: 0; z-index: 2; text-align: left; }
-  :global(.grille-nom) { position: sticky; left: 0; z-index: 1; min-width: 126px; max-width: 170px; padding: 9px 10px; border-radius: 6px; background: var(--encre); color: #fff; font: 700 14px/1.2 Barlow, system-ui, sans-serif; text-align: left; }
-  :global(.grille-case) { min-width: 62px; max-width: 150px; padding: 8px 6px; border-radius: 6px; color: #fff; font: 700 14px/1.2 Barlow, system-ui, sans-serif; text-align: center; vertical-align: middle; }
+  :global(.grille-nom) { position: sticky; left: 0; z-index: 1; width: 170px; min-width: 170px; max-width: 170px; padding: 7px 10px; border-radius: 6px; background: var(--encre); color: #fff; font: 700 14px/1.2 Barlow, system-ui, sans-serif; text-align: left; }
+  :global(.grille-identite) { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 38px; }
+  :global(.grille-photo) { flex: 0 0 auto; width: 52px; height: 38px; object-fit: cover; object-position: top; border-radius: 5px; background: #fff; }
+  :global(.grille-nom-texte) { min-width: 0; }
+  :global(.grille-case) { min-width: 72px; max-width: 150px; padding: 8px 6px; border-radius: 6px; color: #fff; font: 700 14px/1.2 Barlow, system-ui, sans-serif; text-align: center; vertical-align: middle; }
   :global(.grille-case.vert) { background: #166534; }
   :global(.grille-case.orange) { background: #b45309; }
   :global(.grille-case.rouge) { background: #b91c1c; }
   :global(.grille-case.gris) { background: #596275; }
   :global(.grille-valeur) { display: block; overflow-wrap: break-word; }
+  :global(.logos-equipes) { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+  :global(.logo-equipe) { display: inline-block; width: 50px; height: 50px; object-fit: contain; }
   :global(.grille-signe) { display: block; font-size: 12px; line-height: 1.1; }
   :global(.grille-sr) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .fin { margin-top: 18px; border-top: 1px solid var(--trait); padding-top: 16px; }
   .fin h2 { margin: 0 0 4px; font-size: 28px; }
+  .fin h2:focus { outline: none; }
   .fiche-joueur { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 16px; align-items: start; margin: 14px 0 16px; }
   .fiche-joueur.sans-photo { grid-template-columns: minmax(0, 1fr); }
   .fiche-photo { margin: 0; width: 130px; overflow: hidden; border-radius: 10px; border: 1px solid var(--trait); background: var(--fond); }
@@ -493,10 +613,14 @@ const entetes = ENTETES[lang];
   :global(.fait dt) { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gris); }
   :global(.fait dd) { margin: 2px 0 0; font-weight: 600; line-height: 1.3; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-  .cote h2 { margin-top: 0; font-size: 24px; }
-  .cote section + section { margin-top: 28px; }
-  .cote ol { margin: 0 0 12px; padding-left: 20px; }
-  .cote li { margin-bottom: 8px; }
+  .aide-boite { width: min(620px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 22px 24px; border: 1px solid var(--trait); border-radius: 12px; background: #fff; color: var(--encre); box-shadow: 0 18px 50px rgba(16,20,38,.22); }
+  .aide-boite::backdrop { background: rgba(16,20,38,.48); }
+  .aide-entete { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .aide-entete h2 { margin: 0; }
+  .aide-fermer { width: 36px; height: 36px; padding: 0; border: 1px solid var(--trait); border-radius: 50%; background: #fff; color: var(--encre); font-size: 24px; line-height: 1; cursor: pointer; }
+  .aide-boite ol { margin: 0 0 14px; padding-left: 20px; }
+  .aide-boite li { margin-bottom: 7px; }
+  .aide-boite h3 { margin: 16px 0 6px; }
   .liens { margin: 0; padding-left: 18px; }
   .liens li { margin-bottom: 6px; }
   @media (max-width: 520px) {
@@ -507,6 +631,7 @@ const entetes = ENTETES[lang];
     .fiche-joueur { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; }
     .fiche-photo { width: 96px; }
     .faits { grid-template-columns: 1fr 1fr; gap: 10px 16px; }
-    :global(.grille-nom) { min-width: 104px; max-width: 126px; font-size: 13px; }
+    :global(.grille-nom) { width: 126px; min-width: 126px; max-width: 126px; font-size: 13px; }
+    :global(.grille-identite) { gap: 6px; }
   }
 </style>

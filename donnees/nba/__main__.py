@@ -6,7 +6,7 @@
     uv run python -m nba vues                           # recrée nba.duckdb (vues sur les Parquet)
     uv run python -m nba tests
     uv run python -m nba exemples                       # les questions d'exemple (exemples.sql)
-    uv run python -m nba jeu                            # les données du jeu quotidien (src/data/jeu.json)
+    uv run python -m nba jeu                            # les données des jeux quotidiens (jeu.json, portrait.json)
 
 Relancer ne retélécharge rien : les fichiers GitHub et les réponses NBA.com sont gardés
 dans donnees-brutes/. Seule `maj` redemande à NBA.com ce qui change pendant la saison.
@@ -89,7 +89,8 @@ def main(argv=None):
     sous.add_parser("vues")
     sous.add_parser("tests")
     sous.add_parser("exemples")
-    sous.add_parser("jeu")
+    j = sous.add_parser("jeu")
+    j.add_argument("--replanifier", action="store_true", help="refait le calendrier des jeux à partir de demain")
     args = p.parse_args(argv)
 
     if args.commande == "construire":
@@ -104,7 +105,7 @@ def main(argv=None):
     elif args.commande == "exemples":
         exemples()
     elif args.commande == "jeu":
-        jeu.construire()
+        jeu.construire(args.replanifier)
 
 
 if __name__ == "__main__":

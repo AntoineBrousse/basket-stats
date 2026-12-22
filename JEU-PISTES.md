@@ -60,10 +60,10 @@ Détails du Classic :
 
 ### 3.3. Mode illimité / entraînement (modèle : Infinite)
 
-- **Le principe** : un bouton « Jouer un autre profil » qui tire un profil au hasard dans les 4 141, sans toucher au défi du jour ni à la série.
-- **Ce qu'il faut** : peu de chose, le pool est déjà là. Un tirage aléatoire local (ou un tirage stable par date passée pour réviser).
-- **Pourquoi** : permet de s'entraîner, de découvrir le jeu sans attendre demain, et de tester la difficulté du pool.
-- **Effort** : S. **Priorité 3.**
+- **Le principe** : un bouton « Entraînement illimité » qui tire un profil ou un joueur au hasard dans le pool, sans toucher au défi du jour ni à la série.
+- **Ce qu'il faut** : le pool est déjà là ; le tirage est local et les parties d'entraînement ne sont pas persistées.
+- **Pourquoi** : permet de s'entraîner, de découvrir les jeux sans attendre demain, et de tester la difficulté du pool, sans multiplier les défis quotidiens.
+- **Effort** : S. **Priorité 3 — fait** (`JeuProfil.astro`, `JeuPortrait.astro`).
 
 ### 3.4. « La Feuille de match » (modèle : Quote)
 
@@ -108,7 +108,7 @@ Détails du Classic :
 ### 3.10. « Hier » et archives (modèle : Yesterday's champion)
 
 - **Le principe** : afficher « Hier, c'était X » en fin de partie, et plus tard une petite archive par date (avec `noindex` pour ne pas créer des centaines de pages indexables).
-- **Pourquoi** : rattrape les nouveaux venus et donne du contenu à ceux qui ont raté un jour. L'index du jour étant `jours depuis date_debut modulo nb de profils`, les profils passés sont déjà accessibles par calcul.
+- **Pourquoi** : rattrape les nouveaux venus et donne du contenu à ceux qui ont raté un jour. Le calendrier append-only permet d’identifier la réponse passée par son numéro de jour, sans dépendre de la taille actuelle du pool.
 - **Effort** : S pour « hier », M pour une vraie archive. **Priorité 8.**
 
 ### 3.11. Compteurs du jour (modèle : Found by / Rank / Today's stats)
@@ -138,7 +138,7 @@ Détails du Classic :
 |---|---|---|---|---|
 | Série et stats locales | Stats / header streak | `localStorage` | S | 1 — fait |
 | Le Portrait (grille) | Classic | `portrait.json`, référentiels `joueurs` | M/L | 2 — fait |
-| Mode illimité | Infinite | `jeu.json` | S | 3 |
+| Mode illimité | Infinite | `jeu.json`, `portrait.json` | S | 3 — fait |
 | La Feuille de match | Quote | `stats_match` | M | 4 |
 | Le Zoom | Splash | portraits CDN | M | 5 |
 | Les Émojis | Emoji | liste éditoriale | S + contenu | 6 |
@@ -148,4 +148,4 @@ Détails du Classic :
 | Options expertes | Challenger zone | — | S | 10 |
 | Le Maillot | Ability | `maillot` (à récupérer) | S/M | basse |
 
-La série locale et Le Portrait sont construits. La suite la plus simple est **le mode illimité** ; le hub multi-jeux devient aussi pertinent maintenant que deux modes quotidiens existent. La Feuille de match et Le Zoom seraient les prochains modes à données dédiées.
+La série locale, Le Portrait et le mode entraînement sont construits. Le hub multi-jeux devient pertinent maintenant que deux modes quotidiens existent. La Feuille de match et Le Zoom seraient les prochains modes à données dédiées.
