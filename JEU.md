@@ -38,7 +38,9 @@ Deux sélecteurs communs aux deux jeux (`ChoixJoueurs.astro`) fixent les répons
 
 ## Le deuxième mode : Le Portrait / The Portrait
 
-Un joueur caché, des propositions illimitées et une ligne de feedback par nom proposé. La grille compare dix attributs : poste, taille, pays, université, année de draft, première et dernière saisons, âge, maillot et équipe(s) de la dernière saison régulière. Les comparaisons exactes sont vertes, les correspondances partielles (poste ou équipes en commun) orange, et les autres gris-bleu. Pour les valeurs ordonnées, la case est bleu clair avec une pastille + ou − et un mot propre à la colonne (« plus grand », « plus tôt », « plus jeune ») qui décrit la réponse par rapport à la proposition. Un maillot absent de la base s’affiche en pointillés avec un tiret, jamais comme une correspondance.
+Un joueur caché, des propositions illimitées et une ligne de feedback par nom proposé. La grille compare dix attributs : poste, taille, pays, université, année de draft, première et dernière saisons, âge, maillot et équipe(s) de la dernière saison régulière. Une valeur exacte est verte, une valeur en partie juste (poste ou équipe en commun) orange, une valeur fausse rouge. Pour la taille, l’âge et les dates, la case reste blanche et un mot dit où chercher : « plus grand », « avant », « plus jeune ». Le mot décrit toujours la réponse par rapport à la proposition. Un maillot absent de la base s’affiche avec un tiret, sur fond blanc, jamais comme une correspondance.
+
+Le dessin de la grille est décrit plus bas, dans « La grille du Portrait ».
 
 L’état de la partie est sauvegardé localement sous `extrapass:portrait:<numéro>`. Le bouton « Voir la solution » termine la partie, après confirmation ; la fiche de fin donne le portrait NBA.com et les attributs du joueur. Les deux langues partagent le même joueur et les mêmes données.
 
@@ -54,6 +56,7 @@ Les attributs sont figés à partir de la base locale : première et dernière s
 | Logique et textes du Profil | `src/profil.ts` |
 | Logique et textes du Portrait | `src/portrait.ts` |
 | Interfaces, recherche, partage et sauvegarde | `src/components/JeuProfil.astro`, `src/components/JeuPortrait.astro` |
+| Grille du Portrait : tableau, fiches et styles | `src/components/GrillePortrait.astro` |
 | Pages | `src/pages/game/`, `src/pages/fr/jeu/` |
 | Adresse et entrée dans le menu / l'accueil | `src/site.ts` (`ROUTES`, `PAGES`), `src/layouts/Page.astro` |
 
@@ -120,7 +123,7 @@ Dans le défi du jour du Profil, la saison cachée est une saison à 15 points o
 
 ### Données du Portrait
 
-`portrait.json` contient les mêmes **918 joueurs**. Les deux joueurs sans numéro de maillot restent dans le pool : la case Maillot est en pointillés quand l’un des deux côtés n’a pas de valeur.
+`portrait.json` contient les mêmes **918 joueurs**. Les deux joueurs sans numéro de maillot restent dans le pool : la case Maillot montre un tiret quand l’un des deux côtés n’a pas de valeur.
 
 Pour ce mode, la première saison, la dernière saison et les équipes sont calculées uniquement sur les saisons régulières terminées au plus tard en 2025-26. L’âge correspond au 1er février de la dernière saison ; le maillot vient du référentiel NBA.com et peut être vide. Le jeu reste séparé du Profil : il a son JSON, son calendrier quotidien et sa clé `localStorage`.
 
@@ -146,8 +149,20 @@ Pour ce mode, la première saison, la dernière saison et les équipes sont calc
 - **Réutilisation de l'identité visuelle** : couleurs et polices existantes (`--bleu`, `--jaune`, Barlow), bloc « Comment jouer » et liens vers la fiche TS% et l'article mi-distance.
 - **Styles des éléments créés en JS en `:global()`.** Astro ajoute un attribut de portée aux éléments du gabarit ; ceux créés dynamiquement (indices, lignes de suggestions, essais) ne le reçoivent pas. Les sélecteurs concernés sont donc globaux dans `JeuProfil.astro`.
 - **Contrôles au build** : unicité des couples joueur-saison, somme des parts de tir égale à 100, noms de joueurs uniques (la recherche par nom doit être univoque), profils rattachés à un joueur.
-- **Le Portrait comme second mode** : sous 700 px, une carte par proposition (la plus récente en haut) à la place du tableau, navigation clavier des suggestions, feedback par couleur et par symbole, une case en pointillés pour les maillots absents, portrait CDN masqué si l’image ne charge pas. L’ordre quotidien et l’état local sont indépendants du Profil.
+- **Le Portrait comme second mode** : navigation clavier des suggestions, feedback par couleur et par symbole, tiret pour les maillots absents, portrait CDN masqué si l’image ne charge pas. L’ordre quotidien et l’état local sont indépendants du Profil.
 - **Un mode d’entraînement plutôt que plusieurs défis quotidiens** : les défis du jour restent communs à tous et servent au partage, avec un défi par groupe de joueurs et par niveau ; l’entraînement répond au besoin de rejouer sans multiplier les rendez-vous quotidiens ni consommer le pool officiel plus vite.
+
+## La grille du Portrait
+
+Refaite le 22 décembre 2026 (`GrillePortrait.astro`). Les principes, à garder si on y touche :
+
+- **Un seul tableau, pas une mosaïque.** Pas d’espace entre les cases, de simples filets, et la grille va jusqu’aux bords de la carte blanche.
+- **La couleur dit le résultat, rien d’autre.** Bleu nuit pour le joueur, trois pastels pour exact, partiel et faux, blanc pour le reste. Les couleurs sont en tête de la feuille de style, une ligne par résultat.
+- **Un signe double toujours la couleur** (✓ ~ × + −). En pastel, une personne daltonienne ne distingue presque plus le vert du rouge. Les signes sont des tracés (`TRACES` dans `portrait.ts`), partagés avec la légende des règles.
+- **La valeur d’abord.** Le signe et le mot passent en dessous, en petit. Une valeur fausse est atténuée. Titres, valeurs et signes sont alignés sur le même bord gauche.
+- **Portraits détourés.** Les photos du CDN ont un fond transparent, silhouettes de remplacement comprises : elles se posent sur le bleu nuit, sans cadre. Si une photo manque, sa place reste vide et les noms restent alignés.
+- **Trois formats, aucun défilement horizontal.** Tableau à partir de 1 140 px, avec des titres qui restent visibles quand on descend. En dessous, une fiche par proposition, la plus récente en haut : joueur à gauche et deux rangées de cinq cases, puis trois colonnes sous 760 px.
+- **Largeurs de colonnes mesurées** sur les textes des 918 joueurs, dans les deux langues. « Commonwealth », « Undrafted » et « Antetokounmpo » tiennent sur une ligne ; seul « démocratique » (RDC) prend parfois un trait d’union.
 
 ## Vérifié le 22 décembre 2026
 
@@ -158,6 +173,12 @@ Après le passage à la règle unique et au nouveau calendrier, dans Chromium sa
 - **Recherche** dans les deux jeux : « anthony » donne Carmelo Anthony en premier, « johnson » contient Joe Johnson.
 - **Largeurs** de 375, 390, 768 et 1 440 px : aucun débordement, et le nom du joueur est visible au moment de la victoire.
 - **Calendrier** : les jours 1 et 2 n’ont pas changé, aucune répétition en un an, et relancer `jeu` le même jour ne modifie rien.
+
+Après la refonte de la grille :
+
+- **Contenu** : les 91 700 cases comparées à l’ancienne version (917 propositions, cinq jours, deux langues) donnent les mêmes valeurs et les mêmes résultats. Le partage est identique.
+- **Affichage** : les 918 joueurs, de 320 à 1 440 px, sans texte hors de sa case ni page qui déborde.
+- **Contraste** : au moins 5,3 pour les textes et 4,6 pour les signes.
 
 Le CDN de NBA.com renvoie une erreur HTTP/2 dans ce navigateur : les images sont servies par interception pour le test.
 

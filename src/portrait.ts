@@ -51,17 +51,18 @@ export const ENTETES: Record<Lang, Record<Entete, string>> = {
   },
 };
 
-// exact = vert, partiel = orange, faux = gris-bleu, plus/moins = bleu clair avec une pastille + ou − et un mot,
-// indisponible = case blanche en pointillés, quand la base ne renseigne pas un maillot.
+// plus et moins : la valeur est fausse, mais la réponse est au-dessus ou en dessous.
+// indisponible : la base ne renseigne pas un maillot.
 export type Issue = 'exact' | 'partiel' | 'faux' | 'plus' | 'moins' | 'indisponible';
 
-export const SIGNES: Record<Issue, string> = {
-  exact: '✓',
-  partiel: '≈',
-  plus: '+',
-  moins: '−',
-  faux: '✗',
-  indisponible: '—',
+// Les signes de la grille et de la légende : une seule famille de traits, sur une grille de 16 × 16.
+export const TRACES: Record<Issue, string> = {
+  exact: 'M3.5 8.5l3 3 6-6.5',
+  partiel: 'M2.5 9.2c1.4-2.4 3.2-2.4 5.5-1.2s4.1 1.2 5.5-1.2',
+  plus: 'M8 3.5v9M3.5 8h9',
+  moins: 'M3.5 8h9',
+  faux: 'M4.5 4.5l7 7M11.5 4.5l-7 7',
+  indisponible: '',
 };
 
 export const DESCRIPTIONS: Record<Lang, Record<Issue, string>> = {
@@ -79,9 +80,9 @@ export const DESCRIPTIONS: Record<Lang, Record<Issue, string>> = {
 const SENS: Record<Lang, Partial<Record<Colonne, { plus: string; moins: string }>>> = {
   fr: {
     taille: { plus: 'plus grand', moins: 'plus petit' },
-    draft: { plus: 'plus tard', moins: 'plus tôt' },
-    premiere: { plus: 'plus tard', moins: 'plus tôt' },
-    derniere: { plus: 'plus tard', moins: 'plus tôt' },
+    draft: { plus: 'après', moins: 'avant' },
+    premiere: { plus: 'après', moins: 'avant' },
+    derniere: { plus: 'après', moins: 'avant' },
     age: { plus: 'plus âgé', moins: 'plus jeune' },
   },
   en: {
@@ -92,17 +93,6 @@ const SENS: Record<Lang, Partial<Record<Colonne, { plus: string; moins: string }
     age: { plus: 'older', moins: 'younger' },
   },
 };
-
-const CLASSE: Record<Issue, string> = {
-  exact: 'vert',
-  partiel: 'orange',
-  plus: 'sens plus',
-  moins: 'sens moins',
-  faux: 'faux',
-  indisponible: 'absent',
-};
-
-export const classe = (issue: Issue) => CLASSE[issue];
 
 const positions = (code: string) => code.split('-').filter(Boolean);
 
@@ -182,8 +172,7 @@ export interface Case {
   valeur: string;
   titre: string; // texte complet au survol (noms des équipes)
   issue: Issue;
-  signe: string;
-  sens: string; // « plus grand », « plus tôt »… ou vide
+  sens: string; // « plus grand », « avant »… ou vide
   description: string;
 }
 
@@ -195,7 +184,6 @@ export const cases = (lang: Lang, cible: JoueurPortrait, essai: JoueurPortrait):
       valeur: valeur(lang, essai, colonne),
       titre: colonne === 'equipes' ? essai[13].join(' / ') : '',
       issue,
-      signe: SIGNES[issue],
       sens: issue === 'plus' || issue === 'moins' ? (SENS[lang][colonne]?.[issue] ?? DESCRIPTIONS[lang][issue]) : '',
       description: DESCRIPTIONS[lang][issue],
     };
@@ -246,8 +234,8 @@ export const TEXTES = {
     commentTitre: 'Comment jouer',
     etapes: [
       'Cherche un joueur par son nom complet et propose-le.',
-      'Chaque proposition ajoute une ligne : vert quand c’est exact, orange quand c’est partiel (poste ou équipe en commun), gris-bleu sinon.',
-      'Le + et le − te disent où chercher. « + plus grand » sous la taille : le joueur caché est plus grand que ta proposition.',
+      'Chaque proposition ajoute une ligne : vert quand c’est exact, orange quand c’est partiel (poste ou équipe en commun), rouge quand c’est faux.',
+      'Le + et le − te disent où chercher. «\u00a0+\u00a0plus grand\u00a0» sous la taille : le joueur caché est plus grand que ta proposition.',
       'Tu peux proposer autant de joueurs que tu veux. Tu gagnes en trouvant le joueur caché.',
       'De nouveaux portraits chaque jour à minuit, heure de Paris. Les mêmes pour tout le monde, en français comme en anglais.',
     ],
@@ -258,7 +246,13 @@ export const TEXTES = {
     lienTS: 'Comprendre le True Shooting (TS%)',
     lienMiDistance: 'Pourquoi le tir à mi-distance a presque disparu',
     vide: 'Tape un premier nom pour remplir la grille.',
-    legende: 'Vert : exact · Orange : partiel · Gris-bleu : faux · Bleu clair : la réponse est au-dessus (+) ou en dessous (−) · Tiret en pointillés : donnée non renseignée.',
+    legende: [
+      { issues: ['exact'], texte: 'Exact.' },
+      { issues: ['partiel'], texte: 'En partie juste : un poste ou une équipe en commun.' },
+      { issues: ['faux'], texte: 'Faux.' },
+      { issues: ['plus', 'moins'], texte: 'La réponse est au-dessus ou en dessous. Le mot à côté dit dans quel sens.' },
+      { issues: ['indisponible'], texte: 'Donnée non renseignée.' },
+    ],
     placeholders: 'Tape le nom d’un joueur…',
     proposer: 'Proposer',
     essais: (n: number) => `Essais : ${n}`,
@@ -291,7 +285,6 @@ export const TEXTES = {
     ariaListe: 'Suggestions de joueurs',
     ariaEtat: 'Résultat de la proposition',
     ariaGrille: 'Grille des propositions',
-    defiler: 'Fais défiler la grille horizontalement pour voir toutes les colonnes.',
     noscript: 'Active JavaScript pour jouer.',
   },
   en: {
@@ -301,8 +294,8 @@ export const TEXTES = {
     commentTitre: 'How to play',
     etapes: [
       'Search for a player by full name and guess.',
-      'Each guess adds a row: green when exact, orange when partial (a shared position or team), blue-gray otherwise.',
-      'The + and − tell you where to look. “+ taller” under height: the hidden player is taller than your guess.',
+      'Each guess adds a row: green when exact, orange when partial (a shared position or team), red when wrong.',
+      'The + and − tell you where to look. “+\u00a0taller” under height: the hidden player is taller than your guess.',
       'You can guess as many players as you want. Find the hidden player to win.',
       'New portraits every day at midnight, Paris time. The same for everyone, in English and in French.',
     ],
@@ -313,7 +306,13 @@ export const TEXTES = {
     lienTS: 'Understand True Shooting (TS%)',
     lienMiDistance: 'Why the midrange shot has nearly vanished',
     vide: 'Type a first name to fill the grid.',
-    legende: 'Green: exact · Orange: partial · Blue-gray: wrong · Light blue: the answer is above (+) or below (−) · Dashed box: data unavailable.',
+    legende: [
+      { issues: ['exact'], texte: 'Exact.' },
+      { issues: ['partiel'], texte: 'Partly right: a shared position or team.' },
+      { issues: ['faux'], texte: 'Wrong.' },
+      { issues: ['plus', 'moins'], texte: 'The answer is above or below. The word next to it tells you which way.' },
+      { issues: ['indisponible'], texte: 'Data unavailable.' },
+    ],
     placeholders: 'Type a player’s name…',
     proposer: 'Guess',
     essais: (n: number) => `Guesses: ${n}`,
@@ -346,7 +345,6 @@ export const TEXTES = {
     ariaListe: 'Player suggestions',
     ariaEtat: 'Guess result',
     ariaGrille: 'Guess grid',
-    defiler: 'Scroll the grid horizontally to see every column.',
     noscript: 'Turn on JavaScript to play.',
   },
 } as const;
