@@ -32,6 +32,10 @@ def _journal(annee: int, qui: str, rafraichir: bool) -> pd.DataFrame:
         df = nbacom.tableau(rep)
         if code == "coupe":
             df = df[df["GAME_ID"].str.startswith("006")]
+        if annee == SAISON_EN_COURS:
+            # Un match en train de se jouer est listé sans vainqueur, avec un score partiel. On attend
+            # sa fin : ses actions, gardées en cache dès la première lecture, resteraient incomplètes.
+            df = df[df["WL"].isin(["W", "L"])]
         morceaux.append(df)
     return pd.concat([m for m in morceaux if len(m)], ignore_index=True)
 

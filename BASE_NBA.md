@@ -1,6 +1,6 @@
 # Base NBA : cahier des charges
 
-Version révisée du 19 décembre 2026. Le code est dans `donnees/`, le détail des colonnes dans `donnees/DICTIONNAIRE.md`.
+Version révisée du 22 décembre 2026. Le code est dans `donnees/`, le détail des colonnes dans `donnees/DICTIONNAIRE.md`.
 
 ## Objectif
 
@@ -104,6 +104,7 @@ Et aussi :
 - finale de Coupe exclue de la saison régulière ;
 - points recalculés à partir des actions identiques aux officiels pour au moins 99 % des lignes joueur-match (Westbrook 2016-17 = 2 558) ;
 - au moins 99,99 % des tirs retrouvent leur action (7 tirs manqués de 2025-26 n'existent pas dans `cdnnba`), et tous les matchs depuis 1996-97 ont leurs actions ;
+- depuis 2006-07, les actions de chaque match vont jusqu'à la fin du dernier quart-temps ;
 - exactement 5 joueurs par équipe sur chaque action reconstruite ;
 - minutes reconstruites à moins d'une minute des officielles pour au moins 98 % des lignes joueur-match ;
 - stats non comptées vides avant 1973-74, 3 points vides avant 1979-80 ;
@@ -131,23 +132,39 @@ Options de `construire` : `--saisons 1997,2016` ou `--saisons 1996-2025`, `--eta
 - Le défenseur qui a le mieux contenu un joueur donné en 2024-25
 - Les joueurs passés par au moins 8 équipes
 
-## Mise à jour planifiée et site statique
+## Mise à jour hebdomadaire
 
-### Fonctionnement actuel
+Chaque lundi à midi, le PC lance `maj`, puis les tests, et affiche une notification avec le résultat. À cette heure-là, les matchs du week-end sont finis. Si le PC était éteint, la mise à jour part à l'ouverture de session suivante.
 
-- Le site est statique : Astro lit les JSON de `src/data/` au moment du build. Il ne consulte pas DuckDB une fois publié.
-- `.github/workflows/deploy.yml` déclenche le build sur un push dans `main` ou manuellement. Le relancer sans modifier les JSON republie les mêmes chiffres.
-- Le jeu « Profil » utilise les saisons complètes jusqu'à 2025-26 (`DERNIERE_SAISON` dans `donnees/nba/jeu.py`). Une mise à jour quotidienne de 2026-27 ne modifie donc pas son contenu.
-- Au 21 décembre 2026, les fichiers locaux de la saison 2026-27 allaient jusqu'aux matchs du 18 décembre.
+Seuls `base/` et `donnees-brutes/` changent : rien n'est commité ni publié.
 
-### Limites d'une exécution quotidienne sur GitHub Actions
+Installation, une seule fois, depuis la racine du dépôt :
 
-GitHub Actions permet de planifier un workflow avec `schedule` et une expression cron. Le workflow s'exécute sur la branche par défaut; l'horaire peut être retardé, voire certaines exécutions omises en période de forte charge. Le fuseau horaire peut être indiqué avec un identifiant IANA comme `Europe/Paris`. Voir la [syntaxe des workflows GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) et le [dépannage des tâches planifiées](https://docs.github.com/en/actions/how-tos/troubleshoot-workflows).
+```
+donnees/hebdo/installer.sh
+```
 
-Ajouter seulement un horaire au déploiement ne mettrait pas la base à jour. La commande `uv run python -m nba maj` est conçue pour la base et le cache déjà présents sur le PC. `base/` et `donnees-brutes/` sont ignorés par Git; un runner GitHub neuf ne les récupère donc pas. Le client NBA du projet signale aussi que NBA.com bloque souvent les serveurs cloud (`donnees/nba/sources/nbacom.py`).
+Le script crée le timer systemd `extrapass-base`, qui lance `donnees/hebdo/maj.sh`, puis fait un premier passage.
 
-### Recommandation
+| Besoin | Commande |
+|---|---|
+| Voir le prochain passage | `systemctl --user list-timers extrapass-base.timer` |
+| Lancer maintenant | `systemctl --user start extrapass-base` |
+| Lire le détail du dernier passage | `journalctl --user -u extrapass-base -n 80` |
+| Arrêter | `systemctl --user disable --now extrapass-base.timer` |
 
-Ne pas planifier `nba maj` chaque jour pour le site actuel : aucune page ne lit directement les données fraîches de la saison en cours. Si une page de stats de 2026-27 est ajoutée, le flux devra mettre à jour les données dans un environnement persistant qui accède à NBA.com, exporter les seuls chiffres agrégés autorisés dans un JSON de `src/data/`, puis construire et déployer le site.
+### À savoir
 
-Faire le build et le déploiement dans le même workflow évite aussi un piège de GitHub : un push effectué avec `GITHUB_TOKEN` ne déclenche pas automatiquement un autre workflow sur `push`. Voir la documentation GitHub sur [`GITHUB_TOKEN`](https://docs.github.com/en/actions/concepts/security/github_token). La base DuckDB, les Parquet et les réponses brutes NBA.com ne doivent jamais être publiés dans le dépôt.
+- **Durée** : environ 2 minutes pour 14 matchs, un peu plus pour une semaine complète. Les biographies déjà en cache ne sont pas redemandées : les relire toutes prendrait plus d'une heure.
+- **Matchs en cours** : NBA.com les liste avec un score partiel. `maj` les ignore et les prend au passage suivant.
+- **Duels** : NBA.com les publie avec environ un jour de retard. Ceux du dimanche arrivent donc la semaine suivante.
+- **Si le test « actions qui s'arrêtent avant la fin » échoue** : il donne le `match_id`. Supprimer `donnees-brutes/nbacom/PlayByPlayV3/<match_id>.json`, puis relancer `maj`.
+- **Nouvelle saison** : après les premiers matchs de 2027-28, passer `SAISON_EN_COURS` à 2027 dans `donnees/nba/config.py`. Sinon la tâche reste sur 2026-27.
+
+### Pourquoi pas GitHub Actions
+
+La base et le cache sont ignorés par Git, donc absents d'un runner neuf. Et NBA.com [ne répond pas à beaucoup de serveurs cloud](https://github.com/swar/nba_api).
+
+### Et le site ?
+
+Il ne suit pas la base : Astro lit les JSON de `src/data/` au moment du build. L'article mi-distance donne des chiffres de 2026-27 arrêtés à une date, avec des noms de joueurs écrits dans le texte. Les rafraîchir demande une relecture dans les deux langues, à ne pas automatiser. Le simulateur de taille liste aussi les joueurs de 2026-27, arrêtés à la date écrite sur la page : `uv run python -m nba.tailles`, depuis `donnees/`, refait ses chiffres. Les jeux, eux, s'arrêtent à la dernière saison complète (`DERNIERE_SAISON` dans `donnees/nba/jeu.py`).

@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 
 from . import cinq, jeu, tests, vues
-from .config import DUCKDB, PREMIERE_SAISON, PREMIERE_SAISON_DETAIL, SAISON_EN_COURS, saison_txt
+from .config import DUCKDB, PREMIERE_SAISON, PREMIERE_SAISON_DETAIL, SAISON_EN_COURS, chemin_parquet, saison_txt
 from .stockage import connexion
 from .tables import actions, boxscores, duels, possessions, referentiels, tirs, tracking
 
@@ -68,6 +68,14 @@ def construire(saisons: str | None, etapes: list[str], rafraichir: bool = False)
     print(f"terminé en {time.time() - t0:.0f} s")
 
 
+def bilan() -> str:
+    """Où en est la saison en cours. Dernière ligne de `maj`, reprise par la notification de hebdo/maj.sh."""
+    n, dernier = connexion().execute(
+        f"SELECT count(*), max(date) FROM '{chemin_parquet('matchs', SAISON_EN_COURS)}'"
+    ).fetchall()[0]
+    return f"{saison_txt(SAISON_EN_COURS)} : {n} matchs, jusqu'au {dernier:%d/%m/%Y}"
+
+
 def exemples():
     con = connexion(DUCKDB)
     texte = (Path(__file__).parents[1] / "exemples.sql").read_text()
@@ -97,6 +105,7 @@ def main(argv=None):
         construire(args.saisons, args.etapes.split(","))
     elif args.commande == "maj":
         construire(str(SAISON_EN_COURS), ETAPES, rafraichir=True)
+        print(bilan())
     elif args.commande == "vues":
         absentes = vues.creer()
         print("nba.duckdb recréé" + (f" ; absentes : {', '.join(absentes)}" if absentes else ""))

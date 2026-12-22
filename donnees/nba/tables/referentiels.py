@@ -8,14 +8,15 @@ from ..sources import nbacom
 from ..stockage import connexion, ecrire, motif
 
 
-def _biographies(joueur_ids: list[int], rafraichir: bool) -> pd.DataFrame:
+def _biographies(joueur_ids: list[int]) -> pd.DataFrame:
+    # Une fiche déjà en cache n'est jamais redemandée, même par `maj` : relire les 5 000 joueurs
+    # de l'histoire prendrait plus d'une heure à chaque mise à jour.
     lignes = []
     for i, joueur_id in enumerate(joueur_ids, 1):
         try:
             reponse = nbacom.stats(
                 commonplayerinfo.CommonPlayerInfo,
                 str(joueur_id),
-                rafraichir=rafraichir,
                 player_id=joueur_id,
             )
             biographies = nbacom.tableau(reponse, "CommonPlayerInfo")
@@ -41,7 +42,7 @@ def construire(rafraichir: bool = False) -> dict[str, int]:
         ).fetchall()
     ]
     print(f"  biographies à vérifier : {len(joueur_ids)}")
-    biographies = _biographies(joueur_ids, rafraichir)
+    biographies = _biographies(joueur_ids)
     con.register("bios", biographies)
     franchises = nbacom.stats(franchisehistory.FranchiseHistory, "toutes", rafraichir=rafraichir)
     periodes = []

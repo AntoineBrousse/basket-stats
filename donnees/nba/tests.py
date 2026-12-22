@@ -116,6 +116,13 @@ def lancer() -> bool:
           """SELECT count(*) FROM matchs m WHERE m.saison >= '1996-97'
              AND m.match_id NOT IN (SELECT DISTINCT match_id FROM actions)""",
           verifier=lambda v: v == 0)
+    # Avant 2006-07, la source oublie la fin du dernier quart-temps de 21 matchs.
+    _test("Matchs depuis 2006-07 dont les actions s'arrêtent avant la fin",
+          """SELECT coalesce(string_agg(match_id, ', '), 'aucun') FROM (
+                 SELECT m.match_id FROM matchs m JOIN actions a USING (match_id)
+                 WHERE m.saison >= '2006-07' GROUP BY m.match_id
+                 HAVING NOT bool_or(a.type = 'fin periode' AND a.quart_temps = 4 + m.prolongations))""",
+          "aucun")
 
     _test("Exactement 5 joueurs distincts par équipe sur chaque action reconstruite",
           """SELECT count(*) FROM actions WHERE terrain_dom IS NOT NULL

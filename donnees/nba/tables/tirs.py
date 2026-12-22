@@ -8,7 +8,7 @@ de Coupe et toute la saison en cours. Les deux ont exactement les mêmes colonne
 import pandas as pd
 from nba_api.stats.endpoints import shotchartdetail
 
-from ..config import SAISON_EN_COURS, saison_txt
+from ..config import SAISON_EN_COURS, chemin_parquet, saison_txt
 from ..sources import github, nbacom
 from ..stockage import connexion, ecrire
 
@@ -96,6 +96,8 @@ def construire(annee: int, rafraichir: bool = False) -> int:
             CASE SHOT_TYPE WHEN '3PT Field Goal' THEN 3 ELSE 2 END AS valeur,
             SHOT_MADE_FLAG = '1' AS reussi
         FROM brut
+        -- Un match en train de se jouer n'est pas encore dans `matchs` : ses tirs attendent aussi.
+        WHERE lpad(GAME_ID, 10, '0') IN (SELECT match_id FROM '{chemin_parquet('matchs', annee)}')
         ORDER BY match_id, num_action
         """,
         "tirs",
