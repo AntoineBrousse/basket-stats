@@ -1,63 +1,59 @@
 {
-  "source": "Base NBA locale (box scores officiels NBA.com), vérifié le 21 décembre 2026",
+  "source": "Base NBA locale (box scores officiels NBA.com), vérifié le 22 décembre 2026",
   "saison": "2025-26",
-  "ligue": {
-    "matchs": 1230,
-    "fg": 47.1,
-    "efg": 54.6,
-    "trois_part": 41.5
+  "seuil": {
+    "tirs_tentes": 300
   },
-  "debut_trois": {
-    "saison": "1979-80",
-    "fg": 48.2,
-    "efg": 48.6,
-    "trois_part": 2.9
-  },
+  "joueurs": 284,
   "reperes": {
-    "seuil_tirs": 300,
-    "joueurs": 284,
-    "bas": 50.0,
+    "bas": 51.7,
     "moyenne": 54.6,
     "haut": 57.4,
     "elite": 60.4
   },
-  "duel": {
-    "curry": {
+  "duel": [
+    {
       "joueur": "Stephen Curry",
-      "matchs": 43,
+      "joueur_id": 201939,
       "reussis": 374,
-      "tentes": 799,
-      "trois": 190
+      "trois": 190,
+      "tentes": 799
     },
-    "derozan": {
-      "joueur": "DeMar DeRozan",
-      "matchs": 77,
-      "reussis": 499,
-      "tentes": 1005,
-      "trois": 47,
-      "lancers": 431,
-      "ts": 59.4
+    {
+      "joueur": "Cooper Flagg",
+      "joueur_id": 1642843,
+      "reussis": 559,
+      "trois": 72,
+      "tentes": 1194
     }
+  ],
+  "calcul": {
+    "reussis": 5,
+    "trois": 2,
+    "tentes": 10
   },
-  "lancers": {
-    "bridges": {
-      "joueur": "Mikal Bridges",
-      "matchs": 82,
-      "reussis": 472,
-      "tentes": 963,
-      "trois": 156,
-      "lancers": 98,
-      "ts": 58.7
-    }
+  "au_dessus_de_100": {
+    "joueur": "Cameron Payne",
+    "date": "2026-03-10",
+    "reussis": 9,
+    "trois": 8,
+    "tentes": 10
   },
-  "limite": {
-    "gobert": {
-      "joueur": "Rudy Gobert",
-      "matchs": 76,
-      "reussis": 335,
-      "tentes": 491,
-      "trois": 0
-    }
+  "au_cercle": {
+    "rang_gobert": 2,
+    "rang_curry": 48,
+    "part_cercle_gobert": 86.4,
+    "reussite_ligue_cercle": 67.1
+  },
+  "mi_temps": {
+    "reussis": 20,
+    "trois": 10,
+    "tentes": 45
+  },
+  "calculateur": {
+    "reussis": 8,
+    "trois": 4,
+    "tentes": 17
   },
   "joueurs_simulateur": [
     {
@@ -785,10 +781,5 @@
       "joueur_id": 1627751,
       "efg": 70.0
     }
-  ],
-  "calculateur": {
-    "reussis": 8,
-    "trois": 3,
-    "tentes": 15
-  }
+  ]
 }

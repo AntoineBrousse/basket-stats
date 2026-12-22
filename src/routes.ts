@@ -22,14 +22,14 @@ export type Page = keyof typeof ROUTES;
 // Une retouche de style ne compte pas : Google ignore ces dates dès qu'elles ne sont plus fiables.
 export const DATES: Record<Page, { modifie: string; publie?: { en: string; fr: string } }> = {
   accueil: { modifie: '2026-12-21' },
-  glossaire: { modifie: '2026-12-21' },
+  glossaire: { modifie: '2026-12-22' },
   'true-shooting': { modifie: '2026-12-22' },
-  efg: { modifie: '2026-12-21' },
-  per: { modifie: '2026-12-21' },
+  efg: { modifie: '2026-12-22' },
+  per: { modifie: '2026-12-22' },
   analyses: { modifie: '2026-12-19' },
   'mi-distance': { modifie: '2026-12-22', publie: { en: '2026-12-19', fr: '2026-12-18' } },
-  jeu: { modifie: '2026-12-21' },
-  portrait: { modifie: '2026-12-21' },
+  jeu: { modifie: '2026-12-22' },
+  portrait: { modifie: '2026-12-22' },
   'a-propos': { modifie: '2026-12-22' },
   legal: { modifie: '2026-12-22' },
 };

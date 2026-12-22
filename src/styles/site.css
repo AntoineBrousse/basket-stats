@@ -75,6 +75,7 @@ h1.accueil { max-width: 760px; font-size: clamp(38px, 5vw, 58px); letter-spacing
 .duel h3 { font-size: 22px; margin: 0 0 6px; }
 .duel p { margin: 0; font-size: 15px; color: var(--gris); }
 .duel strong { color: var(--bleu); font-weight: 700; }
+.duel img { float: right; width: 56px; height: 56px; margin: 0 0 4px 10px; border-radius: 50%; background: var(--fond); object-fit: cover; object-position: top; }
 @media (max-width: 520px) { .duel { grid-template-columns: 1fr; } }
 .liens-fiche { max-width: 720px; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--trait); }
 .liens-fiche p { margin-bottom: 8px; }

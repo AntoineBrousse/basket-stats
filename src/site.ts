@@ -92,8 +92,8 @@ export const PAGES: EntreePage[] = [
     rubrique: 'glossaire',
     titre: { fr: 'True Shooting (TS%)', en: 'True Shooting (TS%)' },
     resume: {
-      fr: 'L’efficacité au tir, lancers francs compris. Avec un calculateur pour mesurer la tienne.',
-      en: 'Shooting efficiency that counts free throws too. Comes with a calculator to check your own.',
+      fr: 'Combien de points un joueur marque à chaque tentative, lancers francs compris. Avec un calculateur.',
+      en: 'How many points a player scores per try, free throws included. With a calculator.',
     },
     moyenne: { valeur: ts.reperes.moyenne, saison: ts.saison, pourcentage: true },
   },
@@ -102,8 +102,8 @@ export const PAGES: EntreePage[] = [
     rubrique: 'glossaire',
     titre: { fr: 'Effective Field Goal (eFG%)', en: 'Effective Field Goal (eFG%)' },
     resume: {
-      fr: 'L’efficacité au tir qui donne aux 3 points leur vraie valeur, sans les lancers francs.',
-      en: 'Shooting efficiency that gives 3-pointers their true weight, without free throws.',
+      fr: 'Le pourcentage au tir où un 3 points compte pour un panier et demi. Avec un calculateur.',
+      en: 'Shooting percentage where a made three counts as one and a half makes. With a calculator.',
     },
     moyenne: { valeur: efg.reperes.moyenne, saison: efg.saison, pourcentage: true },
   },
@@ -112,8 +112,8 @@ export const PAGES: EntreePage[] = [
     rubrique: 'glossaire',
     titre: { fr: 'Player Efficiency Rating (PER)', en: 'Player Efficiency Rating (PER)' },
     resume: {
-      fr: 'Une note par minute qui résume la production de box score, avec ses biais.',
-      en: 'A per-minute box-score rating, with a few important blind spots.',
+      fr: 'Une note par minute\u00a0: ce qu’un joueur réussit, moins ce qu’il gâche.',
+      en: 'A per-minute grade: what a player does well, minus what he wastes.',
     },
     moyenne: { valeur: per.reperes.moyenne, saison: per.saison },
   },

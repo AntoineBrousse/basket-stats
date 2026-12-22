@@ -32,12 +32,14 @@ Le travail éditorial suit quatre étapes, chacune décrite par un skill install
 ```
 astro.config.mjs        domaine, redirections des anciennes adresses françaises, sitemap
 src/
-  site.ts               nom du site, ROUTES (adresse de chaque page en en/fr), TEXTES communs, PAGES (listes)
+  site.ts               nom du site, TEXTES communs, PAGES (listes)
+  routes.ts             ROUTES (adresse de chaque page en en/fr) et DATES (dernier changement de contenu)
   format.ts             nombre(), pct(), saison(), date() par langue (36,8 % / 36.8%) ; n'importe rien d'autre
   true-shooting.ts      calcul et commentaire du True Shooting (build et navigateur)
   layouts/Page.astro    <head> complet : lang, canonical, hreflang en/fr/x-default, Open Graph, JSON-LD ; en-tête EN / FR
   components/           Liste, Carte (carte de tirs), BandeauAccueil, CalculTS, CourbeMiDistance,
-                        CourbeHouston, TableauZones, TableauVolumes (tous prennent une prop lang)
+                        CourbeHouston, TableauZones, TableauVolumes (tous prennent une prop lang),
+                        TableauDonnees (chiffres d'un graphique à déplier), Signature (auteur et date)
   data/                 saisons.json (part de mi-distance par saison, depuis 1997-98), cartes.json (cartes de tirs),
                         mi-distance.json et true-shooting.json (chiffres des articles)
   pages/                anglais : index, glossary/, analysis/, legal, 404
@@ -55,7 +57,8 @@ donnees/                pipeline de la base NBA (projet uv, Python ≥ 3.12, duc
   nba/tables/           boxscores, referentiels, tirs, actions, duels, possessions, tracking
   nba/cinq.py           reconstruction des cinq sur le terrain
   nba/vues.sql          vues de nba.duckdb (stats_saison, stats_carriere, tirs_zones, parcours…)
-  nba/tests.py          30 tests de la base
+  nba/tests.py          tests de la base
+  hebdo/                maj.sh (mise à jour du lundi) et installer.sh (son timer systemd, sur le PC)
   DICTIONNAIRE.md       tables, colonnes, conventions et pièges (fait foi)
   exemples.sql          questions d'exemple en SQL
 BASE_NBA.md             cahier des charges de la base, décisions, tests attendus
@@ -69,12 +72,14 @@ Hors du dépôt, ignorés par Git : `base/` (Parquet et `nba.duckdb`, environ 40
   - `npm install`, puis `npm run dev` pour développer ;
   - `npm run build`, puis `npm run preview` pour vérifier la version finale.
 - **Pour un build identique à la CI** : `GITHUB_REPOSITORY=AntoineBrousse/basket-stats npm run build`. Avec le domaine défini, la base est `/`.
-- **Langues.** Chaque page a une clé dans `ROUTES` (`src/site.ts`), par exemple `'mi-distance': { en: 'analysis/midrange-shot/', fr: 'fr/analyses/tir-mi-distance/' }`.
+- **Langues.** Chaque page a une clé dans `ROUTES` (`src/routes.ts`), par exemple `'mi-distance': { en: 'analysis/midrange-shot/', fr: 'fr/analyses/tir-mi-distance/' }`.
   - `adresse(page, lang)` donne le lien, et `Page.astro` en déduit canonical, hreflang et lien EN / FR.
   - Ne jamais écrire une adresse interne en dur : utiliser `adresse()` ou `lien()`.
   - Pas de redirection automatique selon la langue du navigateur.
 - **Props de `Page.astro`** : `lang`, `page` (absente pour la 404), `titre`, `description`, `donnees` (JSON-LD), `article`, `noindex`, `image` et `imageAlt` (image de partage propre à la page).
 - **Ajouter une page** : l'écrire en anglais et en français, puis l'ajouter à `ROUTES` et à `PAGES`. Mettre ses chiffres dans un JSON de `src/data/`. Prévoir au moins un lien depuis une page existante.
+- **Dates** : quand le contenu d'une page change, mettre à jour `DATES` (`src/routes.ts`). Cette date s'affiche sur la page (`Signature.astro`) et part dans le JSON-LD et le sitemap.
+- **Graphiques** : chaque courbe est suivie de ses chiffres en tableau (`TableauDonnees.astro`). Sinon, ni les moteurs ni les IA ne peuvent les lire.
 - **Anciennes adresses françaises** (`/glossaire/`, `/analyses/`…) : elles redirigent vers `/fr/` via `redirects` dans `astro.config.mjs`. Le sitemap les exclut, comme la 404.
 - **Calculateur** (`CalculTS.astro`) : la valeur initiale est calculée au build, et le même module tourne dans le navigateur. La langue est lue dans `data-lang`.
 - **Images** : `uv run outils/images_partage.py`, après `npm install` pour les polices. Il produit les images de partage générales et les couvertures d'articles, avec les deux cartes de tirs et un titre court par langue.
@@ -87,11 +92,12 @@ Depuis `donnees/` :
 ```
 uv run python -m nba construire [--saisons 1997,2016] [--etapes boxscores,tirs]   # tout reconstruire, rien n'est retéléchargé
 uv run python -m nba maj        # saison en cours : redemande à NBA.com ce qui change
-uv run python -m nba tests      # 30 tests : totaux officiels, volumes de tirs, doublons, cinq sur le terrain…
+uv run python -m nba tests      # totaux officiels, volumes de tirs, doublons, cinq sur le terrain…
 uv run python -m nba vues       # recrée base/nba.duckdb
 uv run python -m nba exemples   # lance exemples.sql
 ```
 
+- **Mise à jour automatique** : chaque lundi à midi, le timer systemd `extrapass-base` lance `maj`, puis les tests, sur le PC. Il ne touche ni au dépôt ni au site. Détails dans `BASE_NBA.md`.
 - **Trois couches** :
   - les téléchargements bruts, dans `donnees-brutes/`, jamais redemandés sauf par `maj` ;
   - un Parquet par table et par saison, dans `base/parquet/<table>/<année>.parquet` ;

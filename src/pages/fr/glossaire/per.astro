@@ -4,22 +4,37 @@ import Signature from '../../../components/Signature.astro';
 import FormulePER from '../../../components/FormulePER.astro';
 import Reperes from '../../../components/Reperes.astro';
 import donnees from '../../../data/per.json';
-import { nombre } from '../../../format';
+import { portrait } from '../../../profil';
+import { nombre, pct } from '../../../format';
 import { adresse } from '../../../site';
 
 const n = (v: number, d = 0) => nombre('fr', v, d);
-const { reperes: r, duel } = donnees;
-const klay = duel.klay;
-const claxton = duel.claxton;
+const { reperes: r, duel, poids, seuil_tir: tir, temps_de_jeu: [reed, mitchell], match: { a, b } } = donnees;
+const [thompson, claxton] = duel;
 
 const paliers = [
-  { valeur: `< ${n(r.bas, 1)}`, label: 'Quart inférieur' },
-  { valeur: n(r.moyenne, 1), label: 'Moyenne NBA, fixée par la formule', accent: true },
-  { valeur: `≥ ${n(r.haut, 1)}`, label: 'Top 25 % des joueurs admissibles' },
-  { valeur: `≥ ${n(r.elite, 1)}`, label: 'Top 10 % des joueurs admissibles' },
+  { valeur: `< ${n(r.bas, 1)}`, label: 'Quart le moins bon' },
+  { valeur: n(r.moyenne), label: 'Moyenne NBA, fixée par la formule', accent: true },
+  { valeur: `≥ ${n(r.haut, 1)}`, label: 'Top 25 %' },
+  { valeur: `≥ ${n(r.elite, 1)}`, label: 'Top 10 %' },
 ];
 
-const description = 'Le PER résume la production d’un joueur par minute à partir du box score. Découvre sa définition, son échelle et ce qu’il ne mesure pas.';
+const signe = (v: number) => `${v > 0 ? '+' : '−'}${n(Math.abs(v), 2)}`;
+const actions = [
+  { valeur: signe(poids.panier3), label: 'Panier à 3 points' },
+  { valeur: signe(poids.panier2), label: 'Panier à 2 points' },
+  { valeur: signe(poids.interception), label: 'Interception' },
+  { valeur: signe(poids.lancer), label: 'Lancer franc réussi' },
+  { valeur: signe(poids.rebond_off), label: 'Rebond offensif, contre' },
+  { valeur: signe(poids.passe), label: 'Passe décisive' },
+  { valeur: signe(poids.rebond_def), label: 'Rebond défensif' },
+  { valeur: signe(poids.faute), label: 'Faute' },
+  { valeur: signe(poids.lancer_rate), label: 'Lancer franc raté' },
+  { valeur: signe(poids.tir_rate), label: 'Tir raté' },
+  { valeur: signe(poids.perte), label: 'Perte de balle' },
+];
+
+const description = 'Le PER est une note par minute, avec une moyenne de ligue fixée à 15. Ce qu’il compte, comment il se calcule, ses repères NBA et ce qu’il ne dit pas.';
 const sourceFormule = 'https://www.basketball-reference.com/about/per.html';
 ---
 <Page lang="fr" page="per" image="couvertures/per-fr.png" imageAlt={`PER : moyenne NBA ${donnees.saison}, ${donnees.reperes.moyenne}`} titre="PER : définition du Player Efficiency Rating en NBA" description={description}
@@ -27,59 +42,54 @@ const sourceFormule = 'https://www.basketball-reference.com/about/per.html';
   <div class="fiche">
     <div class="haut">
       <h1>Player Efficiency Rating (PER)</h1>
-      <p class="chapo">Le PER résume la production statistique d’un joueur par minute dans un seul score. Il valorise les actions qui aident son équipe et retire du poids aux actions qui lui coûtent, comme les tirs ratés et les pertes de balle.</p>
-      <p>Le score tient aussi compte du rythme de l’équipe, puis il est recalé pour que la moyenne NBA soit {n(r.moyenne, 1)}. C’est un raccourci pratique pour lire une ligne de box score, pas une note complète sur tout ce qu’un joueur apporte sur le terrain.</p>
+      <p class="chapo">Le Player Efficiency Rating (PER) est une note par minute. Il ajoute ce qu’un joueur réussit (paniers, passes, rebonds, contres, interceptions), retire ce qu’il gâche (tirs ratés, pertes de balle, fautes), puis cale la moyenne de la ligue à {n(r.moyenne)}. À 20, un joueur apporte donc un tiers de plus que la moyenne à chaque minute jouée.</p>
+      <p>Les points par match ne disent ni combien de temps un joueur est resté sur le terrain, ni ce qu’il fait d’autre que marquer. Le PER tient compte des deux, mais il ne voit que la feuille de match&nbsp;: une bonne défense sans contre ni interception n’y laisse presque rien.</p>
     </div>
-
-    <section aria-label="Repères PER">
+    <section aria-label="Repères du PER">
       <Reperes
-        titre="Comment lire le chiffre ?"
-        note={`Saison régulière ${donnees.saison} · joueurs ayant joué au moins ${n(donnees.minutes_minimum)} minutes.`}
+        titre={`Comment lire le chiffre\u00a0?`}
+        note={`Saison régulière ${donnees.saison}, joueurs à ${n(donnees.seuil.minutes)} minutes ou plus.`}
         paliers={paliers}
       />
-      <p>À lire ensuite : <a href={adresse('efg', 'fr')}>l’eFG%, pour comprendre l’efficacité au tir</a>.</p>
     </section>
   </div>
 
-  <div class="formule-large"><FormulePER lang="fr" /></div>
+  <FormulePER lang="fr" />
 
-  <div class="suite">
-      <h2>Pourquoi la formule est-elle si longue ?</h2>
-      <p>Le PER ne fait pas simplement l’addition des points, des rebonds et des passes. Il prend aussi en compte la réussite et les échecs au tir, les pertes de balle, les interceptions, les contres et les fautes. Chaque action reçoit un poids dans le calcul : elles n’ont pas toutes la même valeur dans sa formule.</p>
-      <p>Ensuite, le résultat est ramené aux minutes jouées pour comparer des joueurs qui n’ont pas le même temps de jeu. Un ajustement de rythme évite aussi de favoriser automatiquement les équipes qui jouent plus vite. Enfin, la moyenne de la ligue est fixée à {n(r.moyenne, 1)} pour donner un repère commun. Un PER de {n(r.moyenne, 1)} ne veut donc pas dire que le joueur marque {n(r.moyenne, 1)} points par match : c’est le centre de l’échelle.</p>
-
-      <h2>Pourquoi ne pas juste regarder les points ?</h2>
-      <p>Les points ne racontent qu’une partie de la ligne d’un joueur. Deux joueurs peuvent marquer autant en moyenne, tout en ayant des contributions différentes au rebond, à la création ou dans les autres actions comptées par le PER.</p>
-
-      <h2>Un exemple en NBA</h2>
-      <p>En {donnees.saison}, Klay Thompson et Nic Claxton ont marqué le même nombre de points par match. Leur PER, calculé à partir de l’ensemble du box score, est pourtant différent.</p>
+  <div class="fiche apres">
+    <div class="haut">
+      <h2>Autant de points, pas du tout la même note</h2>
+      <p>En {donnees.saison}, {thompson.joueur} et {claxton.joueur} ont la même moyenne de points. Leur PER n’a rien à voir.</p>
       <div class="duel">
-        <div>
-          <h3>{klay.joueur}</h3>
-          <p>{n(klay.points_par_match, 1)} points par match → <strong>PER {n(klay.per, 1)}</strong></p>
-        </div>
-        <div>
-          <h3>{claxton.joueur}</h3>
-          <p>{n(claxton.points_par_match, 1)} points par match → <strong>PER {n(claxton.per, 1)}</strong></p>
-        </div>
+        {duel.map((j) => (
+          <div>
+            <img src={portrait(j.joueur_id)} alt="" width="56" height="56" loading="lazy" onerror="this.remove()" />
+            <h3>{j.joueur}</h3>
+            <p>{n(j.points_par_match, 1)} points par match<br /><strong>PER {n(j.per, 1)}</strong></p>
+          </div>
+        ))}
       </div>
-      <p>Le PER donne plus de place que le total de points aux autres actions du box score. Il aide à voir cette différence, sans expliquer à lui seul pourquoi elle existe ni qui a le plus d’impact sur une victoire.</p>
-
+      <p>Thompson rate bien plus de tirs. Claxton prend trois fois plus de rebonds et fait plus du double de passes. Le PER compte tout ça.</p>
+    </div>
+    <section aria-label="Poids de chaque action">
+      <Reperes titre="Ce que vaut chaque action" note={`En points, dans une équipe moyenne en ${donnees.saison}.`} paliers={actions} />
+    </section>
+    <div class="suite">
       <h2>Ce que le PER ne dit pas</h2>
-      <p>Il regarde surtout ce qui apparaît dans le box score. Les écrans, les déplacements sans ballon, une bonne position défensive ou une aide qui détourne un tir peuvent compter pour l’équipe sans entrer directement dans ce score.</p>
-      <p>Comme le PER est calculé par minute, il ne mesure pas le volume total de travail sur une saison. Un joueur très productif sur un temps limité peut avoir un score élevé sans avoir joué autant qu’un titulaire. Pour analyser un match, il faut garder les minutes et le contexte à côté.</p>
+      <p>Il ne dit pas si un joueur tire bien. Un tir à 2 points de plus fait monter la note dès {pct('fr', tir.deux_points, 0)} de réussite, alors que la ligue est à {pct('fr', tir.ligue, 0)}. Tirer beaucoup, même mal, peut donc aider son PER.</p>
+      <p>Il ne dit pas non plus si un joueur tiendrait ce niveau plus longtemps. {reed.joueur} est devant {mitchell.joueur}, mais il joue {n(reed.minutes_par_match)} minutes par match, contre {n(mitchell.minutes_par_match)} pour Mitchell.</p>
 
       <h2>Au prochain match</h2>
-      <p>Quand un joueur marque moins, regarde aussi ses rebonds, ses passes et ses pertes de balle. Tu verras pourquoi le PER ne suit pas toujours exactement le total de points — et pourquoi il ne remplace pas le regard sur le match.</p>
+      <p>Regarde les petites lignes de la feuille de match. À temps de jeu égal, un joueur à {n(a.points)} points, {n(a.interceptions)} interceptions et {n(a.rebonds_off)} rebonds offensifs est bien mieux noté qu’un joueur à {n(b.points)} points qui a raté {n(b.tirs_rates)} tirs.</p>
 
       <div class="liens-fiche">
-        <p class="note">Statistiques : NBA.com, saison régulière {donnees.saison}. Calcul du PER : formule de John Hollinger publiée par <a href={sourceFormule}>Basketball-Reference</a>, recalculée par Extra Pass depuis la base locale. De légers écarts avec les valeurs d’autres sites sont possibles.</p>
-        <p>Sur le même thème : <a href={adresse('efg', 'fr')}>eFG%</a> · <a href={adresse('true-shooting', 'fr')}>True Shooting (TS%)</a></p>
+        <p class="note">Source&nbsp;: NBA.com, saison régulière {donnees.saison}. Formule de John Hollinger, publiée par <a href={sourceFormule}>Basketball-Reference</a> et recalculée ici&nbsp;: quelques dixièmes d’écart sont possibles avec d’autres sites.</p>
+        <p>Sur le même thème&nbsp;: <a href={adresse('efg', 'fr')}>l’eFG%, pour savoir ce que rapportent ses tirs</a> · <a href={adresse('true-shooting', 'fr')}>le True Shooting</a></p>
         <Signature lang="fr" page="per" />
       </div>
+    </div>
   </div>
-  <style>
-    .suite { max-width: 720px; margin: 0 auto 32px; }
-    .suite h2 { margin-top: 32px; font-size: 28px; }
-  </style>
 </Page>
+<style>
+  .apres section { margin-top: 32px; }
+</style>

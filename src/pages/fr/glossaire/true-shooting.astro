@@ -39,7 +39,7 @@ const description = `Le True Shooting (TS%) compte les points par tentative, lan
     <section aria-labelledby="calc">
       <CalculTS lang="fr" />
       <Reperes
-        titre={`C’est quoi un bon TS%\u00a0?`}
+        titre={`Comment lire le chiffre\u00a0?`}
         note={`Saison régulière ${donnees.saison}, joueurs à ${n(donnees.seuil.tirs_tentes)} tirs tentés ou plus.`}
         paliers={paliers}
       />
@@ -60,7 +60,7 @@ const description = `Le True Shooting (TS%) compte les points par tentative, lan
           <div>
             <img src={portrait(j.joueur_id)} alt="" width="56" height="56" loading="lazy" onerror="this.remove()" />
             <h3>{j.joueur}</h3>
-            <p>{p(effectiveFG(j.reussis, j.trois, j.tirs)!)} eFG% → <strong>{p(trueShooting(j.points, j.tirs, j.lancers)!)} TS%</strong></p>
+            <p>{p(effectiveFG(j.reussis, j.trois, j.tirs)!)} d’eFG%<br /><strong>{p(trueShooting(j.points, j.tirs, j.lancers)!)} de TS%</strong></p>
           </div>
         ))}
       </div>
@@ -85,6 +85,3 @@ const description = `Le True Shooting (TS%) compte les points par tentative, lan
     </div>
   </div>
 </Page>
-<style>
-  .duel img { float: right; width: 56px; height: 56px; margin: 0 0 4px 10px; border-radius: 50%; background: var(--fond); object-fit: cover; object-position: top; }
-</style>

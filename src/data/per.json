@@ -1,23 +1,86 @@
 {
+  "source": "Base NBA locale (box scores officiels NBA.com), PER recalculé le 22 décembre 2026",
   "saison": "2025-26",
-  "minutes_minimum": 500,
-  "joueurs_admissibles": 380,
+  "seuil": {
+    "minutes": 500
+  },
+  "joueurs": 380,
   "reperes": {
     "bas": 11.4701,
     "moyenne": 15.0,
     "haut": 17.1274,
     "elite": 20.2904
   },
-  "duel": {
-    "klay": {
+  "possession": 1.1352,
+  "rebond_offensif": 26.0,
+  "moyenne_brute": 0.349,
+  "calcul": {
+    "total": 14,
+    "minutes": 30
+  },
+  "poids": {
+    "panier3": 2.619641,
+    "panier2": 1.619641,
+    "interception": 1.135201,
+    "lancer": 0.893791,
+    "rebond_off": 0.840112,
+    "contre": 0.840112,
+    "passe": 0.666667,
+    "rebond_def": 0.295089,
+    "faute": -0.334961,
+    "lancer_rate": -0.426778,
+    "tir_rate": -0.840112,
+    "perte": -1.135201
+  },
+  "duel": [
+    {
       "joueur": "Klay Thompson",
+      "joueur_id": 202691,
       "points_par_match": 11.7391,
-      "per": 11.3444
+      "minutes_par_match": 21.65,
+      "per": 11.3444,
+      "rang": 293
     },
-    "claxton": {
+    {
       "joueur": "Nic Claxton",
+      "joueur_id": 1629651,
       "points_par_match": 11.7391,
-      "per": 17.655
+      "minutes_par_match": 27.83,
+      "per": 17.655,
+      "rang": 80
+    }
+  ],
+  "seuil_tir": {
+    "deux_points": 34.2,
+    "ligue": 55.0
+  },
+  "temps_de_jeu": [
+    {
+      "joueur": "Paul Reed",
+      "joueur_id": 1630194,
+      "points_par_match": 7.7538,
+      "minutes_par_match": 13.83,
+      "per": 24.5079,
+      "rang": 9
+    },
+    {
+      "joueur": "Donovan Mitchell",
+      "joueur_id": 1628378,
+      "points_par_match": 27.8857,
+      "minutes_par_match": 33.44,
+      "per": 22.9451,
+      "rang": 11
+    }
+  ],
+  "match": {
+    "a": {
+      "points": 6,
+      "interceptions": 3,
+      "rebonds_off": 4
+    },
+    "b": {
+      "points": 14,
+      "tirs_rates": 10
     }
   }
 }

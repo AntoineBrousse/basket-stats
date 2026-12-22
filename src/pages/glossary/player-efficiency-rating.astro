@@ -4,22 +4,37 @@ import Signature from '../../components/Signature.astro';
 import FormulePER from '../../components/FormulePER.astro';
 import Reperes from '../../components/Reperes.astro';
 import donnees from '../../data/per.json';
-import { nombre } from '../../format';
+import { portrait } from '../../profil';
+import { nombre, pct } from '../../format';
 import { adresse } from '../../site';
 
 const n = (v: number, d = 0) => nombre('en', v, d);
-const { reperes: r, duel } = donnees;
-const klay = duel.klay;
-const claxton = duel.claxton;
+const { reperes: r, duel, poids, seuil_tir: tir, temps_de_jeu: [reed, mitchell], match: { a, b } } = donnees;
+const [thompson, claxton] = duel;
 
 const paliers = [
-  { valeur: `< ${n(r.bas, 1)}`, label: 'Bottom quartile' },
-  { valeur: n(r.moyenne, 1), label: 'NBA average, set by the formula', accent: true },
-  { valeur: `≥ ${n(r.haut, 1)}`, label: 'Top 25% of qualified players' },
-  { valeur: `≥ ${n(r.elite, 1)}`, label: 'Top 10% of qualified players' },
+  { valeur: `< ${n(r.bas, 1)}`, label: 'Bottom quarter' },
+  { valeur: n(r.moyenne), label: 'NBA average, set by the formula', accent: true },
+  { valeur: `≥ ${n(r.haut, 1)}`, label: 'Top 25%' },
+  { valeur: `≥ ${n(r.elite, 1)}`, label: 'Top 10%' },
 ];
 
-const description = 'PER summarizes a player’s box-score production per minute. Learn what the Player Efficiency Rating measures, how to read it, and what it leaves out.';
+const signe = (v: number) => `${v > 0 ? '+' : '−'}${n(Math.abs(v), 2)}`;
+const actions = [
+  { valeur: signe(poids.panier3), label: 'Made three' },
+  { valeur: signe(poids.panier2), label: 'Made two' },
+  { valeur: signe(poids.interception), label: 'Steal' },
+  { valeur: signe(poids.lancer), label: 'Made free throw' },
+  { valeur: signe(poids.rebond_off), label: 'Offensive rebound, block' },
+  { valeur: signe(poids.passe), label: 'Assist' },
+  { valeur: signe(poids.rebond_def), label: 'Defensive rebound' },
+  { valeur: signe(poids.faute), label: 'Foul' },
+  { valeur: signe(poids.lancer_rate), label: 'Missed free throw' },
+  { valeur: signe(poids.tir_rate), label: 'Missed shot' },
+  { valeur: signe(poids.perte), label: 'Turnover' },
+];
+
+const description = 'PER is a per-minute grade with the league average set at 15. What it counts, how it’s calculated, what a good PER looks like, and what it doesn’t tell you.';
 const sourceFormula = 'https://www.basketball-reference.com/about/per.html';
 ---
 <Page lang="en" page="per" image="couvertures/per-en.png" imageAlt={`PER: NBA average ${donnees.saison}, ${donnees.reperes.moyenne}`} titre="PER: Player Efficiency Rating Definition and Scale" description={description}
@@ -27,59 +42,54 @@ const sourceFormula = 'https://www.basketball-reference.com/about/per.html';
   <div class="fiche">
     <div class="haut">
       <h1>Player Efficiency Rating (PER)</h1>
-      <p class="chapo">PER rolls a player’s box-score production into one per-minute rating. It gives weight to actions that help the team and subtracts for costly ones, such as missed shots and turnovers.</p>
-      <p>The rating also adjusts for team pace, then scales the league average to {n(r.moyenne, 1)}. That makes PER a handy shortcut for reading a box score, but it is not a complete grade of everything a player does on the court.</p>
+      <p class="chapo">Player Efficiency Rating (PER) is a per-minute grade. It adds up what a player does well (made shots, assists, rebounds, blocks, steals), subtracts what he wastes (missed shots, turnovers, fouls), then sets the league average at {n(r.moyenne)}. A player at 20 gives you a third more than average for every minute he plays.</p>
+      <p>Points per game don’t tell you how long a player was out there, or what he did besides score. PER accounts for both, but it only sees the box score: good defense that doesn’t end in a block or a steal barely shows up.</p>
     </div>
-
     <section aria-label="PER benchmarks">
       <Reperes
-        titre="How should you read the number?"
-        note={`${donnees.saison} regular season · players with at least ${n(donnees.minutes_minimum)} minutes.`}
+        titre="What’s a good PER?"
+        note={`${donnees.saison} regular season, players with at least ${n(donnees.seuil.minutes)} minutes.`}
         paliers={paliers}
       />
-      <p>Next up: <a href={adresse('efg', 'en')}>eFG%, a closer look at shooting efficiency</a>.</p>
     </section>
   </div>
 
-  <div class="formule-large"><FormulePER lang="en" /></div>
+  <FormulePER lang="en" />
 
-  <div class="suite">
-      <h2>Why is the formula so long?</h2>
-      <p>PER does not simply add points, rebounds, and assists. It also accounts for made and missed shots, turnovers, steals, blocks, and fouls. Each event gets a weight in the calculation; they do not all count the same way in the formula.</p>
-      <p>The result is then put on a per-minute basis so players with different playing time can be compared. A pace adjustment keeps faster teams from getting an automatic boost. Finally, the league average is set at {n(r.moyenne, 1)} as a shared reference point. A PER of {n(r.moyenne, 1)} does not mean a player scores {n(r.moyenne, 1)} points per game; it is the center of the scale.</p>
-
-      <h2>Why not just look at points?</h2>
-      <p>Points only tell part of a player’s box-score story. Two players can score the same amount per game and still contribute differently on the glass, as passers, or in the other events PER counts.</p>
-
-      <h2>An NBA example</h2>
-      <p>In {donnees.saison}, Klay Thompson and Nic Claxton scored the same number of points per game. Their PER, calculated from the full box score, still came out differently.</p>
+  <div class="fiche apres">
+    <div class="haut">
+      <h2>Same scoring average, very different grades</h2>
+      <p>In {donnees.saison}, {thompson.joueur} and {claxton.joueur} averaged the same number of points. Their PERs are nowhere near each other.</p>
       <div class="duel">
-        <div>
-          <h3>{klay.joueur}</h3>
-          <p>{n(klay.points_par_match, 1)} points per game → <strong>PER {n(klay.per, 1)}</strong></p>
-        </div>
-        <div>
-          <h3>{claxton.joueur}</h3>
-          <p>{n(claxton.points_par_match, 1)} points per game → <strong>PER {n(claxton.per, 1)}</strong></p>
-        </div>
+        {duel.map((j) => (
+          <div>
+            <img src={portrait(j.joueur_id)} alt="" width="56" height="56" loading="lazy" onerror="this.remove()" />
+            <h3>{j.joueur}</h3>
+            <p>{n(j.points_par_match, 1)} points per game<br /><strong>PER {n(j.per, 1)}</strong></p>
+          </div>
+        ))}
       </div>
-      <p>PER gives more weight than points alone to other box-score events. It helps show the difference, but it cannot explain the whole reason for it or tell you by itself who had more impact on a win.</p>
-
-      <h2>What PER does not tell you</h2>
-      <p>PER mostly sees what appears in the box score. Screens, off-ball movement, good defensive positioning, or help defense that forces a miss can matter to a team without showing up directly in the rating.</p>
-      <p>Because PER is calculated per minute, it does not measure a player’s total workload over a season. A player can post a high rate in limited playing time without logging as many minutes as a starter. Keep minutes and game context in view.</p>
+      <p>Thompson misses far more shots. Claxton grabs three times as many rebounds and more than twice as many assists. PER counts all of that.</p>
+    </div>
+    <section aria-label="Weight of each play">
+      <Reperes titre="What each play is worth" note={`In points, for an average team in ${donnees.saison}.`} paliers={actions} />
+    </section>
+    <div class="suite">
+      <h2>What PER doesn’t tell you</h2>
+      <p>It doesn’t tell you whether a player shoots well. One more two-pointer raises the grade as long as he hits {pct('en', tir.deux_points, 0)} of them, while the league hits {pct('en', tir.ligue, 0)}. So shooting a lot, even badly, can help a player’s PER.</p>
+      <p>It doesn’t tell you whether he’d keep it up in a bigger role, either. {reed.joueur} ranks ahead of {mitchell.joueur}, but he plays {n(reed.minutes_par_match)} minutes a game. Mitchell plays {n(mitchell.minutes_par_match)}.</p>
 
       <h2>Next time you watch</h2>
-      <p>When a player scores less, look at their rebounds, assists, and turnovers too. You will see why PER does not always move with points — and why it never replaces watching the game.</p>
+      <p>Read the small print in the box score. In the same minutes, a player with {n(a.points)} points, {n(a.interceptions)} steals and {n(a.rebonds_off)} offensive rebounds grades out well ahead of one with {n(b.points)} points and {n(b.tirs_rates)} missed shots.</p>
 
       <div class="liens-fiche">
-        <p class="note">Stats: NBA.com, {donnees.saison} regular season. PER calculation: John Hollinger’s formula as published by <a href={sourceFormula}>Basketball-Reference</a>, recalculated by Extra Pass from its local database. Small differences from other sites’ values are possible.</p>
-        <p>Related: <a href={adresse('efg', 'en')}>eFG%</a> · <a href={adresse('true-shooting', 'en')}>True Shooting (TS%)</a></p>
+        <p class="note">Source: NBA.com, {donnees.saison} regular season. John Hollinger’s formula, published by <a href={sourceFormula}>Basketball-Reference</a> and recalculated here, so numbers can differ by a few tenths from other sites.</p>
+        <p>Related: <a href={adresse('efg', 'en')}>eFG%, to see what his shots are worth</a> · <a href={adresse('true-shooting', 'en')}>True Shooting</a></p>
         <Signature lang="en" page="per" />
       </div>
+    </div>
   </div>
-  <style>
-    .suite { max-width: 720px; margin: 0 auto 32px; }
-    .suite h2 { margin-top: 32px; font-size: 28px; }
-  </style>
 </Page>
+<style>
+  .apres section { margin-top: 32px; }
+</style>

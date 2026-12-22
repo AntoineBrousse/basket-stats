@@ -5,79 +5,74 @@ import CalculEFG from '../../components/CalculEFG.astro';
 import Reperes from '../../components/Reperes.astro';
 import donnees from '../../data/efg.json';
 import { effectiveFG, fieldGoalPct } from '../../efg';
-import { nombre, pct } from '../../format';
+import { portrait } from '../../profil';
+import { date, nombre, pct } from '../../format';
 import { adresse } from '../../site';
 
 const n = (v: number, d = 0) => nombre('en', v, d);
 const p = (v: number, d = 1) => pct('en', v, d);
-
-const { reperes: r, duel } = donnees;
-const curry = duel.curry;
-const derozan = duel.derozan;
+const { reperes: r, duel, calcul: c, au_dessus_de_100: x, au_cercle: g, mi_temps: m } = donnees;
+const [curry, flagg] = duel;
+const points = 2 * c.reussis + c.trois;
 
 const paliers = [
-  { valeur: `< ${p(r.bas, 0)}`, label: 'Low' },
-  { valeur: p(r.moyenne), label: `NBA average (${donnees.saison})`, accent: true },
-  { valeur: `≥ ${p(r.haut)}`, label: 'Very efficient (top 25%)' },
-  { valeur: `≥ ${p(r.elite)}`, label: 'Elite (top 10%)' },
+  { valeur: `< ${p(r.bas)}`, label: 'Bottom quarter' },
+  { valeur: p(r.moyenne), label: 'NBA average', accent: true },
+  { valeur: `≥ ${p(r.haut)}`, label: 'Top 25%' },
+  { valeur: `≥ ${p(r.elite)}`, label: 'Top 10%' },
 ];
 
-const description = 'Effective Field Goal percentage (eFG%) measures shooting efficiency by adjusting for 3-pointers, without free throws. Definition, formula and calculator.';
+const description = `eFG% is shooting percentage where a made three counts as one and a half makes. Formula, calculator and the NBA league average: ${p(r.moyenne)} in ${donnees.saison}.`;
 ---
 <Page lang="en" page="efg" image="couvertures/efg-en.png" imageAlt={`eFG%: NBA average ${donnees.saison}, ${p(donnees.reperes.moyenne)}`} titre="Effective Field Goal (eFG%): Definition, Formula and Calculator" description={description}
   donnees={{ '@type': 'DefinedTerm', name: 'Effective Field Goal Percentage', termCode: 'eFG%', description }}>
   <div class="fiche">
     <div class="haut">
       <h1>Effective Field Goal (eFG%)</h1>
-      <p class="chapo">Effective Field Goal percentage (eFG%) measures shooting efficiency by adjusting for one simple rule: a 3-pointer is worth more than a 2-pointer.</p>
-      <p>Unlike raw field goal percentage (<strong>FG%</strong>), which treats every make the same, eFG% gives extra credit for made threes. In plain terms, it answers one question: how many points does a player produce per field goal attempt, without counting free throws?</p>
-      <h2>The formula</h2>
-      <p class="formule">(FGM + {n(0.5, 1)} × 3PM) ÷ FGA</p>
-      <p class="note"><strong>FGM</strong> = field goals made, <strong>3PM</strong> = 3-pointers made, <strong>FGA</strong> = field goals attempted.</p>
+      <p class="chapo">Effective field goal percentage (eFG%) is shooting percentage with one fix: a made three counts as one and a half makes. At {p(60, 0)}, a player scores {n(1.2, 1)} points per shot, the same as if he hit {p(60, 0)} of his shots on nothing but twos.</p>
+      <p>Regular field goal percentage (FG%) treats every make the same, even though a three is worth an extra point. eFG% fixes that. It still leaves out free throws, which is where <a href={adresse('true-shooting', 'en')}>True Shooting</a> comes in.</p>
     </div>
 
     <section aria-labelledby="calc">
       <CalculEFG lang="en" />
       <Reperes
-        titre="What’s a good number?"
-        note={`${donnees.saison} NBA regular season benchmarks.`}
+        titre="What’s a good eFG%?"
+        note={`${donnees.saison} regular season, players with at least ${n(donnees.seuil.tirs_tentes)} FGA.`}
         paliers={paliers}
       />
-      <p>Up next: <a href={adresse('true-shooting', 'en')}>True Shooting (which adds free throws)</a> · <a href={adresse('per', 'en')}>PER, per-minute production</a>.</p>
     </section>
 
     <div class="suite">
-      <h2>Why {n(0.5, 1)}?</h2>
-      <p>A 3-pointer is worth {n(50)}% more than a 2-pointer ({n(3)} points vs. {n(2)}). In the formula, every make counts as {n(1)}, and each made three gets an extra {n(0.5, 1)} — making it count as {n(1.5, 1)} field goals.</p>
-      <p>Take {n(10)} shots. A player who goes {n(4)}-for-{n(10)}, all from three, scores {n(12)} points: a {p(effectiveFG(4, 4, 10)!, 0)} eFG%. A player who goes {n(5)}-for-{n(10)}, all on twos, scores {n(10)} points: a {p(effectiveFG(5, 0, 10)!, 0)} eFG%.</p>
+      <h2>How is eFG% calculated?</h2>
+      <p class="formule">(FGM + {n(0.5, 1)} × 3PM) ÷ FGA</p>
+      <p class="note"><strong>FGM</strong> = field goals made, <strong>3PM</strong> = 3-pointers made, <strong>FGA</strong> = field goals attempted.</p>
+      <p><strong>Why {n(0.5, 1)}?</strong> A three is worth half again as much as a two. So every make counts as 1, and every made three adds another {n(0.5, 1)}.</p>
+      <p><strong>An example.</strong> A player goes {n(c.reussis)}-for-{n(c.tentes)} with {n(c.trois)} threes. That’s worth {n(c.reussis + 0.5 * c.trois)} makes on {n(c.tentes)} shots: {p(effectiveFG(c.reussis, c.trois, c.tentes)!, 0)}. Check it against the points: he scored {n(points)}, or {n(points / c.tentes, 1)} per shot.</p>
+      <p><strong>Can it go over {p(100, 0)}?</strong> Yes. On {date('en', x.date, true)}, {x.joueur} went {n(x.reussis)}-for-{n(x.tentes)} with {n(x.trois)} threes: {p(effectiveFG(x.reussis, x.trois, x.tentes)!, 0)}.</p>
 
-      <h2>Why not just use FG%?</h2>
-      <p>Because raw FG% treats every make equally. In that {n(10)}-shot example, raw FG% favors the {n(5)}-for-{n(10)} shooter on twos, even though the 3-point shooter put two more points on the board on the same number of shots.</p>
-
-      <h2>An NBA example</h2>
-      <p>In {donnees.saison}, {derozan.joueur} made a higher share of his shots than {curry.joueur}. Once threes get their proper weight, the order flips.</p>
+      <h2>Same shooting percentage, almost nine points apart</h2>
+      <p>In {donnees.saison}, {curry.joueur} and {flagg.joueur} made the same share of their shots. eFG% pulls them far apart.</p>
       <div class="duel">
-        <div>
-          <h3>{curry.joueur}</h3>
-          <p>{p(fieldGoalPct(curry.reussis, curry.tentes)!)} FG% → <strong>{p(effectiveFG(curry.reussis, curry.trois, curry.tentes)!)} eFG%</strong></p>
-        </div>
-        <div>
-          <h3>{derozan.joueur}</h3>
-          <p>{p(fieldGoalPct(derozan.reussis, derozan.tentes)!)} FG% → <strong>{p(effectiveFG(derozan.reussis, derozan.trois, derozan.tentes)!)} eFG%</strong></p>
-        </div>
+        {duel.map((j) => (
+          <div>
+            <img src={portrait(j.joueur_id)} alt="" width="56" height="56" loading="lazy" onerror="this.remove()" />
+            <h3>{j.joueur}</h3>
+            <p>{p(fieldGoalPct(j.reussis, j.tentes)!)} FG%<br /><strong>{p(effectiveFG(j.reussis, j.trois, j.tentes)!)} eFG%</strong></p>
+          </div>
+        ))}
       </div>
-      <p>Shot for shot, Curry scores far more points per attempt because a huge share of his makes come from deep.</p>
+      <p>Half of Curry’s makes are threes. For Flagg, it’s one in eight. So at the same FG%, Curry scores a lot more per shot.</p>
 
-      <h2>What it doesn’t tell you</h2>
-      <p>eFG% leaves out free throws: a player who gets to the line often creates more points than his eFG% suggests. To count everything, use <a href={adresse('true-shooting', 'en')}>True Shooting (TS%)</a>.</p>
-      <p>It also ignores shot difficulty and creation. A center who only dunks near the rim will almost always post a higher eFG% than the guard setting him up from outside.</p>
+      <h2>What eFG% doesn’t tell you</h2>
+      <p>It doesn’t tell you who the best shooter is. Among players with at least {n(donnees.seuil.tirs_tentes)} FGA, Rudy Gobert ranks {n(g.rang_gobert)}nd and Stephen Curry {n(g.rang_curry)}th. Gobert takes almost nine out of ten shots at the rim, where the league makes two out of three.</p>
+      <p>It doesn’t see shot difficulty, either. A wide-open three and a three with a hand in your face count the same.</p>
 
       <h2>Next time you watch</h2>
-      <p>If a shooter is {n(4)}-for-{n(10)} from deep while a big is {n(5)}-for-{n(10)} inside, the big has the prettier FG% on the box score — yet the shooter gave his team more points per shot.</p>
+      <p>At halftime, the broadcast shows each team’s shooting percentage. Check the made threes too. A team at {n(m.reussis)}-for-{n(m.tentes)} with {n(m.trois)} threes is shooting {p(fieldGoalPct(m.reussis, m.tentes)!, 0)}, but its eFG% is {p(effectiveFG(m.reussis, m.trois, m.tentes)!, 0)}: better than the NBA average.</p>
 
       <div class="liens-fiche">
-        <p class="note">Source: NBA.com ({donnees.saison} regular season).</p>
-        <p>Related: <a href={adresse('true-shooting', 'en')}>True Shooting (TS%)</a> · <a href={adresse('mi-distance', 'en')}>Why the midrange shot disappeared</a></p>
+        <p class="note">Source: NBA.com, {donnees.saison} regular season.</p>
+        <p>Related: <a href={adresse('true-shooting', 'en')}>True Shooting, with free throws</a> · <a href={adresse('mi-distance', 'en')}>why the midrange shot disappeared</a></p>
         <Signature lang="en" page="efg" />
       </div>
     </div>

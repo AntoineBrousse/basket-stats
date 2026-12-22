@@ -43,9 +43,10 @@ Le site est bilingue : l'anglais à la racine (`src/pages/`), le français sous 
 | Besoin | Fichier |
 |---|---|
 | Nom du site, textes communs (en-tête, pied de page) | `src/site.ts` |
-| Adresse d'une page dans chaque langue | `ROUTES` dans `src/site.ts` |
+| Adresse d'une page dans chaque langue | `ROUTES` dans `src/routes.ts` |
+| Date de mise à jour d'une page (affichée, sitemap) | `DATES` dans `src/routes.ts` |
 | Nom de domaine, anciennes adresses redirigées | `astro.config.mjs` (domaine : aussi Settings > Pages > Custom domain) |
-| Ajouter une page | L'écrire dans les deux langues (`src/pages/…` et `src/pages/fr/…`), puis l'ajouter à `ROUTES` et `PAGES` dans `src/site.ts` |
+| Ajouter une page | L'écrire dans les deux langues (`src/pages/…` et `src/pages/fr/…`), puis l'ajouter à `ROUTES` et `DATES` (`src/routes.ts`) et à `PAGES` (`src/site.ts`) |
 | Couleurs et polices | `src/styles/site.css` |
 | Chiffres des pages (les mêmes dans les deux langues) | `src/data/` |
 | Images de partage et couvertures d'articles | `uv run outils/images_partage.py` (après `npm install`) : `public/share.png` et `public/partage.png`, puis `public/couvertures/<article>-en.png` et `-fr.png` |
@@ -87,8 +88,18 @@ python3 outils/seo_automatiser.py
 
 Les rapports sont écrits dans `rapports-seo/`, ignoré par Git.
 
+Le rapport `google-performances.json` donne aussi les recherches et les affichages dans les
+réponses IA de Google sur 28 jours.
+
 Google est inspecté avec l'API Search Console existante. Google ne permet pas à ce script
 de forcer l'indexation générale d'une URL ; il fournit l'état réel de l'inspection.
+
+Pour renvoyer le sitemap à Google après une mise en ligne (autorisation dans le navigateur la
+première fois) :
+
+```bash
+.venv/bin/python outils/search_console.py --envoyer-sitemap
+```
 
 Pour soumettre aussi toutes les URL publiques du sitemap à Bing :
 
