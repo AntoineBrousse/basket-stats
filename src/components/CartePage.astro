@@ -1,17 +1,27 @@
 ---
 // Une carte qui mène à une page du site : listes, accueil et bloc « Continuer ».
 // Le lien porte sur le titre, et son ::after couvre toute la carte.
-import { CATEGORIES, adresse, sansCoupure, type EntreePage, type Lang } from '../site';
+import { nombre, pct } from '../format';
+import { CATEGORIES, adresse, lien, sansCoupure, type EntreePage, type Lang } from '../site';
 interface Props {
   lang: Lang;
   entree: EntreePage;
   badge?: boolean; // la catégorie, utile seulement quand la liste en mélange plusieurs
+  grande?: boolean; // toute la largeur, avec l'image de couverture
   niveau?: 2 | 3; // niveau du titre dans la page
 }
-const { lang, entree, badge = false, niveau = 3 } = Astro.props;
+const { lang, entree, badge = false, grande = false, niveau = 3 } = Astro.props;
+const { moyenne } = entree;
 const Titre = `h${niveau}` as 'h2' | 'h3';
 ---
-<div class="carte">
+<div class:list={['carte', { grande }]}>
+  {grande && entree.couverture && <img src={lien(`couvertures/${entree.couverture}-${lang}.png`)} width="1200" height="630" alt="" />}
+  {moyenne && (
+    <p class="moyenne">
+      <strong>{moyenne.pourcentage ? pct(lang, moyenne.valeur) : nombre(lang, moyenne.valeur, 1)}</strong>{' '}
+      {lang === 'fr' ? 'moyenne NBA' : 'NBA average'} {moyenne.saison}
+    </p>
+  )}
   {badge && <span class:list={['categorie', `categorie-${entree.rubrique}`]}>{CATEGORIES[lang][entree.rubrique]}</span>}
   <div class="texte">
     <Titre class="titre"><a href={adresse(entree.page, lang)} set:html={sansCoupure(entree.titre[lang])} /></Titre>
@@ -60,6 +70,7 @@ const Titre = `h${niveau}` as 'h2' | 'h3';
     grid-column: 1 / -1;
     grid-row: 1;
     justify-self: end;
+    align-self: start;
     padding: 5px 8px;
     border-radius: 999px;
     background: #eef1ff;
@@ -72,6 +83,8 @@ const Titre = `h${niveau}` as 'h2' | 'h3';
   }
   .categorie-jeu { background: #fff5c8; color: #665000; }
   .categorie-analyses { background: #eef0f6; color: #39425e; }
+  .moyenne { grid-column: 1 / -1; grid-row: 1; justify-self: start; margin: 0 0 22px; color: var(--gris); font-size: 13px; font-weight: 600; line-height: 1.3; }
+  .moyenne strong { display: block; color: var(--bleu); font: 800 34px/1 var(--titre); }
   .texte { grid-column: 1; grid-row: 2; align-self: end; min-width: 0; }
   .titre { max-width: 420px; margin: 0; font: 800 27px/1.02 var(--titre); letter-spacing: -0.01em; }
   .titre a { color: var(--encre); text-decoration: none; }
@@ -95,11 +108,26 @@ const Titre = `h${niveau}` as 'h2' | 'h3';
     transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
   }
   .carte:hover .fleche { border-color: var(--jaune); background: var(--jaune); color: var(--encre); transform: translateX(2px); }
+  .grande { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 38px; column-gap: 28px; }
+  .grande img { grid-column: 1; grid-row: 1 / 3; display: block; width: 100%; height: auto; border-radius: 8px; }
+  .grande .texte { grid-column: 2; }
+  .grande .titre { max-width: none; font-size: clamp(30px, 3.1vw, 40px); }
+  .grande .resume { max-width: none; font-size: 17px; }
+  .grande .fleche { grid-column: 3; }
+  @media (max-width: 760px) {
+    .grande { grid-template-columns: minmax(0, 1fr) 38px; column-gap: 14px; }
+    .grande img { grid-column: 1 / -1; grid-row: 1; margin-bottom: 18px; }
+    .grande .texte { grid-column: 1; }
+    .grande .fleche { grid-column: 2; }
+  }
   @media (max-width: 520px) {
     .carte { grid-template-columns: minmax(0, 1fr) 34px; min-height: 0; padding: 16px; }
     .categorie { margin-bottom: 12px; }
+    .moyenne { margin-bottom: 16px; }
     .titre { font-size: 24px; }
+    .grande .titre { font-size: 28px; }
     .resume { font-size: 14px; }
+    .grande .resume { font-size: 15px; }
     .fleche { width: 34px; height: 34px; }
   }
   @media (prefers-reduced-motion: reduce) {

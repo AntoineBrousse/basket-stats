@@ -1,5 +1,7 @@
 // Les réglages du site : tout se change ici.
 import type { Lang } from './format';
+import efg from './data/efg.json';
+import per from './data/per.json';
 import saisons from './data/saisons.json';
 export type { Lang } from './format';
 
@@ -71,6 +73,9 @@ export interface EntreePage {
   rubrique: Rubrique;
   titre: Record<Lang, string>;
   resume: Record<Lang, string>;
+  moyenne?: { valeur: number; saison: string; pourcentage?: boolean }; // glossaire : la moyenne NBA de la stat
+  date?: string; // analyses : la plus récente passe en premier, en grand
+  couverture?: string; // analyses : public/couvertures/<couverture>-<lang>.png
 }
 
 // Ajoute une ligne ici (et la page dans les deux langues) pour qu'elle apparaisse dans l'accueil et les rubriques.
@@ -110,6 +115,7 @@ export const PAGES: EntreePage[] = [
       fr: 'L’efficacité au tir qui donne aux 3 points leur vraie valeur, sans les lancers francs.',
       en: 'Shooting efficiency that gives 3-pointers their true weight, without free throws.',
     },
+    moyenne: { valeur: efg.reperes.moyenne, saison: efg.saison, pourcentage: true },
   },
   {
     page: 'per',
@@ -119,6 +125,7 @@ export const PAGES: EntreePage[] = [
       fr: 'Une note par minute qui résume la production de box score, avec ses biais.',
       en: 'A per-minute box-score rating, with a few important blind spots.',
     },
+    moyenne: { valeur: per.reperes.moyenne, saison: per.saison },
   },
   {
     page: 'mi-distance',
@@ -128,6 +135,8 @@ export const PAGES: EntreePage[] = [
       fr: `Les tirs de ${saisons.length} saisons : qui a abandonné la mi-distance, et qui la garde encore en vie.`,
       en: `Every shot from ${saisons.length} seasons: who gave up on the midrange, and who’s still keeping it alive.`,
     },
+    date: '2026-12-18',
+    couverture: 'mi-distance',
   },
 ];
 
