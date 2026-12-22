@@ -32,14 +32,15 @@ Le travail éditorial suit quatre étapes, chacune décrite par un skill install
 ```
 astro.config.mjs        domaine, redirections des anciennes adresses françaises, sitemap
 src/
-  site.ts               nom du site, TEXTES communs, PAGES (listes)
+  site.ts               nom du site, TEXTES communs, PAGES (cartes des listes), suite() (bloc « Continuer »)
   routes.ts             ROUTES (adresse de chaque page en en/fr) et DATES (dernier changement de contenu)
   format.ts             nombre(), pct(), saison(), date() par langue (36,8 % / 36.8%) ; n'importe rien d'autre
   true-shooting.ts      calcul et commentaire du True Shooting (build et navigateur)
   layouts/Page.astro    <head> complet : lang, canonical, hreflang en/fr/x-default, Open Graph, JSON-LD ; en-tête EN / FR
   components/           Liste, Carte (carte de tirs), BandeauAccueil, CalculTS, CourbeMiDistance,
                         CourbeHouston, TableauZones, TableauVolumes (tous prennent une prop lang),
-                        TableauDonnees (chiffres d'un graphique à déplier), Signature (auteur et date)
+                        TableauDonnees (chiffres d'un graphique à déplier), Signature (auteur et date),
+                        CartePage (carte vers une page), Continuer (bas de page), OngletsJeux
   data/                 saisons.json (part de mi-distance par saison, depuis 1997-98), cartes.json (cartes de tirs),
                         mi-distance.json et true-shooting.json (chiffres des articles)
   pages/                anglais : index, glossary/, analysis/, legal, 404
@@ -77,7 +78,9 @@ Hors du dépôt, ignorés par Git : `base/` (Parquet et `nba.duckdb`, environ 40
   - Ne jamais écrire une adresse interne en dur : utiliser `adresse()` ou `lien()`.
   - Pas de redirection automatique selon la langue du navigateur.
 - **Props de `Page.astro`** : `lang`, `page` (absente pour la 404), `titre`, `description`, `donnees` (JSON-LD), `article`, `noindex`, `image` et `imageAlt` (image de partage propre à la page).
-- **Ajouter une page** : l'écrire en anglais et en français, puis l'ajouter à `ROUTES` et à `PAGES`. Mettre ses chiffres dans un JSON de `src/data/`. Prévoir au moins un lien depuis une page existante.
+- **Ajouter une page** : l'écrire en anglais et en français, puis l'ajouter à `ROUTES` et à `PAGES`. Mettre ses chiffres dans un JSON de `src/data/`. Prévoir au moins un lien depuis une page existante. Dans `PAGES`, une fiche a aussi sa `moyenne` NBA (lue dans son JSON), et une analyse sa `date` et sa `couverture` : la plus récente s'affiche en grand.
+- **Bloc « Continuer »** : `Page.astro` l'ajoute tout seul en bas des fiches, des articles et des jeux, avec un jeu, une stat et une analyse. Rien à écrire dans la page ; pour choisir les cartes, voir `SUITES` dans `src/site.ts`.
+- **« mi-distance »** ne doit pas se couper en fin de ligne dans les titres et les cartes : `sansCoupure()` (`src/site.ts`), avec `set:html`.
 - **Dates** : quand le contenu d'une page change, mettre à jour `DATES` (`src/routes.ts`). Cette date s'affiche sur la page (`Signature.astro`) et part dans le JSON-LD et le sitemap.
 - **Graphiques** : chaque courbe est suivie de ses chiffres en tableau (`TableauDonnees.astro`). Sinon, ni les moteurs ni les IA ne peuvent les lire.
 - **Anciennes adresses françaises** (`/glossaire/`, `/analyses/`…) : elles redirigent vers `/fr/` via `redirects` dans `astro.config.mjs`. Le sitemap les exclut, comme la 404.

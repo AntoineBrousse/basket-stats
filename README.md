@@ -46,6 +46,7 @@ Le site est bilingue : l'anglais à la racine (`src/pages/`), le français sous 
 | Adresse d'une page dans chaque langue | `ROUTES` dans `src/routes.ts` |
 | Date de mise à jour d'une page (affichée, sitemap) | `DATES` dans `src/routes.ts` |
 | Nom de domaine, anciennes adresses redirigées | `astro.config.mjs` (domaine : aussi Settings > Pages > Custom domain) |
+| Cartes du bloc « Continuer », en bas des pages | `suite()` dans `src/site.ts` |
 | Ajouter une page | L'écrire dans les deux langues (`src/pages/…` et `src/pages/fr/…`), puis l'ajouter à `ROUTES` et `DATES` (`src/routes.ts`) et à `PAGES` (`src/site.ts`) |
 | Couleurs et polices | `src/styles/site.css` |
 | Chiffres des pages (les mêmes dans les deux langues) | `src/data/` |

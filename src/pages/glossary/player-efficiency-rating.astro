@@ -6,7 +6,6 @@ import Reperes from '../../components/Reperes.astro';
 import donnees from '../../data/per.json';
 import { portrait } from '../../profil';
 import { nombre, pct } from '../../format';
-import { adresse } from '../../site';
 
 const n = (v: number, d = 0) => nombre('en', v, d);
 const { reperes: r, duel, poids, seuil_tir: tir, temps_de_jeu: [reed, mitchell], match: { a, b } } = donnees;
@@ -84,7 +83,6 @@ const sourceFormula = 'https://www.basketball-reference.com/about/per.html';
 
       <div class="liens-fiche">
         <p class="note">Source: NBA.com, {donnees.saison} regular season. John Hollinger’s formula, published by <a href={sourceFormula}>Basketball-Reference</a> and recalculated here, so numbers can differ by a few tenths from other sites.</p>
-        <p>Related: <a href={adresse('efg', 'en')}>eFG%, to see what his shots are worth</a> · <a href={adresse('true-shooting', 'en')}>True Shooting</a></p>
         <Signature lang="en" page="per" />
       </div>
     </div>
