@@ -6,7 +6,6 @@ import CourbeMiDistance from '../../components/CourbeMiDistance.astro';
 import TableauZones from '../../components/TableauZones.astro';
 import CourbeHouston from '../../components/CourbeHouston.astro';
 import TableauVolumes from '../../components/TableauVolumes.astro';
-import PortraitNBA from '../../components/PortraitNBA.astro';
 import { NOM, adresse, lien } from '../../site';
 import { date, nombre, pct, saison } from '../../format';
 import saisons from '../../data/saisons.json';
@@ -75,10 +74,6 @@ const alt = `NBA shot charts, ${avant.saison} and ${apres.saison}: the midrange 
     <p>Still, not everyone followed. Who’s holding out?</p>
 
     <h2>Today, DeRozan carries it and Gilgeous-Alexander makes it pay</h2>
-    <div class="test-portraits">
-      <PortraitNBA joueurId={der.joueur_id} nom="DeMar DeRozan" lang="en" />
-      <PortraitNBA joueurId={efficace.joueur_id} nom="Shai Gilgeous-Alexander" lang="en" />
-    </div>
     <p>No one is more committed to this shot than DeMar DeRozan. In {apres.saison}, nearly half of his shots came from midrange ({p(der.part_de_ses_tirs)}).</p>
     <p>The team rankings follow him around. Since {saison(der.equipe_en_tete_depuis)}, the team with the highest share of midrange shots has always been his: San Antonio, then Chicago, then Sacramento, and Denver this season. Nine straight seasons.</p>
     <p>And he makes them at a good clip: {p(der.reussite)}, well above the league average from midrange. But even for him, the shot is worth less than an average three.</p>

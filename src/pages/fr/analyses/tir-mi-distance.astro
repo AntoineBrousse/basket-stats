@@ -6,7 +6,6 @@ import CourbeMiDistance from '../../../components/CourbeMiDistance.astro';
 import TableauZones from '../../../components/TableauZones.astro';
 import CourbeHouston from '../../../components/CourbeHouston.astro';
 import TableauVolumes from '../../../components/TableauVolumes.astro';
-import PortraitNBA from '../../../components/PortraitNBA.astro';
 import { NOM, adresse, lien } from '../../../site';
 import { date, nombre, pct, saison } from '../../../format';
 import saisons from '../../../data/saisons.json';
@@ -75,10 +74,6 @@ const alt = `Cartes des tirs NBA en ${avant.saison} et en ${apres.saison} : la m
     <p>Pourtant, tout le monde n’a pas suivi. Qui résiste ?</p>
 
     <h2>Aujourd’hui, DeRozan le porte et Gilgeous-Alexander le rentabilise</h2>
-    <div class="test-portraits">
-      <PortraitNBA joueurId={der.joueur_id} nom="DeMar DeRozan" lang="fr" />
-      <PortraitNBA joueurId={efficace.joueur_id} nom="Shai Gilgeous-Alexander" lang="fr" />
-    </div>
     <p>Celui qui tient le plus à ce tir, c’est DeMar DeRozan. En {apres.saison}, près d’un de ses tirs sur deux part de mi-distance ({p(der.part_de_ses_tirs)}).</p>
     <p>Le classement des équipes suit ses changements de club. Depuis {saison(der.equipe_en_tete_depuis)}, l’équipe qui prend la plus grande part de tirs à mi-distance est toujours la sienne : San Antonio, puis Chicago, puis Sacramento, et Denver cette saison. Neuf saisons de suite.</p>
     <p>Et il le rentre bien : {p(der.reussite)} de réussite, nettement au-dessus de la moyenne de la ligue à mi-distance. Mais même chez lui, ce tir rapporte moins qu’un 3 points moyen.</p>

@@ -8,7 +8,9 @@ import saisons from '../../data/saisons.json';
 <Page lang="fr" page="accueil" titre={NOM} description={`Comprendre la NBA par les chiffres : stats avancées expliquées simplement, calculateurs et analyses de ${saisons.length} saisons de tirs.`}
   donnees={{ '@type': 'WebSite', name: NOM }}>
   <BandeauAccueil slot="bandeau" lang="fr" />
-  <h1 class="accueil">Comprendre la NBA par les chiffres</h1>
-  <p class="chapo">Des stats avancées expliquées simplement, des calculateurs pour tes propres matchs et des analyses faites sur les vraies données.</p>
+  <section class="accueil-intro" aria-labelledby="accueil-titre">
+    <h1 class="accueil" id="accueil-titre">Comprendre la NBA par les chiffres</h1>
+    <p class="chapo">Des stats avancées expliquées simplement, des calculateurs pour tes propres matchs et des analyses faites sur les vraies données.</p>
+  </section>
   <Liste lang="fr" />
 </Page>
