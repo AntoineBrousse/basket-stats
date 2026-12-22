@@ -41,6 +41,7 @@ export const TEXTES = {
     source: 'Source des statistiques :',
     independant: 'Site indépendant, sans lien avec la NBA.',
     legal: 'Mentions légales',
+    continuer: 'Continuer',
     image: 'partage.png',
     imageAlt: 'Le tir à mi-distance disparaît : la part des tirs NBA pris à mi-distance',
     locale: 'fr_FR',
@@ -57,14 +58,23 @@ export const TEXTES = {
     source: 'Stats source:',
     independant: 'Independent site, not affiliated with the NBA.',
     legal: 'Legal notice',
+    continuer: 'Keep going',
     image: 'share.png',
     imageAlt: 'The midrange shot is disappearing: share of NBA shots taken from midrange',
     locale: 'en_US',
   },
 };
 
+export type Rubrique = 'jeu' | 'glossaire' | 'analyses';
+export interface EntreePage {
+  page: Page;
+  rubrique: Rubrique;
+  titre: Record<Lang, string>;
+  resume: Record<Lang, string>;
+}
+
 // Ajoute une ligne ici (et la page dans les deux langues) pour qu'elle apparaisse dans l'accueil et les rubriques.
-export const PAGES: { page: Page; rubrique: 'glossaire' | 'analyses' | 'jeu'; titre: Record<Lang, string>; resume: Record<Lang, string> }[] = [
+export const PAGES: EntreePage[] = [
   {
     page: 'jeu',
     rubrique: 'jeu',
@@ -120,3 +130,31 @@ export const PAGES: { page: Page; rubrique: 'glossaire' | 'analyses' | 'jeu'; ti
     },
   },
 ];
+
+// La catégorie affichée sur les cartes.
+export const CATEGORIES: Record<Lang, Record<Rubrique, string>> = {
+  fr: { jeu: 'Jeux', glossaire: 'Glossaire', analyses: 'Analyse' },
+  en: { jeu: 'Games', glossaire: 'Glossary', analyses: 'Analysis' },
+};
+
+// Bloc « Continuer » : un jeu, une stat et une analyse, jamais la page ouverte.
+// Sans précision ici, on prend la première page de chaque rubrique dans PAGES.
+const SUITES: Partial<Record<Page, Page[]>> = {
+  'mi-distance': ['jeu', 'efg', 'true-shooting'],
+};
+export const suite = (page?: Page): EntreePage[] => {
+  const rubriqueEntiere = page === 'glossaire' || page === 'analyses' ? page : undefined;
+  if (!page || (!rubriqueEntiere && !PAGES.some((p) => p.page === page))) return [];
+  const choix = SUITES[page];
+  if (choix) return choix.map((c) => PAGES.find((p) => p.page === c)!);
+  return (['jeu', 'glossaire', 'analyses'] as const)
+    .filter((r) => r !== rubriqueEntiere)
+    .flatMap((r) => PAGES.find((p) => p.rubrique === r && p.page !== page) ?? []);
+};
+
+// « mi-distance » ne se coupe jamais en fin de ligne. À passer à set:html, pour nos propres textes.
+export const sansCoupure = (texte: string) =>
+  texte
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/mi-distance/gi, '<span class="insecable">$&</span>');

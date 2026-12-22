@@ -1,0 +1,108 @@
+---
+// Une carte qui mène à une page du site : listes, accueil et bloc « Continuer ».
+// Le lien porte sur le titre, et son ::after couvre toute la carte.
+import { CATEGORIES, adresse, sansCoupure, type EntreePage, type Lang } from '../site';
+interface Props {
+  lang: Lang;
+  entree: EntreePage;
+  badge?: boolean; // la catégorie, utile seulement quand la liste en mélange plusieurs
+  niveau?: 2 | 3; // niveau du titre dans la page
+}
+const { lang, entree, badge = false, niveau = 3 } = Astro.props;
+const Titre = `h${niveau}` as 'h2' | 'h3';
+---
+<div class="carte">
+  {badge && <span class:list={['categorie', `categorie-${entree.rubrique}`]}>{CATEGORIES[lang][entree.rubrique]}</span>}
+  <div class="texte">
+    <Titre class="titre"><a href={adresse(entree.page, lang)} set:html={sansCoupure(entree.titre[lang])} /></Titre>
+    <p class="resume" set:html={sansCoupure(entree.resume[lang])} />
+  </div>
+  <span class="fleche" aria-hidden="true">→</span>
+</div>
+<style>
+  .carte {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 38px;
+    grid-template-rows: auto 1fr;
+    column-gap: 14px;
+    height: 100%;
+    min-height: 172px;
+    padding: 18px;
+    border: 1px solid #d5dced;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(16, 20, 38, 0.035);
+    overflow: hidden;
+    transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+  }
+  .carte::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--bleu);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 150ms ease;
+  }
+  .carte:hover {
+    transform: translateY(-2px);
+    border-color: #aebaff;
+    background: #fdfdff;
+    box-shadow: 0 10px 24px rgba(16, 20, 38, 0.075);
+  }
+  .carte:hover::before { transform: scaleY(1); }
+  .carte:has(a:focus-visible) { outline: 3px solid var(--jaune); outline-offset: 2px; box-shadow: 0 0 0 2px var(--encre); }
+  .categorie {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: end;
+    padding: 5px 8px;
+    border-radius: 999px;
+    background: #eef1ff;
+    color: #1734c5;
+    font-size: 11px;
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .categorie-jeu { background: #fff5c8; color: #665000; }
+  .categorie-analyses { background: #eef0f6; color: #39425e; }
+  .texte { grid-column: 1; grid-row: 2; align-self: end; min-width: 0; }
+  .titre { max-width: 420px; margin: 0; font: 800 27px/1.02 var(--titre); letter-spacing: -0.01em; }
+  .titre a { color: var(--encre); text-decoration: none; }
+  .titre a::after { content: ''; position: absolute; inset: 0; }
+  .titre a:focus-visible { outline: none; box-shadow: none; }
+  .resume { max-width: 440px; margin: 9px 0 0; color: var(--gris); font-size: 15px; line-height: 1.42; }
+  .fleche {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid #dce2f1;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--bleu);
+    font-size: 20px;
+    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+  }
+  .carte:hover .fleche { border-color: var(--jaune); background: var(--jaune); color: var(--encre); transform: translateX(2px); }
+  @media (max-width: 520px) {
+    .carte { grid-template-columns: minmax(0, 1fr) 34px; min-height: 0; padding: 16px; }
+    .categorie { margin-bottom: 12px; }
+    .titre { font-size: 24px; }
+    .resume { font-size: 14px; }
+    .fleche { width: 34px; height: 34px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .carte, .carte::before, .fleche { transition: none; }
+  }
+</style>

@@ -1,0 +1,18 @@
+---
+// Bloc « Continuer » en bas des pages : 2 ou 3 cartes, jamais la page ouverte (choix : suite() dans site.ts).
+// Page.astro l'affiche tout seul : rien à ajouter dans les pages.
+import CartePage from './CartePage.astro';
+import { TEXTES, type EntreePage, type Lang } from '../site';
+interface Props { lang: Lang; entrees: EntreePage[] }
+const { lang, entrees } = Astro.props;
+---
+<section class="continuer" aria-labelledby="continuer-titre">
+  <h2 id="continuer-titre">{TEXTES[lang].continuer}</h2>
+  <ul>{entrees.map((entree) => <li><CartePage lang={lang} entree={entree} badge /></li>)}</ul>
+</section>
+<style>
+  .continuer { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--trait); }
+  h2 { margin: 0 0 16px; }
+  ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+  li { min-width: 0; }
+</style>
