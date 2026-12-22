@@ -38,6 +38,7 @@ def main():
 
     google = sortie / "google-search-console.json"
     google_csv = sortie / "google-search-console.csv"
+    google_performances = sortie / "google-performances.json"
     lancer(
         [
             str(RACINE / ".venv/bin/python"),
@@ -47,6 +48,8 @@ def main():
             str(google),
             "--export-csv",
             str(google_csv),
+            "--export-performances",
+            str(google_performances),
         ]
     )
 
@@ -69,7 +72,7 @@ def main():
         json.dumps(
             {
                 "sortie": str(sortie),
-                "google": [str(google), str(google_csv)],
+                "google": [str(google), str(google_csv), str(google_performances)],
                 "bing": [str(bing), str(bing_csv)],
                 "soumissionBing": args.submit_bing,
             },

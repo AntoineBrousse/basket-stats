@@ -18,7 +18,8 @@ Ce document est la checklist à suivre avant d'ajouter ou de modifier une page s
 Toute page existe en anglais à la racine et en français sous `/fr/`.
 
 - Créer les fichiers anglais et français.
-- Ajouter la page à `ROUTES` dans `src/site.ts`.
+- Ajouter la page à `ROUTES` et à `DATES` dans `src/routes.ts`.
+- À chaque changement de contenu, mettre à jour sa date dans `DATES`.
 - Ajouter les liens éditoriaux à `PAGES` lorsque la page doit apparaître dans les listes.
 - Utiliser `adresse()` pour tous les liens internes.
 - Ne jamais écrire une URL interne en dur.
@@ -110,6 +111,7 @@ indiquer `NBA.com` dans la fiche ou la méthode.
 - Les mêmes données doivent produire les mêmes conclusions en français et en anglais.
 - La saison en cours doit être présentée comme incomplète avec sa date de données.
 - Les saisons incomparables ou les limites de mesure doivent être expliquées.
+- Mettre les chiffres d'un graphique dans un tableau (`TableauDonnees.astro`) : un SVG ne se cite pas.
 - Avant publication, comparer chaque chiffre affiché à `atelier/<sujet>/enquete.md`.
 - Vérifier les conversions anglaise/française de format :
   français `36,8 %`, anglais `36.8%`.

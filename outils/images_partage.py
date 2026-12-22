@@ -5,7 +5,9 @@
 """Images du site, une par langue, à partir de src/data/ :
 - images de partage générales : public/partage.png (français) et public/share.png (anglais) ;
 - couvertures d'articles : public/couvertures/<article>-fr.png et -en.png (les deux cartes de tirs
-  de src/data/cartes.json, en grand, avec un titre court).
+  de src/data/cartes.json, en grand, avec un titre court) ;
+- couvertures des jeux et des fiches : même dossier, un titre et un motif (cartes d'indices, grille,
+  ou le chiffre moyen de la ligue, lu dans src/data/).
 
 Depuis la racine du site, après `npm install` (pour les polices) :
 
@@ -119,6 +121,69 @@ def couverture(article: str, lang: str, tmp: Path) -> Image.Image:
     return img
 
 
+def lire(nom: str) -> dict:
+    return json.loads((RACINE / f"src/data/{nom}.json").read_text())
+
+
+def fiche(nom: str, valeur: str, saison: str) -> dict:
+    return {
+        "fr": {"titre": nom, "sous": "Définition, formule et repères", "valeur": valeur.replace(".", ","), "legende": f"moyenne NBA {saison}"},
+        "en": {"titre": nom, "sous": "Definition, formula, benchmarks", "valeur": valeur.replace(" ", ""), "legende": f"{saison} NBA average"},
+    }
+
+
+efg, ts, per = lire("efg"), lire("true-shooting"), lire("per")
+AFFICHES = {  # page -> textes par langue ; sans « valeur », le motif est celui du jeu
+    "profil": {
+        "fr": {"titre": "Le Profil", "sous": "Devine le joueur NBA à ses stats", "bas": "Un joueur par jour"},
+        "en": {"titre": "The Stat Sheet", "sous": "Guess the NBA player from his stats", "bas": "A new player every day"},
+    },
+    "portrait": {
+        "fr": {"titre": "Le Portrait", "sous": "Trouve le joueur NBA caché", "bas": "Un joueur par jour"},
+        "en": {"titre": "The Portrait", "sous": "Guess the hidden NBA player", "bas": "A new player every day"},
+    },
+    "true-shooting": fiche("True Shooting", f"{ts['reperes']['moyenne']:.1f} %", ts["saison"]),
+    "efg": fiche("eFG%", f"{efg['reperes']['moyenne']:.1f} %", efg["saison"]),
+    "per": fiche("PER", f"{per['reperes']['moyenne']:.0f}", per["saison"]),
+}
+
+
+def affiche(page: str, lang: str, tmp: Path) -> Image.Image:
+    t = AFFICHES[page][lang]
+    img = Image.new("RGB", (1200, 630), FOND)
+    d = ImageDraw.Draw(img)
+
+    def ecrire(texte, corps, x, y, couleur, droite):
+        """Écrit sans dépasser `droite` : réduit le corps si besoin."""
+        while d.textlength(texte, font=police(800, corps, tmp)) > droite - x:
+            corps -= 2
+        d.text((x, y), texte, font=police(800, corps, tmp), fill=couleur)
+
+    gauche = 640 if "valeur" in t else 700
+    ecrire(t["titre"], 124, 72, 150, BLANC, gauche)
+    ecrire(t["sous"], 50, 72, 306, BLANC, gauche)
+    if "valeur" in t:
+        ecrire(t["valeur"], 210, 700, 150, JAUNE, 1140)
+        ecrire(t["legende"], 42, 704, 380, BLANC, 1140)
+    else:
+        ecrire(t["bas"], 42, 72, 384, JAUNE, gauche)
+        clair = (64, 90, 236)
+        if page == "profil":  # six cartes d'indices, une seule ouverte
+            for i in range(6):
+                x, y = 760 + i % 2 * 190, 96 + i // 2 * 150
+                d.rounded_rectangle([x, y, x + 170, y + 130], radius=14, fill=JAUNE if i == 0 else clair)
+                signe = "PTS" if i == 0 else "?"
+                f = police(800, 64, tmp)
+                d.text((x + 85, y + 65), signe, font=f, fill=FOND if i == 0 else BLANC, anchor="mm")
+        else:  # la grille d'attributs qui se remplit
+            for ligne, justes in enumerate(((1,), (0, 2), (0, 1, 3), (0, 1, 2, 3))):
+                for col in range(4):
+                    x, y = 760 + col * 96, 122 + ligne * 96
+                    d.rounded_rectangle([x, y, x + 84, y + 84], radius=12, fill=JAUNE if col in justes else clair)
+    d.text((72, 540), NOM, font=police(800, 38, tmp), fill=BLANC)
+    return img
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         (RACINE / "public/couvertures").mkdir(exist_ok=True)
@@ -126,6 +191,11 @@ def main():
             for lang in ("fr", "en"):
                 cible = RACINE / "public/couvertures" / f"{article}-{lang}.png"
                 couverture(article, lang, Path(tmp)).save(cible, optimize=True)
+                print(f"{cible.relative_to(RACINE)} ({lang})")
+        for page in AFFICHES:
+            for lang in ("fr", "en"):
+                cible = RACINE / "public/couvertures" / f"{page}-{lang}.png"
+                affiche(page, lang, Path(tmp)).save(cible, optimize=True)
                 print(f"{cible.relative_to(RACINE)} ({lang})")
         for lang, textes in TEXTES.items():
             img = Image.new("RGB", (1200, 630), FOND)

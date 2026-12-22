@@ -86,7 +86,7 @@ def exporter(rapport, chemin_json=None, chemin_csv=None):
         lignes = [
             {
                 "url": item["url"],
-                **item["crawlInfo"],
+                **(item["crawlInfo"] or {"note": item["note"]}),  # inspection différée : pas d'infos de crawl
             }
             for item in rapport["urls"]
         ]

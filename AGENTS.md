@@ -54,6 +54,9 @@ outils/
   images_partage.py     génère les images de partage et les couvertures (uv run, polices de node_modules)
   image_tailles.py      génère l'image de partage du simulateur de taille (uv run)
   verifier_site.py      contrôle dist/ : liens, ancres, sitemap, lang, canonical, hreflang réciproques, redirections
+  search_console.py     lit Google Search Console (indexation, recherches, réponses IA) et renvoie le sitemap
+  bing_webmaster.py     lit Bing Webmaster Tools et lui soumet des URL avec --submit-bing
+  seo_automatiser.py    lance les deux et écrit leurs rapports dans rapports-seo/ (accès et clés : README.md)
 donnees/                pipeline de la base NBA (projet uv, Python ≥ 3.12, duckdb, nba_api)
   nba/__main__.py       commandes : construire, maj, vues, tests, exemples
   nba/config.py         chemins (base/, donnees-brutes/), saison en cours, phases
@@ -92,7 +95,7 @@ Hors du dépôt, ignorés par Git : `base/` (Parquet et `nba.duckdb`, environ 40
 - **Anciennes adresses françaises** (`/glossaire/`, `/analyses/`…) : elles redirigent vers `/fr/` via `redirects` dans `astro.config.mjs`. Le sitemap les exclut, comme la 404.
 - **Calculateur** (`CalculTS.astro`) : la valeur initiale est calculée au build, et le même module tourne dans le navigateur. La langue est lue dans `data-lang`.
 - **Simulateur de taille** (`SimulateurTaille.astro`) : il liste les joueurs de la saison en cours, arrêtés à la date écrite sur la page. Pour le rafraîchir, lancer `uv run python -m nba.tailles` depuis `donnees/`, relire les deux pages, puis mettre à jour `DATES`. Son image : `uv run outils/image_tailles.py`.
-- **Images** : `uv run outils/images_partage.py`, après `npm install` pour les polices. Il produit les images de partage générales et les couvertures d'articles, avec les deux cartes de tirs et un titre court par langue.
+- **Images** : `uv run outils/images_partage.py`, après `npm install` pour les polices. Il produit les images de partage générales, les couvertures d'articles (les deux cartes de tirs et un titre court par langue) et celles des jeux et des fiches.
 - **Contrôle avant toute mise en ligne** : `npm run build`, puis `python3 outils/verifier_site.py`, qui renvoie un code d'erreur au moindre problème.
 
 ## La base NBA

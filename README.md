@@ -51,7 +51,7 @@ Le site est bilingue : l'anglais à la racine (`src/pages/`), le français sous 
 | Couleurs et polices | `src/styles/site.css` |
 | Chiffres des pages (les mêmes dans les deux langues) | `src/data/` |
 | Simulateur de taille : chiffres et image | `uv run python -m nba.tailles` depuis `donnees/` (écrit `src/data/tailles.json`), puis `uv run outils/image_tailles.py` depuis la racine |
-| Images de partage et couvertures d'articles | `uv run outils/images_partage.py` (après `npm install`) : `public/share.png` et `public/partage.png`, puis `public/couvertures/<article>-en.png` et `-fr.png` |
+| Images de partage et couvertures (articles, jeux, fiches) | `uv run outils/images_partage.py` (après `npm install`) : `public/share.png` et `public/partage.png`, puis `public/couvertures/<page>-en.png` et `-fr.png` |
 
 Avant de mettre en ligne, après `npm run build` : `python3 outils/verifier_site.py` contrôle les liens, le sitemap, les langues, les canonical et les hreflang.
 
