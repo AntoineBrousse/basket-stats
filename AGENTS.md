@@ -74,6 +74,8 @@ donnees/                pipeline de la base NBA (projet uv, Python ≥ 3.12, duc
 journal/                Worker Cloudflare : une ligne par requête dans une base D1, sans donnée personnelle.
                         Se déploie à part (npx wrangler deploy), pas avec le site ; voir journal/README.md
 BASE_NBA.md             cahier des charges de la base, décisions, tests attendus
+JEU.md                  règles, données et choix des deux jeux ; JEU-PISTES.md pour les idées
+SEO-CONTENU.md          checklist avant d'ajouter ou de modifier une page
 ```
 
 Hors du dépôt, ignorés par Git : `base/` (Parquet et `nba.duckdb`, environ 400 Mo), `donnees-brutes/` (téléchargements et réponses NBA.com, environ 1,2 Go), `atelier/` (enquêtes, brouillons, journal).
@@ -170,4 +172,4 @@ uv run python -m nba exemples   # lance exemples.sql
 ## À savoir
 
 - **Compte GitHub** : le dépôt appartient au compte AntoineBrousse. Si `gh` a plusieurs comptes, vérifier le compte actif (`gh auth status`) avant un push. Le workflow de déploiement a besoin du scope `workflow`.
-- **HTTPS** : le domaine est configuré dans GitHub Pages, mais la redirection forcée vers HTTPS n'était pas encore activée à la dernière vérification.
+- **HTTPS** : `http://extrapass.app` redirige bien vers HTTPS (vérifié le 22 décembre 2026). Le site passe par Cloudflare, devant GitHub Pages.
