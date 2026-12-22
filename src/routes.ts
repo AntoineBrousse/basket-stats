@@ -21,12 +21,12 @@ export type Page = keyof typeof ROUTES;
 // Date du dernier vrai changement de contenu (texte, chiffres, liens), à mettre à jour avec la page.
 // Une retouche de style ne compte pas : Google ignore ces dates dès qu'elles ne sont plus fiables.
 export const DATES: Record<Page, { modifie: string; publie?: { en: string; fr: string } }> = {
-  accueil: { modifie: '2026-12-21' },
+  accueil: { modifie: '2026-12-22' },
   glossaire: { modifie: '2026-12-22' },
   'true-shooting': { modifie: '2026-12-22' },
   efg: { modifie: '2026-12-22' },
   per: { modifie: '2026-12-22' },
-  analyses: { modifie: '2026-12-19' },
+  analyses: { modifie: '2026-12-22' },
   'mi-distance': { modifie: '2026-12-22', publie: { en: '2026-12-19', fr: '2026-12-18' } },
   jeu: { modifie: '2026-12-22' },
   portrait: { modifie: '2026-12-22' },
