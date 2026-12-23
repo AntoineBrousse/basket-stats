@@ -29,8 +29,8 @@ const description = `L’eFG% est un pourcentage au tir où un 3 points compte p
   <div class="fiche">
     <div class="haut">
       <h1>Effective Field Goal (eFG%)</h1>
-      <p class="chapo">L’Effective Field Goal (eFG%) est un pourcentage de réussite au tir où un panier à 3 points compte pour un panier et demi. À {p(60, 0)}, un joueur marque {n(1.2, 1)} point par tir, autant que s’il mettait {p(60, 0)} de ses tirs uniquement à 2 points.</p>
-      <p>Le pourcentage classique (FG%) met tous les paniers à égalité, alors qu’un tir à 3 points rapporte un point de plus. L’eFG% corrige ça, sans compter les lancers francs&nbsp;: pour les ajouter, c’est le <a href={adresse('true-shooting', 'fr')}>True Shooting</a>.</p>
+      <p class="chapo">L’Effective Field Goal (eFG%) est un pourcentage de réussite au tir où un panier à 3 points compte pour un panier et demi. Imaginons un joueur qui met {n(2)} tirs sur {n(4)}, tous les deux à 3 points. Ses {n(2)} paniers comptent pour {n(3)}&nbsp;: son eFG% est de {p(75, 0)}, alors que son pourcentage au tir classique est de {p(50, 0)}.</p>
+      <p>Ce pourcentage classique (FG%) met tous les paniers à égalité, alors qu’un tir à 3 points rapporte un point de plus. L’eFG% corrige ça, sans compter les lancers francs&nbsp;: pour les ajouter, c’est le <a href={adresse('true-shooting', 'fr')}>True Shooting</a>.</p>
     </div>
 
     <section aria-labelledby="calc">
@@ -73,7 +73,7 @@ const description = `L’eFG% est un pourcentage au tir où un 3 points compte p
       <p>Il ne voit pas non plus la difficulté. Un 3 points ouvert et un 3 points avec un défenseur sur le dos comptent pareil.</p>
 
       <h2>Au prochain match</h2>
-      <p>À la mi-temps, l’écran affiche le pourcentage au tir des deux équipes. Regarde aussi le nombre de 3 points réussis. À {n(m.reussis)} sur {n(m.tentes)} dont {n(m.trois)} à 3 points, une équipe est à {p(fieldGoalPct(m.reussis, m.tentes)!, 0)} au tir, mais à {p(effectiveFG(m.reussis, m.trois, m.tentes)!, 0)} d’eFG%&nbsp;: elle fait mieux que la moyenne NBA.</p>
+      <p>À la mi-temps, l’écran affiche le pourcentage au tir des deux équipes. Regarde aussi le nombre de 3 points réussis. Imaginons une équipe qui a mis {n(m.reussis)} tirs sur {n(m.tentes)}, dont {n(m.trois)} à 3 points. Elle est à {p(fieldGoalPct(m.reussis, m.tentes)!, 0)} au tir, mais à {p(effectiveFG(m.reussis, m.trois, m.tentes)!, 0)} d’eFG%&nbsp;: elle fait mieux que la moyenne NBA.</p>
     </div>
   </div>
 

@@ -160,14 +160,15 @@ def lire(nom: str) -> dict:
     return json.loads((RACINE / f"src/data/{nom}.json").read_text())
 
 
-def fiche(nom: str, valeur: str, saison: str) -> dict:
+def fiche(nom: str, valeur: str, saison: str, fr: str = "moyenne NBA {}", en: str = "{} NBA average") -> dict:
     return {
-        "fr": {"titre": nom, "sous": "Définition, formule et repères", "valeur": valeur.replace(".", ","), "legende": f"moyenne NBA {saison}"},
-        "en": {"titre": nom, "sous": "Definition, formula, benchmarks", "valeur": valeur.replace(" ", ""), "legende": f"{saison} NBA average"},
+        "fr": {"titre": nom, "sous": "Définition, formule et repères", "valeur": valeur.replace(".", ","), "legende": fr.format(saison)},
+        "en": {"titre": nom, "sous": "Definition, formula, benchmarks", "valeur": valeur.replace(" ", ""), "legende": en.format(saison)},
     }
 
 
 efg, ts, per, usg, pace = lire("efg"), lire("true-shooting"), lire("per"), lire("usg"), lire("pace")
+ratings = lire("ratings")
 AFFICHES = {  # page -> textes par langue ; sans « valeur », le motif est celui du jeu
     "profil": {
         "fr": {"titre": "Le Profil", "sous": "Devine le joueur NBA à ses stats", "bas": "Un joueur par jour"},
@@ -182,6 +183,10 @@ AFFICHES = {  # page -> textes par langue ; sans « valeur », le motif est celu
     "per": fiche("PER", f"{per['reperes']['moyenne']:.0f}", per["saison"]),
     "usage-rate": fiche("USG%", f"{usg['reperes']['moyenne']:.1f} %", usg["saison"]),
     "pace": fiche("Pace", f"{pace['reperes']['moyenne']:.1f}", pace["saison"]),
+    "offensive-rating": fiche("Offensive Rating", f"{ratings['moyenne']:.1f}", ratings["saison"]),
+    "defensive-rating": fiche("Defensive Rating", f"{ratings['moyenne']:.1f}", ratings["saison"]),
+    # La moyenne du net rating est toujours 0 : on montre le meilleur de la ligue.
+    "net-rating": fiche("Net Rating", f"+{ratings['net']['premier']['net_rating']:.1f}", ratings["saison"], "meilleur de la NBA, {}", "best in the NBA, {}"),
 }
 
 

@@ -30,8 +30,8 @@ const description = `Le pace mesure le nombre d’attaques qu’une équipe joue
   <div class="fiche">
     <div class="haut">
       <h1>Pace</h1>
-      <p class="chapo">Le pace est le nombre d’attaques qu’une équipe joue en {n(48)} minutes, la durée d’un match. Une attaque, ou possession, commence quand l’équipe récupère le ballon et finit quand l’adversaire le récupère. À {n(100)} de pace, elle attaque environ {n(100)} fois et défend autant.</p>
-      <p>Plus le pace est haut, plus les totaux montent, sans que l’équipe joue mieux. Pour savoir si elle attaque bien, regarde ses points pour {n(100)} possessions&nbsp;: c’est l’offensive rating.</p>
+      <p class="chapo">Le pace est le nombre d’attaques qu’une équipe joue en {n(48)} minutes, la durée d’un match. Une attaque, ou possession, commence quand l’équipe récupère le ballon et finit quand l’adversaire le récupère. Imaginons un match où chaque équipe attaque {n(100)} fois en {n(48)} minutes&nbsp;: leur pace est de {n(100)}.</p>
+      <p>Plus le pace est haut, plus les totaux montent, sans que l’équipe joue mieux. Pour savoir si elle attaque bien, regarde ses points pour {n(100)} possessions&nbsp;: c’est l’<a href={adresse('offensive-rating', 'fr')}>offensive rating</a>.</p>
     </div>
 
     <section aria-label="Repères du pace">
@@ -67,7 +67,7 @@ const description = `Le pace mesure le nombre d’attaques qu’une équipe joue
     </div>
     <div>
       <h2>Au prochain match</h2>
-      <p>À la fin du premier quart-temps, une équipe à {n(100)} de pace a déjà joué environ {n(25)} attaques. Regarde les tirs tentés et les pertes de balle&nbsp;: si les possessions s’enchaînent, le match est rapide&nbsp;; si elles s’étirent, il est lent.</p>
+      <p>À la fin du premier quart-temps, une équipe dont le pace est de {n(100)} a déjà joué environ {n(25)} attaques. Regarde les tirs tentés et les pertes de balle&nbsp;: si les possessions s’enchaînent, le match est rapide&nbsp;; si elles s’étirent, il est lent.</p>
 
       <div class="liens-fiche">
         <p class="note">Source&nbsp;: NBA.com, saison régulière {donnees.saison}. Formule de <a href="https://www.basketball-reference.com/about/glossary.html">Basketball-Reference</a>. Les possessions sont estimées depuis les feuilles de match, comme le fait le site.</p>

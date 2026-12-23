@@ -1,0 +1,37 @@
+---
+// « Compter les attaques » : la même étape pour le pace et les trois ratings, avec la même formule partout.
+import { nombre, type Lang } from '../format';
+import Equation from './Equation.astro';
+interface Props {
+  lang: Lang;
+  numero?: number; // 0 : sans pastille
+  adverses?: boolean; // les attaques de l'adversaire (defensive rating)
+}
+const { lang, numero = 1, adverses = false } = Astro.props;
+const fr = lang === 'fr';
+const n = (v: number, d = 0) => nombre(lang, v, d);
+const rebonds = fr
+  ? ['rebonds offensifs', `rebonds offensifs + rebonds défensifs ${adverses ? 'de l’équipe' : 'adverses'}`]
+  : ['offensive rebounds', `offensive rebounds + ${adverses ? 'team' : 'opponent'} defensive rebounds`];
+---
+<article class="etape">
+  <h3>{numero > 0 && <span class="numero" aria-hidden="true">{numero}</span>}{fr
+    ? (adverses ? 'Compter les attaques de l’adversaire' : 'Compter les attaques')
+    : (adverses ? 'Count the opponent’s possessions' : 'Count the possessions')}</h3>
+  <Equation nom={fr ? 'attaques' : 'possessions'} termes={[
+    { texte: fr ? 'tirs tentés' : 'shots attempted' },
+    { signe: '+', texte: `${n(0.4, 1)} × ${fr ? 'lancers francs tentés' : 'free throws attempted'}` },
+    { signe: '+', texte: fr ? 'pertes de balle' : 'turnovers' },
+    { signe: '−', texte: `${n(1.07, 2)} × ${fr ? 'tirs ratés' : 'missed shots'}`, fraction: [rebonds[0], rebonds[1]] },
+  ]} />
+  <div class="explications">
+    <p>{adverses && (fr
+        ? 'Tous ces chiffres sont ceux de l’adversaire, sauf les rebonds défensifs, pris par l’équipe qui défend. '
+        : 'Every number here belongs to the opponent, except the defensive rebounds, which the defending team grabs. ')}{fr
+      ? `Une attaque se termine par un tir, des lancers ou une perte de balle. Un tir raté suivi d’un rebond offensif ne la termine pas\u00a0: on retire donc la part des tirs ratés que ${adverses ? 'l’attaque' : 'l’équipe'} récupère.`
+      : `A possession ends with a shot, free throws or a turnover. A missed shot that the offense rebounds doesn’t end it: take out the share of missed shots the ${adverses ? 'offense' : 'team'} gets back.`}</p>
+    {fr
+      ? <p><strong>Pourquoi {n(0.4, 1)} et {n(1.07, 2)}&nbsp;?</strong> Deux lancers francs valent environ un tir, un peu moins car certains arrivent seuls (panier avec faute, faute technique)&nbsp;: chaque lancer compte pour {n(0.4, 1)}. Le {n(1.07, 2)} corrige les rebonds d’équipe, absents des comptes individuels.</p>
+      : <p><strong>Why {n(0.4, 1)} and {n(1.07, 2)}?</strong> Two free throws are worth about one shot, a little less because some come alone (and-ones, technicals): each free throw counts as {n(0.4, 1)}. The {n(1.07, 2)} corrects for team rebounds, which don’t show up in individual totals.</p>}
+  </div>
+</article>

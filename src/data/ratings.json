@@ -1,0 +1,126 @@
+{
+  "source": "Base NBA locale (box scores officiels NBA.com), calcul du 23 décembre 2026",
+  "saison": "2025-26",
+  "equipes": 30,
+  "moyenne": 116.61928744366423,
+  "offensive": {
+    "premier": {
+      "equipe_id": 1610612743,
+      "equipe": "Denver Nuggets",
+      "offensive_rating": 123.2274442235291
+    },
+    "dernier": {
+      "equipe_id": 1610612751,
+      "equipe": "Brooklyn Nets",
+      "offensive_rating": 109.39874901135283
+    },
+    "duel": [
+      {
+        "equipe_id": 1610612762,
+        "equipe": "Utah Jazz",
+        "points_par_match": 117.58536585365853,
+        "offensive_rating": 114.66908688763313,
+        "rang_offensive_rating": 22,
+        "pace": 101.66818945660644
+      },
+      {
+        "equipe_id": 1610612738,
+        "equipe": "Boston Celtics",
+        "points_par_match": 114.85365853658537,
+        "offensive_rating": 121.88384380024475,
+        "rang_offensive_rating": 2,
+        "pace": 94.13587322581141
+      }
+    ],
+    "styles": [
+      {
+        "equipe_id": 1610612739,
+        "equipe": "Cleveland Cavaliers",
+        "offensive_rating": 120.18202866522654,
+        "rang_efg": 5,
+        "rang_rebond_off": 9
+      },
+      {
+        "equipe_id": 1610612745,
+        "equipe": "Houston Rockets",
+        "offensive_rating": 120.01432023371383,
+        "rang_efg": 17,
+        "rang_rebond_off": 1
+      }
+    ]
+  },
+  "defensive": {
+    "premier": {
+      "equipe_id": 1610612760,
+      "equipe": "Oklahoma City Thunder",
+      "defensive_rating": 108.52023869416008
+    },
+    "dernier": {
+      "equipe_id": 1610612764,
+      "equipe": "Washington Wizards",
+      "defensive_rating": 123.85670875759443
+    },
+    "duel": [
+      {
+        "equipe_id": 1610612751,
+        "equipe": "Brooklyn Nets",
+        "encaisses_par_match": 115.91463414634147,
+        "defensive_rating": 120.404773687993,
+        "rang_defensive_rating": 26,
+        "pace": 96.18203190263856
+      },
+      {
+        "equipe_id": 1610612748,
+        "equipe": "Miami Heat",
+        "encaisses_par_match": 118.53658536585365,
+        "defensive_rating": 115.21582844520603,
+        "rang_defensive_rating": 11,
+        "pace": 102.76695199426054
+      }
+    ]
+  },
+  "net": {
+    "premier": {
+      "equipe_id": 1610612760,
+      "equipe": "Oklahoma City Thunder",
+      "net_rating": 11.249680301913088
+    },
+    "moyenne": 0,
+    "dernier": {
+      "equipe_id": 1610612764,
+      "equipe": "Washington Wizards",
+      "net_rating": -12.647490261655122
+    },
+    "duel": [
+      {
+        "equipe_id": 1610612747,
+        "equipe": "Los Angeles Lakers",
+        "victoires": 53,
+        "defaites": 29,
+        "net_rating": 2.33102656698604,
+        "rang_net_rating": 12,
+        "serres_gagnes": 11,
+        "serres_perdus": 4,
+        "larges_gagnes": 16
+      },
+      {
+        "equipe_id": 1610612766,
+        "equipe": "Charlotte Hornets",
+        "victoires": 44,
+        "defaites": 38,
+        "net_rating": 5.084413130943773,
+        "rang_net_rating": 7,
+        "serres_gagnes": 5,
+        "serres_perdus": 11,
+        "larges_gagnes": 26
+      }
+    ],
+    "serre": 5,
+    "large": 15
+  },
+  "exemple": {
+    "attaques": 90,
+    "marques": 108,
+    "encaisses": 99
+  }
+}

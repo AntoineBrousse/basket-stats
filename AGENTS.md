@@ -45,7 +45,8 @@ src/
                         CourbeMiDistance, CourbeHouston, TableauZones, TableauVolumes (tous prennent une prop lang),
                         TableauDonnees (chiffres d'un graphique à déplier), SurvolCourbe (les mêmes au survol),
                         Signature (auteur et date), Equation (formule d'une fiche), LogoNBA (logo d'une équipe),
-                        DuelEquipes (deux équipes face à face, dans une fiche),
+                        DuelEquipes (deux équipes face à face, dans une fiche), EtapeAttaques et SiglesAttaques
+                        (compter les attaques : pace et ratings), FormuleRating (offensive, defensive et net rating),
                         CartePage (carte vers une page), Continuer (bas de page), OngletsJeux,
                         EcranFin (fin de partie des deux jeux),
                         BarresDepart et TableauRescapees (article sur les départs à 0-4),

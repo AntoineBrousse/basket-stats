@@ -29,7 +29,7 @@ const description = `eFG% is shooting percentage where a made three counts as on
   <div class="fiche">
     <div class="haut">
       <h1>Effective Field Goal (eFG%)</h1>
-      <p class="chapo">Effective field goal percentage (eFG%) is shooting percentage with one fix: a made three counts as one and a half makes. At {p(60, 0)}, a player scores {n(1.2, 1)} points per shot, the same as if he hit {p(60, 0)} of his shots on nothing but twos.</p>
+      <p class="chapo">Effective field goal percentage (eFG%) is shooting percentage with one fix: a made three counts as one and a half makes. Say a player goes {n(2)}-for-{n(4)}, and both makes are threes. Those {n(2)} makes count as {n(3)}, so his eFG% is {p(75, 0)}, while his regular shooting percentage is {p(50, 0)}.</p>
       <p>Regular field goal percentage (FG%) treats every make the same, even though a three is worth an extra point. eFG% fixes that. It still leaves out free throws, which is where <a href={adresse('true-shooting', 'en')}>True Shooting</a> comes in.</p>
     </div>
 
@@ -73,7 +73,7 @@ const description = `eFG% is shooting percentage where a made three counts as on
       <p>It doesn’t see shot difficulty, either. A wide-open three and a three with a hand in your face count the same.</p>
 
       <h2>Next time you watch</h2>
-      <p>At halftime, the broadcast shows each team’s shooting percentage. Check the made threes too. A team at {n(m.reussis)}-for-{n(m.tentes)} with {n(m.trois)} threes is shooting {p(fieldGoalPct(m.reussis, m.tentes)!, 0)}, but its eFG% is {p(effectiveFG(m.reussis, m.trois, m.tentes)!, 0)}: better than the NBA average.</p>
+      <p>At halftime, the broadcast shows each team’s shooting percentage. Check the made threes too. Say a team is {n(m.reussis)}-for-{n(m.tentes)} with {n(m.trois)} threes. It’s shooting {p(fieldGoalPct(m.reussis, m.tentes)!, 0)}, but its eFG% is {p(effectiveFG(m.reussis, m.trois, m.tentes)!, 0)}: better than the NBA average.</p>
     </div>
   </div>
 

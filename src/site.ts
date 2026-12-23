@@ -5,6 +5,7 @@ import efg from './data/efg.json';
 import per from './data/per.json';
 import usg from './data/usg.json';
 import pace from './data/pace.json';
+import ratings from './data/ratings.json';
 import { ROUTES, type Page } from './routes';
 import saisons from './data/saisons.json';
 import ts from './data/true-shooting.json';
@@ -152,6 +153,36 @@ export const PAGES: EntreePage[] = [
     moyenne: { valeur: pace.reperes.moyenne, saison: pace.saison },
   },
   {
+    page: 'offensive-rating',
+    rubrique: 'glossaire',
+    titre: { fr: 'Offensive Rating (ORtg)', en: 'Offensive Rating (ORtg)' },
+    resume: {
+      fr: 'Les points qu’une équipe marque en 100 possessions, qu’elle joue vite ou lentement.',
+      en: 'How many points a team scores per 100 possessions, whether it plays fast or slow.',
+    },
+    moyenne: { valeur: ratings.moyenne, saison: ratings.saison },
+  },
+  {
+    page: 'defensive-rating',
+    rubrique: 'glossaire',
+    titre: { fr: 'Defensive Rating (DRtg)', en: 'Defensive Rating (DRtg)' },
+    resume: {
+      fr: 'Les points qu’une équipe encaisse en 100 possessions de l’adversaire. Le plus petit chiffre gagne.',
+      en: 'How many points a team allows per 100 opponent possessions. The lowest number wins.',
+    },
+    moyenne: { valeur: ratings.moyenne, saison: ratings.saison },
+  },
+  {
+    page: 'net-rating',
+    rubrique: 'glossaire',
+    titre: { fr: 'Net Rating', en: 'Net Rating' },
+    resume: {
+      fr: 'L’écart entre les points marqués et encaissés, ramené à 100 possessions.',
+      en: 'The gap between points scored and points allowed, per 100 possessions.',
+    },
+    moyenne: { valeur: ratings.net.moyenne, saison: ratings.saison },
+  },
+  {
     page: 'mi-distance',
     rubrique: 'analyses',
     titre: { fr: 'Pourquoi le tir à mi-distance a presque disparu de la NBA', en: 'Why the Midrange Shot Has Nearly Vanished from the NBA' },
@@ -190,7 +221,10 @@ const SUITES: Partial<Record<Page, Page[]>> = {
   taille: ['portrait', 'efg', 'mi-distance'],
   per: ['jeu', 'usage-rate', 'mi-distance'],
   'usage-rate': ['portrait', 'per', 'mi-distance'],
-  pace: ['portrait', 'usage-rate', 'mi-distance'],
+  pace: ['portrait', 'offensive-rating', 'mi-distance'],
+  'offensive-rating': ['jeu', 'defensive-rating', 'mi-distance'],
+  'defensive-rating': ['portrait', 'net-rating', 'depart-0-4'],
+  'net-rating': ['jeu', 'pace', 'depart-0-4'],
   glossaire: ['jeu', 'taille', 'mi-distance'],
   analyses: ['portrait', 'taille', 'true-shooting'],
 };

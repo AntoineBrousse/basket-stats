@@ -1,0 +1,85 @@
+---
+import Page from '../../../layouts/Page.astro';
+import Signature from '../../../components/Signature.astro';
+import Reperes from '../../../components/Reperes.astro';
+import FormuleRating from '../../../components/FormuleRating.astro';
+import DuelEquipes from '../../../components/DuelEquipes.astro';
+import donnees from '../../../data/ratings.json';
+import { ecart, nombre } from '../../../format';
+import { adresse } from '../../../site';
+
+const n = (v: number, d = 0) => nombre('fr', v, d);
+const e = (v: number, d = 1) => ecart('fr', v, d);
+const { premier, moyenne, dernier, duel, serre, large } = donnees.net;
+const [lakers, hornets] = duel;
+
+const paliers = [
+  { valeur: e(premier.net_rating), label: `${premier.equipe}, meilleur écart` },
+  { valeur: n(moyenne), label: 'Moyenne NBA', accent: true },
+  { valeur: e(dernier.net_rating), label: `${dernier.equipe}, pire écart` },
+];
+
+const face = [
+  { label: 'victoires', valeurs: duel.map((q) => n(q.victoires)) },
+  { label: 'net rating', valeurs: duel.map((q) => e(q.net_rating)), accent: true },
+];
+
+const description = `Le net rating mesure l’écart entre les points marqués et encaissés par une équipe en 100 possessions. Formule et repères NBA ${donnees.saison}, de ${e(premier.net_rating)} à ${e(dernier.net_rating)}.`;
+---
+<Page lang="fr" page="net-rating" image="couvertures/net-rating-fr.png" imageAlt={`Net rating : ${e(premier.net_rating)} pour la meilleure équipe NBA ${donnees.saison}`} titre="Net Rating : définition, calcul et repères NBA" description={description}
+  donnees={{ '@type': 'DefinedTerm', name: 'Net Rating', termCode: 'NetRtg', description }}>
+  <div class="fiche">
+    <div class="haut">
+      <h1>Net Rating</h1>
+      <p class="chapo">Le net rating dit de combien de points une équipe domine ses adversaires, ou se fait dominer, sur {n(100)} attaques de chaque côté. Imaginons que, sur ces {n(100)} attaques, une équipe marque {n(115)} points et en encaisse {n(110)}&nbsp;: son net rating est de +{n(5)}. Si elle encaisse plus de points qu’elle n’en marque, il passe en négatif.</p>
+      <p>Le nombre de victoires ne dit pas si une équipe gagne largement ou de justesse&nbsp;: gagner de {n(1)} point ou de {n(30)}, ça fait toujours une victoire. Le net rating, lui, tient compte de l’écart. Le +/- aussi, mais il donne l’écart réel au score, sans le ramener à {n(100)} attaques, ou possessions.</p>
+    </div>
+
+    <section aria-label="Repères du net rating">
+      <Reperes
+        titre={`Comment lire le chiffre\u00a0?`}
+        note={`Saison régulière ${donnees.saison}, ${n(donnees.equipes)} équipes.`}
+        paliers={paliers}
+      />
+      <p class="note">Au-dessus de zéro, l’équipe marque plus qu’elle n’encaisse, à nombre d’attaques égal. La moyenne est toujours à {n(0)}&nbsp;: chaque point marqué par une équipe est encaissé par une autre.</p>
+    </section>
+  </div>
+
+  <FormuleRating lang="fr" stat="net" />
+
+  <div class="fiche apres">
+    <div class="haut">
+      <h2>Neuf victoires de moins, un meilleur net rating</h2>
+      <p>En {donnees.saison}, les Lakers gagnent {n(lakers.victoires)} matchs, les Hornets {n(hornets.victoires)}. Pourtant, sur l’ensemble de la saison, c’est Charlotte qui domine davantage ses adversaires.</p>
+    </div>
+    <section aria-label="Lakers et Hornets face à face">
+      <DuelEquipes lang="fr" equipes={duel} lignes={face} />
+    </section>
+    <div class="suite">
+      <p>L’essentiel se joue dans les matchs serrés. Quand l’écart final est de {n(serre)} points ou moins, les Lakers ont {n(lakers.serres_gagnes)} victoires et {n(lakers.serres_perdus)} défaites. Les Hornets, {n(hornets.serres_gagnes)} et {n(hornets.serres_perdus)}. Mais Charlotte a gagné {n(hornets.larges_gagnes)} matchs d’au moins {n(large)} points, contre {n(lakers.larges_gagnes)} pour Los Angeles.</p>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div>
+      <h2>Ce que le net rating ne dit pas</h2>
+      <p>Il ne dit pas quand les points sont marqués. Imaginons qu’un remplaçant marque alors que son équipe mène déjà de {n(25)} points. Son panier compte autant qu’un panier marqué dans la dernière minute d’un match à égalité. Une équipe qui écrase les faibles et craque dans les fins de match garde un beau net rating.</p>
+      <p>Il trompe aussi quand on joue peu. Imaginons deux équipes à égalité après dix attaques chacune&nbsp;: leur net rating est de {n(0)}. Que l’une mette un seul panier à {n(3)} points de plus, et le sien passe à +{n((100 * 3) / 10)}. Méfie-toi donc du net rating d’un joueur ou d’un cinq sur quelques minutes&nbsp;: c’est celui de l’équipe pendant ce temps-là, et il lui faut des centaines d’attaques pour vouloir dire quelque chose.</p>
+    </div>
+    <div>
+      <h2>Au prochain match</h2>
+      <p>Un match compte presque {n(100)} attaques par équipe. L’écart final ressemble donc au net rating du soir. Une victoire de {n(Math.round(premier.net_rating))} points, c’est un match ordinaire pour le Thunder de {donnees.saison}, meilleur net rating de la ligue.</p>
+      <p>Note aussi l’écart au moment où les titulaires sortent pour de bon. Imaginons qu’une équipe mène de {n(20)} points à ce moment-là, puis ne gagne que de {n(10)}&nbsp;: son net rating du match est coupé en deux, alors que la partie était déjà jouée. Pour savoir d’où vient l’écart, sépare l’<a href={adresse('offensive-rating', 'fr')}>offensive rating</a> et le <a href={adresse('defensive-rating', 'fr')}>defensive rating</a>.</p>
+    </div>
+  </div>
+
+  <div class="liens-fiche">
+    <p class="note">Source&nbsp;: NBA.com, saison régulière {donnees.saison}. Les attaques sont estimées depuis les feuilles de match, avec la même formule que pour le <a href={adresse('pace', 'fr')}>pace</a>.</p>
+    <Signature lang="fr" page="net-rating" />
+  </div>
+</Page>
+<style>
+  .apres { margin-top: 28px; }
+  .apres section { margin-top: 32px; } /* le haut du face-à-face s'aligne sur le titre d'à côté */
+  @media (max-width: 819px) { .apres section { margin: 8px 0 20px; } }
+</style>

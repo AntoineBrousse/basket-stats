@@ -1,0 +1,107 @@
+---
+// Formules de l'offensive, du defensive et du net rating. Chiffres dans src/data/ratings.json, styles dans site.css.
+// Un même match inventé sert aux trois fiches : seule la question change.
+import donnees from '../data/ratings.json';
+import { ecart, nombre, type Lang } from '../format';
+import Equation from './Equation.astro';
+import EtapeAttaques from './EtapeAttaques.astro';
+import SiglesAttaques from './SiglesAttaques.astro';
+interface Props { lang: Lang; stat: 'offensive' | 'defensive' | 'net' }
+const { lang, stat } = Astro.props;
+const fr = lang === 'fr';
+const n = (v: number, d = 0) => nombre(lang, v, d);
+const { attaques, marques, encaisses } = donnees.exemple;
+const ortg = (100 * marques) / attaques;
+const drtg = (100 * encaisses) / attaques;
+const net = ortg - drtg;
+const titre = {
+  offensive: fr ? 'Comment se calcule l’offensive rating\u00a0?' : 'How is offensive rating calculated?',
+  defensive: fr ? 'Comment se calcule le defensive rating\u00a0?' : 'How is defensive rating calculated?',
+  net: fr ? 'Comment se calcule le net rating\u00a0?' : 'How is net rating calculated?',
+}[stat];
+const fractionO: [string, string] = fr ? ['points marqués', 'attaques de l’équipe'] : ['points scored', 'team possessions'];
+const fractionD: [string, string] = fr ? ['points encaissés', 'attaques de l’adversaire'] : ['points allowed', 'opponent possessions'];
+---
+<section class="formule-rating" aria-labelledby="formule-rating">
+  <h2 id="formule-rating">{titre}</h2>
+  <div class="etapes">
+    {stat !== 'net' && <EtapeAttaques lang={lang} adverses={stat === 'defensive'} />}
+
+    {stat === 'offensive' && (
+      <article class="etape">
+        <h3><span class="numero" aria-hidden="true">2</span>{fr ? 'Ramener les points à 100 attaques' : 'Scale points to 100 possessions'}</h3>
+        <Equation nom="offensive rating" termes={[{ texte: '100', fraction: fractionO }]} />
+        <div class="explications">
+          <p>{fr
+            ? 'Points ÷ attaques donne les points marqués à chaque attaque. Multiplier par 100 évite les petits chiffres à virgule, et tombe près du nombre d’attaques d’un vrai match.'
+            : 'Points ÷ possessions gives you points per trip down the floor. Multiplying by 100 gets rid of the small decimals, and lands close to the number of possessions in a real game.'}</p>
+          {fr
+            ? <p><strong>Un exemple.</strong> Une équipe marque {n(marques)} points en {n(attaques)} attaques&nbsp;: <span class="insecable">100 × {n(marques)} ÷ {n(attaques)} = {n(ortg)}</span>. Elle marque donc {n(ortg / 100, 1)} point par attaque.</p>
+            : <p><strong>An example.</strong> A team scores {n(marques)} points on {n(attaques)} possessions: <span class="insecable">100 × {n(marques)} ÷ {n(attaques)} = {n(ortg)}</span>. That’s {n(ortg / 100, 1)} points per possession.</p>}
+        </div>
+      </article>
+    )}
+
+    {stat === 'defensive' && (
+      <article class="etape">
+        <h3><span class="numero" aria-hidden="true">2</span>{fr ? 'Ramener les points encaissés à 100 attaques' : 'Scale points allowed to 100 possessions'}</h3>
+        <Equation nom="defensive rating" termes={[{ texte: '100', fraction: fractionD }]} />
+        <div class="explications">
+          <p>{fr
+            ? 'C’est l’offensive rating de l’adversaire, lu depuis l’autre banc. Un point encaissé compte toujours, qu’il vienne d’un tir, d’un lancer franc ou d’une contre-attaque après une perte de balle.'
+            : 'It’s the opponent’s offensive rating, seen from the other bench. Every point allowed counts, whether it comes from a jumper, a free throw or a fast break after a turnover.'}</p>
+          {fr
+            ? <p><strong>Un exemple.</strong> L’adversaire marque {n(encaisses)} points en {n(attaques)} attaques&nbsp;: <span class="insecable">100 × {n(encaisses)} ÷ {n(attaques)} = {n(drtg)}</span>. L’équipe encaisse donc {n(drtg / 100, 1)} point par attaque adverse.</p>
+            : <p><strong>An example.</strong> The opponent scores {n(encaisses)} points on {n(attaques)} possessions: <span class="insecable">100 × {n(encaisses)} ÷ {n(attaques)} = {n(drtg)}</span>. The defense gives up {n(drtg / 100, 1)} points per possession.</p>}
+        </div>
+      </article>
+    )}
+
+    {stat === 'net' && (
+      <Fragment>
+        <div class="paire">
+          <article class="etape">
+            <h3><span class="numero" aria-hidden="true">1</span>{fr ? 'Mesurer l’attaque' : 'Measure the offense'}</h3>
+            <Equation nom="offensive rating" termes={[{ texte: '100', fraction: fractionO }]} />
+            <p>{fr
+              ? 'Les points marqués, ramenés à 100 attaques de l’équipe.'
+              : 'Points scored, scaled to 100 of the team’s possessions.'}</p>
+          </article>
+          <article class="etape">
+            <h3><span class="numero" aria-hidden="true">2</span>{fr ? 'Mesurer la défense' : 'Measure the defense'}</h3>
+            <Equation nom="defensive rating" termes={[{ texte: '100', fraction: fractionD }]} />
+            <p>{fr
+              ? 'Les points encaissés, ramenés à 100 attaques de l’adversaire.'
+              : 'Points allowed, scaled to 100 of the opponent’s possessions.'}</p>
+          </article>
+        </div>
+        <article class="etape">
+          <h3><span class="numero" aria-hidden="true">3</span>{fr ? 'Faire la différence' : 'Take the difference'}</h3>
+          <Equation nom="net rating" termes={[{ texte: 'offensive rating' }, { signe: '−', texte: 'defensive rating' }]} />
+          <div class="explications">
+            {fr
+              ? <p><strong>Un exemple.</strong> En {n(attaques)} attaques de chaque côté, une équipe marque {n(marques)} points et en encaisse {n(encaisses)}. Son offensive rating est de {n(ortg)}, son defensive rating de {n(drtg)}&nbsp;: <span class="insecable">{n(ortg)} − {n(drtg)} = {ecart(lang, net, 0)}</span>.</p>
+              : <p><strong>An example.</strong> With {n(attaques)} possessions on each side, a team scores {n(marques)} points and allows {n(encaisses)}. Its offensive rating is {n(ortg)}, its defensive rating {n(drtg)}: <span class="insecable">{n(ortg)} − {n(drtg)} = {ecart(lang, net, 0)}</span>.</p>}
+            {fr
+              ? <p>Au tableau d’affichage, elle ne gagne que de {n(marques - encaisses)}. Le net rating donne l’écart qu’elle aurait creusé en {n(100)} attaques au même niveau&nbsp;: c’est ce qui permet de comparer un match lent et un match rapide.</p>
+              : <p>On the scoreboard, it only wins by {n(marques - encaisses)}. Net rating is the margin it would have built over {n(100)} possessions at the same level, so you can compare a slow game with a fast one.</p>}
+          </div>
+        </article>
+        <details>
+          <summary>{fr ? 'Comment on compte les attaques' : 'How possessions are counted'}</summary>
+          <EtapeAttaques lang={lang} numero={0} />
+          <SiglesAttaques lang={lang} points />
+        </details>
+      </Fragment>
+    )}
+  </div>
+  {stat !== 'net' && <SiglesAttaques lang={lang} points />}
+</section>
+<style>
+  .formule-rating { margin: 28px 0 0; }
+  .formule-rating > h2 { margin: 32px 0 12px; font-size: 28px; }
+  .paire { display: grid; gap: 16px; }
+  @media (min-width: 820px) { .paire { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  summary { width: fit-content; min-height: 44px; display: list-item; padding: 10px 0; color: var(--bleu); font-weight: 600; cursor: pointer; }
+  details :global(.note) { margin: 16px 0 0; }
+</style>

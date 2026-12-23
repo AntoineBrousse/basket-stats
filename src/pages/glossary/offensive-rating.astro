@@ -1,0 +1,85 @@
+---
+import Page from '../../layouts/Page.astro';
+import Signature from '../../components/Signature.astro';
+import Reperes from '../../components/Reperes.astro';
+import FormuleRating from '../../components/FormuleRating.astro';
+import DuelEquipes from '../../components/DuelEquipes.astro';
+import donnees from '../../data/ratings.json';
+import { nombre } from '../../format';
+import { adresse } from '../../site';
+
+const n = (v: number, d = 0) => nombre('en', v, d);
+const { premier, dernier, duel, styles } = donnees.offensive;
+const [jazz, celtics] = duel;
+const [cavs, rockets] = styles;
+
+const paliers = [
+  { valeur: n(premier.offensive_rating, 1), label: `${premier.equipe}, best offense` },
+  { valeur: n(donnees.moyenne, 1), label: 'NBA average', accent: true },
+  { valeur: n(dernier.offensive_rating, 1), label: `${dernier.equipe}, worst offense` },
+];
+
+const face = [
+  { label: 'points per game', valeurs: duel.map((e) => n(e.points_par_match, 1)) },
+  { label: 'offensive rating', valeurs: duel.map((e) => n(e.offensive_rating, 1)), accent: true },
+];
+
+const description = `Offensive rating (ORtg) is how many points a team scores per 100 possessions. Formula, benchmarks and the NBA average: ${n(donnees.moyenne, 1)} in ${donnees.saison}.`;
+---
+<Page lang="en" page="offensive-rating" image="couvertures/offensive-rating-en.png" imageAlt={`Offensive rating: NBA average ${donnees.saison}, ${n(donnees.moyenne, 1)}`} titre="Offensive Rating (ORtg): Definition, Formula and NBA Average" description={description}
+  donnees={{ '@type': 'DefinedTerm', name: 'Offensive Rating', termCode: 'ORtg', description }}>
+  <div class="fiche">
+    <div class="haut">
+      <h1>Offensive Rating (ORtg)</h1>
+      <p class="chapo">Offensive rating (ORtg) tells you how many points a team scores for every {n(100)} times it has the ball. Say a team scores {n(120)} points on {n(100)} possessions: its offensive rating is {n(120)}. That’s an average of {n(1.2, 1)} points per possession.</p>
+      <p>Why not just look at points per game? Because a team that plays fast gets the ball more often. It scores more points, even if its offense isn’t any better. Offensive rating fixes that by comparing every team over {n(100)} possessions. The number of possessions a team plays in a game has its own stat: <a href={adresse('pace', 'en')}>pace</a>.</p>
+    </div>
+
+    <section aria-label="Offensive rating benchmarks">
+      <Reperes
+        titre={`What’s a good offensive rating?`}
+        note={`${donnees.saison} regular season, ${n(donnees.equipes)} teams.`}
+        paliers={paliers}
+      />
+      <p class="note">The higher the number, the better the offense. NBA.com’s figures run about two points lower, because it counts slightly more possessions than the formula below.</p>
+    </section>
+  </div>
+
+  <FormuleRating lang="en" stat="offensive" />
+
+  <div class="fiche apres">
+    <div class="haut">
+      <h2>Utah scores more, Boston has the better offense</h2>
+      <p>In {donnees.saison}, the Jazz score almost three more points a game than the Celtics. Per {n(100)} possessions, Boston jumps ahead, and it isn’t close.</p>
+    </div>
+    <section aria-label="Jazz and Celtics side by side">
+      <DuelEquipes lang="en" equipes={duel} lignes={face} />
+    </section>
+    <div class="suite">
+      <p>Over a {n(48)}-minute game, Utah averages {n(jazz.pace, 1)} possessions. Boston, the slowest team in the league, averages just {n(celtics.pace, 1)}. The Jazz get more chances to score but get less out of each one: their offense ranks No. {n(jazz.rang_offensive_rating)} in the NBA, Boston’s No. {n(celtics.rang_offensive_rating)}.</p>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div>
+      <h2>What offensive rating doesn’t tell you</h2>
+      <p>It doesn’t tell you how a team scores. The Cavaliers and the Rockets both have an offensive rating of {n(cavs.offensive_rating, 0)}. Cleveland ranks No. {n(cavs.rang_efg)} in <a href={adresse('efg', 'en')}>eFG%</a>, Houston only No. {n(rockets.rang_efg)}. But nobody rebounds a bigger share of its own misses than the Rockets, and every offensive board keeps the possession alive.</p>
+      <p>For a player, it means something else. On NBA.com, it’s his team’s offensive rating while he’s on the floor, so his four teammates count as much as he does. <a href="https://www.basketball-reference.com/about/ratings.html">Basketball-Reference</a> uses a different formula, which estimates the points the player produces himself. Don’t compare the two.</p>
+    </div>
+    <div>
+      <h2>Next time you watch</h2>
+      <p>By halftime, a team has played around fifty possessions, half of {n(100)}. Double its score and you have a rough offensive rating. Say it has {n(61)} points at the break: its offensive rating is around {n(2 * 61)}, almost as high as {premier.equipe.split(' ')[0]}’s, the best offense of {donnees.saison}.</p>
+      <p>The trick gets shakier when a game is very fast or very slow, since the score moves with the number of possessions. Then check the other end of the floor, with <a href={adresse('defensive-rating', 'en')}>defensive rating</a>.</p>
+    </div>
+  </div>
+
+  <div class="liens-fiche">
+    <p class="note">Source: NBA.com, {donnees.saison} regular season. Possessions are estimated from the box score, with the same formula we use for <a href={adresse('pace', 'en')}>pace</a>.</p>
+    <Signature lang="en" page="offensive-rating" />
+  </div>
+</Page>
+<style>
+  .apres { margin-top: 28px; }
+  .apres section { margin-top: 32px; } /* le haut du face-à-face s'aligne sur le titre d'à côté */
+  @media (max-width: 819px) { .apres section { margin: 8px 0 20px; } }
+</style>

@@ -11,6 +11,12 @@ export const nombre = (lang: Lang, v: number, decimales = 0) =>
 export const pct = (lang: Lang, v: number, decimales = 1) =>
   nombre(lang, v, decimales) + (lang === 'fr' ? ' %' : '%');
 
+// Écart avec son signe : « +11,2 », « −12,6 » (vrai signe moins), « 0,0 ».
+export const ecart = (lang: Lang, v: number, decimales = 1) => {
+  const texte = nombre(lang, Math.abs(v), decimales);
+  return /[1-9]/.test(texte) ? (v > 0 ? '+' : '−') + texte : texte;
+};
+
 // Saison : 2012 -> « 2012-13 ».
 export const saison = (an: number) => `${an}-${String((an + 1) % 100).padStart(2, '0')}`;
 

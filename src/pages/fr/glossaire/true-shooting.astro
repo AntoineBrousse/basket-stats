@@ -32,7 +32,7 @@ const description = `Le True Shooting (TS%) compte les points par tentative, lan
   <div class="fiche">
     <div class="haut">
       <h1>True Shooting (TS%)</h1>
-      <p class="chapo">Le True Shooting (TS%) dit combien de points un joueur marque quand il tente sa chance, par un tir ou sur la ligne des lancers francs. À {p(50, 0)}, c’est {n(1)} point par tentative. À {p(60, 0)}, c’est {n(1.2, 1)}.</p>
+      <p class="chapo">Le True Shooting (TS%) dit combien de points un joueur marque quand il tente sa chance, par un tir ou sur la ligne des lancers francs. Imaginons un joueur qui marque {n(12)} points en {n(10)} tentatives, soit {n(1.2, 1)} point à chaque fois. C’est autant que s’il avait mis {n(6)} tirs à 2 points sur {n(10)}&nbsp;: son TS% est donc de {p(60, 0)}.</p>
       <p>Le pourcentage au tir classique (FG%) ne voit ni la valeur du 3 points, ni les lancers francs. L’<a href={adresse('efg', 'fr')}>eFG%</a> règle le premier problème. Le TS% règle les deux.</p>
     </div>
 
@@ -78,7 +78,7 @@ const description = `Le True Shooting (TS%) compte les points par tentative, lan
     <div class="suite">
       <h2>Ce que le TS% ne dit pas</h2>
       <p>Il ne dit pas qui crée le tir. Un pivot qui ne fait que dunker aura souvent un meilleur chiffre que le meneur qui lui donne le ballon.</p>
-      <p>Il ne dit pas non plus combien de fois le joueur tente sa chance. {p(60, 0)} sur cinq tirs par match ou sur vingt, c’est le même chiffre, mais pas le même rôle. L’<a href={adresse('usage-rate', 'fr')}>usage rate</a> mesure ce rôle.</p>
+      <p>Il ne dit pas non plus combien de fois le joueur tente sa chance. Un joueur peut avoir un TS% de {p(60, 0)} en tirant cinq fois par match, ou vingt fois. Le chiffre est le même, pas le rôle. L’<a href={adresse('usage-rate', 'fr')}>usage rate</a> mesure ce rôle.</p>
 
       <h2>Au prochain match</h2>
       <p>Un joueur finit à {n(m.reussis)} sur {n(m.tirs)} au tir et tout le monde parle d’un mauvais match. Regarde sa ligne de lancers francs avant de juger&nbsp;: avec {n(m.lancers_reussis)} lancers réussis sur {n(m.lancers)} et {n(m.points)} points au total, il est au niveau de la moyenne NBA.</p>

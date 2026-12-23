@@ -1,0 +1,84 @@
+---
+import Page from '../../layouts/Page.astro';
+import Signature from '../../components/Signature.astro';
+import Reperes from '../../components/Reperes.astro';
+import FormuleRating from '../../components/FormuleRating.astro';
+import DuelEquipes from '../../components/DuelEquipes.astro';
+import donnees from '../../data/ratings.json';
+import { nombre } from '../../format';
+import { adresse } from '../../site';
+
+const n = (v: number, d = 0) => nombre('en', v, d);
+const { premier, dernier, duel } = donnees.defensive;
+const [nets, heat] = duel;
+
+const paliers = [
+  { valeur: n(premier.defensive_rating, 1), label: `${premier.equipe}, best defense` },
+  { valeur: n(donnees.moyenne, 1), label: 'NBA average', accent: true },
+  { valeur: n(dernier.defensive_rating, 1), label: `${dernier.equipe}, worst defense` },
+];
+
+const face = [
+  { label: 'points allowed per game', valeurs: duel.map((e) => n(e.encaisses_par_match, 1)) },
+  { label: 'defensive rating', valeurs: duel.map((e) => n(e.defensive_rating, 1)), accent: true },
+];
+
+const description = `Defensive rating (DRtg) is how many points a team allows per 100 possessions. Formula, benchmarks and the NBA average: ${n(donnees.moyenne, 1)} in ${donnees.saison}.`;
+---
+<Page lang="en" page="defensive-rating" image="couvertures/defensive-rating-en.png" imageAlt={`Defensive rating: NBA average ${donnees.saison}, ${n(donnees.moyenne, 1)}`} titre="Defensive Rating (DRtg): Definition, Formula and NBA Average" description={description}
+  donnees={{ '@type': 'DefinedTerm', name: 'Defensive Rating', termCode: 'DRtg', description }}>
+  <div class="fiche">
+    <div class="haut">
+      <h1>Defensive Rating (DRtg)</h1>
+      <p class="chapo">Defensive rating (DRtg) tells you how many points a team gives up for every {n(100)} times its opponent has the ball. Say a team allows {n(110)} points on {n(100)} opponent possessions: its defensive rating is {n(110)}. The lower the number, the better the defense.</p>
+      <p>Points allowed per game can fool you. When a team plays slow, its opponent gets fewer possessions. So it gives up fewer points, even if its defense isn’t any better. Defensive rating fixes that by comparing every team over {n(100)} opponent possessions.</p>
+    </div>
+
+    <section aria-label="Defensive rating benchmarks">
+      <Reperes
+        titre={`What’s a good defensive rating?`}
+        note={`${donnees.saison} regular season, ${n(donnees.equipes)} teams.`}
+        paliers={paliers}
+      />
+      <p class="note">NBA.com’s figures run about two points lower across the board, because it counts slightly more possessions than the formula below.</p>
+    </section>
+  </div>
+
+  <FormuleRating lang="en" stat="defensive" />
+
+  <div class="fiche apres">
+    <div class="haut">
+      <h2>Brooklyn allows fewer points, Miami plays better defense</h2>
+      <p>In {donnees.saison}, the Nets give up {n(heat.encaisses_par_match - nets.encaisses_par_match, 1)} fewer points a game than the Heat. Looks like the better defense of the two. It’s the other way around.</p>
+    </div>
+    <section aria-label="Nets and Heat side by side">
+      <DuelEquipes lang="en" equipes={duel} lignes={face} />
+    </section>
+    <div class="suite">
+      <p>Nobody plays faster than Miami. Over {n(48)} minutes, the Heat and their opponents average {n(heat.pace, 1)} possessions each, against {n(nets.pace, 1)} in Brooklyn’s games. So the Heat have to defend more often. But per {n(100)} opponent possessions, they allow {n(nets.defensive_rating - heat.defensive_rating, 0)} fewer points and rank No. {n(heat.rang_defensive_rating)} in the league. Brooklyn is No. {n(nets.rang_defensive_rating)}.</p>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div>
+      <h2>What defensive rating doesn’t tell you</h2>
+      <p>It can’t separate good defense from bad shooting. A wide-open miss counts as a stop. A well-contested shot that drops counts as a breakdown. Over a handful of games, the number can fool you.</p>
+      <p>It doesn’t tell you who’s doing the defending, either. On NBA.com, a player’s defensive rating is his team’s while he’s on the floor. Put four good defenders around a guy everyone hunts, and he can still post a great number.</p>
+    </div>
+    <div>
+      <h2>Next time you watch</h2>
+      <p>Count ten straight possessions for one team, and the points it scores. The NBA average works out to between {n(Math.floor(donnees.moyenne / 10))} and {n(Math.ceil(donnees.moyenne / 10))} points. If the team only scores {n(8)}, the defense is doing much better than average. If it scores {n(15)}, it’s doing much worse.</p>
+      <p>An offensive rebound doesn’t start a new possession: it’s the same one, still going. To see whether a team scores more than it allows, look at <a href={adresse('net-rating', 'en')}>net rating</a>: that’s <a href={adresse('offensive-rating', 'en')}>offensive rating</a> minus defensive rating.</p>
+    </div>
+  </div>
+
+  <div class="liens-fiche">
+    <p class="note">Source: NBA.com, {donnees.saison} regular season. Possessions are estimated from the box score, with the same formula we use for <a href={adresse('pace', 'en')}>pace</a>.</p>
+    <Signature lang="en" page="defensive-rating" />
+  </div>
+</Page>
+<style>
+  .apres { margin-top: 28px; }
+  .apres section { margin-top: 32px; } /* le haut du face-à-face s'aligne sur le titre d'à côté */
+  @media (max-width: 819px) { .apres section { margin: 8px 0 20px; } }
+</style>

@@ -1,0 +1,9 @@
+---
+// Les sigles anglais de la formule des attaques, sous les étapes du pace et des ratings.
+import type { Lang } from '../format';
+interface Props { lang: Lang; points?: boolean } // points : la formule utilise aussi les points marqués
+const { lang, points = false } = Astro.props;
+---
+{lang === 'fr'
+  ? <p class="note">Sur les feuilles de stats en anglais&nbsp;: {points && <><strong>PTS</strong> (points), </>}<strong>FGA</strong> (tirs tentés), <strong>FTA</strong> (lancers francs tentés), <strong>ORB</strong> (rebonds offensifs), {points && <><strong>DRB</strong> (rebonds défensifs), </>}<strong>TOV</strong> (pertes de balle). Les tirs ratés sont les tirs tentés moins les tirs réussis (<strong>FGA − FGM</strong>).</p>
+  : <p class="note">On the box score: {points && <><strong>PTS</strong> (points), </>}<strong>FGA</strong> (field goals attempted), <strong>FTA</strong> (free throws attempted), <strong>ORB</strong> (offensive rebounds), {points && <><strong>DRB</strong> (defensive rebounds), </>}<strong>TOV</strong> (turnovers). Missed shots are field goals attempted minus field goals made (<strong>FGA − FGM</strong>).</p>}

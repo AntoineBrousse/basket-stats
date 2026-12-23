@@ -1,0 +1,85 @@
+---
+import Page from '../../../layouts/Page.astro';
+import Signature from '../../../components/Signature.astro';
+import Reperes from '../../../components/Reperes.astro';
+import FormuleRating from '../../../components/FormuleRating.astro';
+import DuelEquipes from '../../../components/DuelEquipes.astro';
+import donnees from '../../../data/ratings.json';
+import { nombre } from '../../../format';
+import { adresse } from '../../../site';
+
+const n = (v: number, d = 0) => nombre('fr', v, d);
+const { premier, dernier, duel, styles } = donnees.offensive;
+const [jazz, celtics] = duel;
+const [cavs, rockets] = styles;
+
+const paliers = [
+  { valeur: n(premier.offensive_rating, 1), label: `${premier.equipe}, meilleure attaque` },
+  { valeur: n(donnees.moyenne, 1), label: 'Moyenne NBA', accent: true },
+  { valeur: n(dernier.offensive_rating, 1), label: `${dernier.equipe}, dernière attaque` },
+];
+
+const face = [
+  { label: 'points par match', valeurs: duel.map((e) => n(e.points_par_match, 1)) },
+  { label: 'offensive rating', valeurs: duel.map((e) => n(e.offensive_rating, 1)), accent: true },
+];
+
+const description = `L’offensive rating (ORtg) mesure les points qu’une équipe marque en 100 possessions. Formule, repères et moyenne NBA : ${n(donnees.moyenne, 1)} en ${donnees.saison}.`;
+---
+<Page lang="fr" page="offensive-rating" image="couvertures/offensive-rating-fr.png" imageAlt={`Offensive rating : moyenne NBA ${donnees.saison}, ${n(donnees.moyenne, 1)}`} titre="Offensive Rating (ORtg) : définition, calcul et repères NBA" description={description}
+  donnees={{ '@type': 'DefinedTerm', name: 'Offensive Rating', termCode: 'ORtg', description }}>
+  <div class="fiche">
+    <div class="haut">
+      <h1>Offensive Rating (ORtg)</h1>
+      <p class="chapo">L’offensive rating (ORtg) dit combien de points une équipe marque quand elle attaque {n(100)} fois. Imaginons une équipe qui marque {n(120)} points en {n(100)} attaques&nbsp;: son offensive rating est de {n(120)}. Chaque attaque lui rapporte donc {n(1.2, 1)} point en moyenne.</p>
+      <p>Pourquoi ne pas regarder simplement les points par match&nbsp;? Parce qu’une équipe qui joue vite attaque plus souvent. Elle marque donc plus de points, même si elle n’attaque pas mieux. L’offensive rating corrige ça&nbsp;: il compare toutes les équipes sur {n(100)} attaques, qu’on appelle aussi des possessions. Le nombre d’attaques jouées dans un match, lui, s’appelle le <a href={adresse('pace', 'fr')}>pace</a>.</p>
+    </div>
+
+    <section aria-label="Repères de l’offensive rating">
+      <Reperes
+        titre={`Comment lire le chiffre\u00a0?`}
+        note={`Saison régulière ${donnees.saison}, ${n(donnees.equipes)} équipes.`}
+        paliers={paliers}
+      />
+      <p class="note">Plus le chiffre est haut, mieux l’équipe attaque. Sur NBA.com, il est environ deux points plus bas&nbsp;: le site compte un peu plus de possessions que la formule ci-dessous.</p>
+    </section>
+  </div>
+
+  <FormuleRating lang="fr" stat="offensive" />
+
+  <div class="fiche apres">
+    <div class="haut">
+      <h2>Utah marque plus, Boston attaque mieux</h2>
+      <p>En {donnees.saison}, le Jazz marque près de trois points de plus par match que les Celtics. Ramené à {n(100)} attaques, c’est Boston qui passe devant, et de loin.</p>
+    </div>
+    <section aria-label="Jazz et Celtics face à face">
+      <DuelEquipes lang="fr" equipes={duel} lignes={face} />
+    </section>
+    <div class="suite">
+      <p>Sur un match de {n(48)} minutes, Utah attaque {n(jazz.pace, 1)} fois en moyenne. Boston, l’équipe la plus lente de la ligue, seulement {n(celtics.pace, 1)} fois. Le Jazz a donc plus d’occasions de marquer, mais chacune lui rapporte moins&nbsp;: c’est la {n(jazz.rang_offensive_rating)}<sup>e</sup> attaque NBA, et Boston la {n(celtics.rang_offensive_rating)}<sup>e</sup>.</p>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div>
+      <h2>Ce que l’offensive rating ne dit pas</h2>
+      <p>Il ne dit pas comment une équipe marque. Les Cavaliers et les Rockets ont tous les deux un offensive rating de {n(cavs.offensive_rating, 0)}. Cleveland est {n(cavs.rang_efg)}<sup>e</sup> à l’<a href={adresse('efg', 'fr')}>eFG%</a>, Houston seulement {n(rockets.rang_efg)}<sup>e</sup>. Mais personne ne récupère une plus grande part de ses tirs ratés que les Rockets, et chaque rebond offensif prolonge l’attaque.</p>
+      <p>Pour un joueur, il change de sens. Sur NBA.com, c’est l’offensive rating de son équipe quand il est sur le terrain&nbsp;: ses quatre coéquipiers comptent autant que lui. <a href="https://www.basketball-reference.com/about/ratings.html">Basketball-Reference</a> utilise une autre formule, qui estime les points que le joueur produit lui-même. Ne compare pas les deux.</p>
+    </div>
+    <div>
+      <h2>Au prochain match</h2>
+      <p>À la mi-temps, une équipe a joué une cinquantaine d’attaques, la moitié de {n(100)}. Double son score, et tu as une idée de son offensive rating. Imaginons qu’elle ait marqué {n(61)} points à la pause&nbsp;: son offensive rating tourne autour de {n(2 * 61)}, presque celui de {premier.equipe.split(' ')[0]}, la meilleure attaque de {donnees.saison}.</p>
+      <p>L’astuce marche moins bien quand le match est très rapide ou très lent&nbsp;: le score monte ou baisse avec le nombre d’attaques. Regarde ensuite l’autre moitié du terrain, avec le <a href={adresse('defensive-rating', 'fr')}>defensive rating</a>.</p>
+    </div>
+  </div>
+
+  <div class="liens-fiche">
+    <p class="note">Source&nbsp;: NBA.com, saison régulière {donnees.saison}. Les attaques sont estimées depuis les feuilles de match, avec la même formule que pour le <a href={adresse('pace', 'fr')}>pace</a>.</p>
+    <Signature lang="fr" page="offensive-rating" />
+  </div>
+</Page>
+<style>
+  .apres { margin-top: 28px; }
+  .apres section { margin-top: 32px; } /* le haut du face-à-face s'aligne sur le titre d'à côté */
+  @media (max-width: 819px) { .apres section { margin: 8px 0 20px; } }
+</style>

@@ -1,0 +1,85 @@
+---
+import Page from '../../layouts/Page.astro';
+import Signature from '../../components/Signature.astro';
+import Reperes from '../../components/Reperes.astro';
+import FormuleRating from '../../components/FormuleRating.astro';
+import DuelEquipes from '../../components/DuelEquipes.astro';
+import donnees from '../../data/ratings.json';
+import { ecart, nombre } from '../../format';
+import { adresse } from '../../site';
+
+const n = (v: number, d = 0) => nombre('en', v, d);
+const e = (v: number, d = 1) => ecart('en', v, d);
+const { premier, moyenne, dernier, duel, serre, large } = donnees.net;
+const [lakers, hornets] = duel;
+
+const paliers = [
+  { valeur: e(premier.net_rating), label: `${premier.equipe}, best margin` },
+  { valeur: n(moyenne), label: 'NBA average', accent: true },
+  { valeur: e(dernier.net_rating), label: `${dernier.equipe}, worst margin` },
+];
+
+const face = [
+  { label: 'wins', valeurs: duel.map((q) => n(q.victoires)) },
+  { label: 'net rating', valeurs: duel.map((q) => e(q.net_rating)), accent: true },
+];
+
+const description = `Net rating is the gap between the points a team scores and allows per 100 possessions. Formula and NBA benchmarks for ${donnees.saison}, from ${e(premier.net_rating)} to ${e(dernier.net_rating)}.`;
+---
+<Page lang="en" page="net-rating" image="couvertures/net-rating-en.png" imageAlt={`Net rating: ${e(premier.net_rating)} for the best NBA team in ${donnees.saison}`} titre="Net Rating: Definition, Formula and NBA Benchmarks" description={description}
+  donnees={{ '@type': 'DefinedTerm', name: 'Net Rating', termCode: 'NetRtg', description }}>
+  <div class="fiche">
+    <div class="haut">
+      <h1>Net Rating</h1>
+      <p class="chapo">Net rating tells you how many points a team outscores its opponents by, or gets outscored by, over {n(100)} possessions on each side. Say that over those {n(100)} possessions, a team scores {n(115)} points and allows {n(110)}: its net rating is +{n(5)}. If it allows more than it scores, the number turns negative.</p>
+      <p>A win total doesn’t tell you whether a team wins big or barely gets by: win by {n(1)} or by {n(30)}, it’s still one win. Net rating takes the margin into account. So does plus-minus, but it gives the actual margin on the scoreboard, without scaling it to {n(100)} possessions.</p>
+    </div>
+
+    <section aria-label="Net rating benchmarks">
+      <Reperes
+        titre={`What’s a good net rating?`}
+        note={`${donnees.saison} regular season, ${n(donnees.equipes)} teams.`}
+        paliers={paliers}
+      />
+      <p class="note">Above zero, a team scores more than it allows on equal possessions. The average is always {n(0)}: every point one team scores is a point another team gives up.</p>
+    </section>
+  </div>
+
+  <FormuleRating lang="en" stat="net" />
+
+  <div class="fiche apres">
+    <div class="haut">
+      <h2>Nine fewer wins, a better net rating</h2>
+      <p>In {donnees.saison}, the Lakers win {n(lakers.victoires)} games and the Hornets {n(hornets.victoires)}. Yet over the full season, Charlotte is the one that outplays its opponents by more.</p>
+    </div>
+    <section aria-label="Lakers and Hornets side by side">
+      <DuelEquipes lang="en" equipes={duel} lignes={face} />
+    </section>
+    <div class="suite">
+      <p>Most of it comes down to close games. When the final margin is {n(serre)} points or fewer, the Lakers go {n(lakers.serres_gagnes)}-{n(lakers.serres_perdus)}. The Hornets go {n(hornets.serres_gagnes)}-{n(hornets.serres_perdus)}. But Charlotte wins {n(hornets.larges_gagnes)} games by {n(large)} or more, to {n(lakers.larges_gagnes)} for Los Angeles.</p>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div>
+      <h2>What net rating doesn’t tell you</h2>
+      <p>It doesn’t tell you when the points were scored. Say a backup scores when his team is already up {n(25)}. His bucket counts as much as one in a tie game with a minute left. A team that crushes bad opponents and folds late still ends up with a nice net rating.</p>
+      <p>It can also fool you in small doses. Say two teams are tied after ten possessions each: their net rating is {n(0)}. Give one of them a single extra {n(3)}-pointer, and its number jumps to +{n((100 * 3) / 10)}. So be careful with a player’s or a lineup’s net rating over a few minutes: it’s the team’s number during that stretch, and it takes hundreds of possessions to mean much.</p>
+    </div>
+    <div>
+      <h2>Next time you watch</h2>
+      <p>A game has close to {n(100)} possessions per team, so the final margin looks a lot like that night’s net rating. Winning by {n(Math.round(premier.net_rating))} is an ordinary night for the {donnees.saison} Thunder, the best net rating in the league.</p>
+      <p>Note the margin when the starters check out for good, too. Say a team is up {n(20)} at that point, then only wins by {n(10)}: its net rating for the game is cut in half, even though the result was already settled. To see where the margin comes from, split it into <a href={adresse('offensive-rating', 'en')}>offensive rating</a> and <a href={adresse('defensive-rating', 'en')}>defensive rating</a>.</p>
+    </div>
+  </div>
+
+  <div class="liens-fiche">
+    <p class="note">Source: NBA.com, {donnees.saison} regular season. Possessions are estimated from the box score, with the same formula we use for <a href={adresse('pace', 'en')}>pace</a>.</p>
+    <Signature lang="en" page="net-rating" />
+  </div>
+</Page>
+<style>
+  .apres { margin-top: 28px; }
+  .apres section { margin-top: 32px; } /* le haut du face-à-face s'aligne sur le titre d'à côté */
+  @media (max-width: 819px) { .apres section { margin: 8px 0 20px; } }
+</style>

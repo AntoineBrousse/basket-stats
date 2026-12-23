@@ -23,6 +23,7 @@ main.large { padding-top: 40px; padding-bottom: 24px; }
 .chapo + p { margin-top: 16px; }
 .note { font-size: 15px; color: var(--gris); }
 .insecable { white-space: nowrap; }
+sup { line-height: 0; } /* « 22e » n'écarte pas les lignes */
 .saut { position: absolute; left: -999px; } .saut:focus { left: 24px; top: 8px; background: var(--surface); padding: 8px; }
 header.site { background: var(--surface); border-bottom: 1px solid rgba(198, 204, 224, 0.72); }
 [data-theme='dark'] header.site { border-color: var(--trait); }

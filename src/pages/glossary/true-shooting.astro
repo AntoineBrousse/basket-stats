@@ -32,7 +32,7 @@ const description = `True Shooting percentage (TS%) is points per scoring try, f
   <div class="fiche">
     <div class="haut">
       <h1>True Shooting (TS%)</h1>
-      <p class="chapo">True Shooting (TS%) tells you how many points a player scores each time he tries to score, whether that’s a shot or a trip to the line. At {p(50, 0)}, that’s {n(1)} point per try. At {p(60, 0)}, it’s {n(1.2, 1)}.</p>
+      <p class="chapo">True Shooting (TS%) tells you how many points a player scores each time he tries to score, whether that’s a shot or a trip to the line. Say a player scores {n(12)} points on {n(10)} tries, or {n(1.2, 1)} points each time. That’s as good as making {n(6)} of {n(10)} two-pointers, so his TS% is {p(60, 0)}.</p>
       <p>Field goal percentage (FG%) misses the extra point on threes and everything that happens at the line. <a href={adresse('efg', 'en')}>eFG%</a> fixes the first problem. TS% fixes both.</p>
     </div>
 
@@ -78,7 +78,7 @@ const description = `True Shooting percentage (TS%) is points per scoring try, f
     <div class="suite">
       <h2>What TS% doesn’t tell you</h2>
       <p>It doesn’t tell you who created the shot. A center who only dunks will often post a better number than the point guard setting him up.</p>
-      <p>It doesn’t tell you how often a player shoots, either. {p(60, 0)} on five shots a game or on twenty is the same number, but not the same job. <a href={adresse('usage-rate', 'en')}>Usage rate</a> measures that job.</p>
+      <p>It doesn’t tell you how often a player shoots, either. A player can have a {p(60, 0)} TS% on five shots a game or on twenty. Same number, different job. <a href={adresse('usage-rate', 'en')}>Usage rate</a> measures that job.</p>
 
       <h2>Next time you watch</h2>
       <p>A player finishes {n(m.reussis)}-for-{n(m.tirs)} and everyone calls it a bad night. Check the free throw line first: at {n(m.lancers_reussis)}-of-{n(m.lancers)} from there, with {n(m.points)} points total, he’s right at the NBA average.</p>

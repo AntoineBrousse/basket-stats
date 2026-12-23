@@ -1,0 +1,84 @@
+---
+import Page from '../../../layouts/Page.astro';
+import Signature from '../../../components/Signature.astro';
+import Reperes from '../../../components/Reperes.astro';
+import FormuleRating from '../../../components/FormuleRating.astro';
+import DuelEquipes from '../../../components/DuelEquipes.astro';
+import donnees from '../../../data/ratings.json';
+import { nombre } from '../../../format';
+import { adresse } from '../../../site';
+
+const n = (v: number, d = 0) => nombre('fr', v, d);
+const { premier, dernier, duel } = donnees.defensive;
+const [nets, heat] = duel;
+
+const paliers = [
+  { valeur: n(premier.defensive_rating, 1), label: `${premier.equipe}, meilleure défense` },
+  { valeur: n(donnees.moyenne, 1), label: 'Moyenne NBA', accent: true },
+  { valeur: n(dernier.defensive_rating, 1), label: `${dernier.equipe}, dernière défense` },
+];
+
+const face = [
+  { label: 'points encaissés par match', valeurs: duel.map((e) => n(e.encaisses_par_match, 1)) },
+  { label: 'defensive rating', valeurs: duel.map((e) => n(e.defensive_rating, 1)), accent: true },
+];
+
+const description = `Le defensive rating (DRtg) mesure les points qu’une équipe encaisse en 100 possessions. Formule, repères et moyenne NBA : ${n(donnees.moyenne, 1)} en ${donnees.saison}.`;
+---
+<Page lang="fr" page="defensive-rating" image="couvertures/defensive-rating-fr.png" imageAlt={`Defensive rating : moyenne NBA ${donnees.saison}, ${n(donnees.moyenne, 1)}`} titre="Defensive Rating (DRtg) : définition, calcul et repères NBA" description={description}
+  donnees={{ '@type': 'DefinedTerm', name: 'Defensive Rating', termCode: 'DRtg', description }}>
+  <div class="fiche">
+    <div class="haut">
+      <h1>Defensive Rating (DRtg)</h1>
+      <p class="chapo">Le defensive rating (DRtg) dit combien de points une équipe encaisse quand son adversaire attaque {n(100)} fois. Imaginons une équipe qui encaisse {n(110)} points en {n(100)} attaques adverses&nbsp;: son defensive rating est de {n(110)}. Plus ce chiffre est bas, mieux elle défend.</p>
+      <p>Les points encaissés par match peuvent tromper. Quand une équipe joue lentement, son adversaire attaque moins souvent. Elle encaisse donc moins de points, même si elle ne défend pas mieux. Le defensive rating corrige ça&nbsp;: il compare toutes les équipes sur {n(100)} attaques adverses, qu’on appelle aussi des possessions.</p>
+    </div>
+
+    <section aria-label="Repères du defensive rating">
+      <Reperes
+        titre={`Comment lire le chiffre\u00a0?`}
+        note={`Saison régulière ${donnees.saison}, ${n(donnees.equipes)} équipes.`}
+        paliers={paliers}
+      />
+      <p class="note">Sur NBA.com, le chiffre est environ deux points plus bas pour tout le monde&nbsp;: le site compte un peu plus de possessions que la formule ci-dessous.</p>
+    </section>
+  </div>
+
+  <FormuleRating lang="fr" stat="defensive" />
+
+  <div class="fiche apres">
+    <div class="haut">
+      <h2>Brooklyn encaisse moins de points, Miami défend mieux</h2>
+      <p>En {donnees.saison}, les Nets encaissent {n(heat.encaisses_par_match - nets.encaisses_par_match, 1)} points de moins par match que le Heat. On dirait la meilleure défense des deux. C’est l’inverse.</p>
+    </div>
+    <section aria-label="Nets et Heat face à face">
+      <DuelEquipes lang="fr" equipes={duel} lignes={face} />
+    </section>
+    <div class="suite">
+      <p>Personne ne joue plus vite que Miami. Sur un match de {n(48)} minutes, ses adversaires et lui attaquent chacun {n(heat.pace, 1)} fois en moyenne, contre {n(nets.pace, 1)} fois dans les matchs de Brooklyn. Le Heat défend donc plus souvent. Mais sur {n(100)} attaques adverses, il encaisse {n(nets.defensive_rating - heat.defensive_rating, 0)} points de moins, et se classe {n(heat.rang_defensive_rating)}<sup>e</sup> défense de la ligue. Brooklyn est {n(nets.rang_defensive_rating)}<sup>e</sup>.</p>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div>
+      <h2>Ce que le defensive rating ne dit pas</h2>
+      <p>Il ne sépare pas la défense de l’adresse adverse. Un tir grand ouvert que l’adversaire rate compte comme une défense réussie. Un tir bien contesté qui rentre compte comme une défense ratée. Sur quelques matchs, le chiffre peut donc tromper.</p>
+      <p>Il ne dit pas non plus qui défend. Sur NBA.com, le defensive rating d’un joueur est celui de son équipe quand il est sur le terrain. Entouré de quatre bons défenseurs, un joueur que tout le monde attaque peut afficher un très beau chiffre.</p>
+    </div>
+    <div>
+      <h2>Au prochain match</h2>
+      <p>Compte dix attaques de suite d’une même équipe, et les points qu’elle marque. La moyenne NBA donne entre {n(Math.floor(donnees.moyenne / 10))} et {n(Math.ceil(donnees.moyenne / 10))} points. Si l’équipe n’en marque que {n(8)}, la défense d’en face fait bien mieux que la moyenne. Si elle en marque {n(15)}, la défense fait bien pire.</p>
+      <p>Un rebond offensif ne lance pas une nouvelle attaque&nbsp;: c’est la même qui continue. Pour savoir si une équipe marque plus qu’elle n’encaisse, regarde le <a href={adresse('net-rating', 'fr')}>net rating</a>&nbsp;: c’est l’<a href={adresse('offensive-rating', 'fr')}>offensive rating</a> moins le defensive rating.</p>
+    </div>
+  </div>
+
+  <div class="liens-fiche">
+    <p class="note">Source&nbsp;: NBA.com, saison régulière {donnees.saison}. Les attaques sont estimées depuis les feuilles de match, avec la même formule que pour le <a href={adresse('pace', 'fr')}>pace</a>.</p>
+    <Signature lang="fr" page="defensive-rating" />
+  </div>
+</Page>
+<style>
+  .apres { margin-top: 28px; }
+  .apres section { margin-top: 32px; } /* le haut du face-à-face s'aligne sur le titre d'à côté */
+  @media (max-width: 819px) { .apres section { margin: 8px 0 20px; } }
+</style>
