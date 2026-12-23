@@ -143,7 +143,7 @@ Pour ce mode, la première saison, la dernière saison et les équipes sont calc
 
 ## Choix techniques et pourquoi
 
-- **Tout côté client, site statique.** Pas de serveur, pas de compte, pas de base de données : le jeu tient dans une page Astro avec un script, comme le calculateur TS. Le serveur du site est GitHub Pages.
+- **Tout côté client, site statique.** Pas de serveur, pas de compte, pas de base de données : le jeu tient dans une page Astro avec un script, comme le calculateur TS. Seule chose envoyée : un message sans identifiant au premier essai et à la fin d'une partie, pour les compter (`src/mesure.ts`). Le serveur du site est GitHub Pages.
 - **La réponse est dans le bundle.** C'est inhérent à un jeu statique : `jeu.json` est embarqué dans le script (`JeuProfil.astro…js`, environ 520 Ko brut, 140 Ko compressé). On peut la noyer, pas la cacher. Seule alternative : un serverless (hors du cadre actuel).
 - **Deux formats complémentaires.** Le Profil met en avant le profil de tir et le True Shooting. Le Portrait reprend la grille de feedback familière, avec des saisons NBA, des équipes et des données de carrière propres à Extra Pass.
 - **Données partagées entre les langues.** Chaque mode lit son JSON dans `src/data/` ; les textes et libellés sont traduits dans `profil.ts` ou `portrait.ts`, et les nombres passent par `src/format.ts`. Les noms de joueurs ne sont pas traduits. Les versions EN et FR ne peuvent pas avoir des réponses différentes.

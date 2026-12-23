@@ -1,4 +1,4 @@
-"""Tableau de bord local : journal des requêtes, Google Search Console et Bing.
+"""Tableau de bord local : pages vues, parties jouées, journal des requêtes, Google Search Console et Bing.
 
     python3 outils/tableau_de_bord.py               # à partir des données déjà sur le PC
     python3 outils/tableau_de_bord.py --actualiser  # les redemande d'abord à Cloudflare, Google et Bing
@@ -44,6 +44,11 @@ HEBERGEURS = re.compile(
     re.I,
 )
 SERIES = ["Robots d'IA", "Moteurs", "Autres robots", "Visiteurs probables"]
+# Valeurs envoyées par src/mesure.ts, dans l'ordre d'affichage.
+JEUX = {"profil": "Le Profil", "portrait": "Le Portrait"}
+MODES = {"quotidien": "défi du jour", "entrainement": "entraînement"}
+GROUPES = {"tous": "Tous", "actifs": "En activité", "anciens": "Anciens"}
+NIVEAUX = {"rookie": "Rookie", "confirme": "Confirmé", "veteran": "Vétéran"}
 
 
 def actualiser():
@@ -70,12 +75,14 @@ def lire_json(nom):
     return json.loads(chemin.read_text(encoding="utf-8")), dt.datetime.fromtimestamp(chemin.stat().st_mtime, PARIS)
 
 
-def lire_logs():
+def lire_logs(nom="visites"):
+    """Table du dernier export. `evenements` n'existe pas dans les exports d'avant la mesure des parties."""
     if not BASE_LOGS.is_file():
         return []
     base = sqlite3.connect(f"file:{BASE_LOGS}?mode=ro", uri=True)
     base.row_factory = sqlite3.Row
-    lignes = [dict(l) for l in base.execute("SELECT * FROM visites ORDER BY horodatage")]
+    existe = base.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (nom,)).fetchone()
+    lignes = [dict(l) for l in base.execute(f"SELECT * FROM {nom} ORDER BY horodatage")] if existe else []
     base.close()
     for l in lignes:
         l["quand"] = dt.datetime.fromisoformat(l["horodatage"].replace("Z", "+00:00")).astimezone(PARIS)
@@ -132,10 +139,11 @@ def moment(d):
 
 
 def table(entetes, lignes, vide="Rien pour l'instant."):
-    """Les colonnes numériques (int, float) sont alignées à droite."""
+    """Les colonnes de nombres sont alignées à droite, « 65 % » et « 3,4 » compris."""
     if not lignes:
         return f'<p class="vide">{e(vide)}</p>'
-    nombre = [isinstance(c, (int, float)) for c in lignes[0]]
+    chiffre = lambda c: isinstance(c, (int, float)) or re.fullmatch(r"[\d,]+( %)?", c or "")
+    nombre = [any(chiffre(c) for c in colonne) for colonne in zip(*lignes)]
     classe = lambda i: ' class="n"' if nombre[i] else ""
     tete = "".join(f"<th{classe(i)}>{e(t)}</th>" for i, t in enumerate(entetes))
     corps = "".join(
@@ -183,6 +191,108 @@ def barres(jours, series, noms):
 
 def tuile(titre, valeur, detail):
     return f'<div class="tuile"><span>{e(titre)}</span><strong>{e(valeur)}</strong><small>{e(detail)}</small></div>'
+
+
+def part(n, total):
+    return f"{round(100 * n / total)} %" if total else "–"
+
+
+def moyenne(valeurs):
+    return f"{sum(valeurs) / len(valeurs):.1f}".replace(".", ",") if valeurs else "–"
+
+
+def bilan(parties):
+    """Commencées, terminées, gagnées, réussite et moyenne d'essais d'un lot de parties."""
+    fins = [p for p in parties if p["type"] == "fin"]
+    gagnees = [p for p in fins if p["resultat"] == "gagne"]
+    return [sum(p["type"] == "debut" for p in parties), len(fins), len(gagnees),
+            part(len(gagnees), len(fins)), moyenne([p["essais"] for p in gagnees])]
+
+
+def section_interactions(evenements):
+    """Ce que les visiteurs ont fait, d'après les messages de leur navigateur (src/mesure.ts)."""
+    titre = "<h2>Interactions des visiteurs"
+    if not evenements:
+        return f"""{titre}</h2><p class="vide">Rien pour l'instant : le compteur part de la mise en ligne de la mesure, puis du prochain <code>--actualiser</code>.</p>""", []
+
+    aujourdhui = dt.datetime.now(PARIS).date()
+    debut = max(evenements[0]["quand"].date(), aujourdhui - dt.timedelta(days=29))
+    jours = [debut + dt.timedelta(days=i) for i in range((aujourdhui - debut).days + 1)]
+    recents = [v for v in evenements if v["quand"].date() >= debut]
+    hebergeurs = [v for v in recents if HEBERGEURS.search(v["operateur"] or "")]
+    recents = [v for v in recents if not HEBERGEURS.search(v["operateur"] or "")]
+    vues = [v for v in recents if v["type"] == "page"]
+    parties = [v for v in recents if v["type"] != "page"]
+
+    def compter(lignes, depuis):
+        return sum((aujourdhui - l["quand"].date()).days < depuis for l in lignes)
+
+    def detail(lignes):
+        return f"aujourd'hui : {compter(lignes, 1)} · 7 jours : {compter(lignes, 7)}"
+
+    vues_jour = collections.Counter(v["quand"].date() for v in vues)
+    par_jour = collections.Counter((p["quand"].date(), p["type"], p["resultat"] == "gagne") for p in parties)
+    gagnees = [par_jour[(j, "fin", True)] for j in jours]
+    manquees = [par_jour[(j, "fin", False)] for j in jours]
+    # Une partie finie après minuit est comptée le lendemain de son début : jamais moins de zéro.
+    laissees = [max(0, par_jour[(j, "debut", False)] - g - m) for j, g, m in zip(jours, gagnees, manquees)]
+
+    jeux = [
+        [f"{JEUX[jeu]}, {MODES[mode]}", *bilan(lot), sum(p["langue"] == "en" for p in lot if p["type"] == "debut"),
+         sum(p["langue"] == "fr" for p in lot if p["type"] == "debut")]
+        for jeu in JEUX for mode in MODES
+        if (lot := [p for p in parties if (p["jeu"], p["mode"]) == (jeu, mode)])
+    ]
+    choix = [
+        [f"{GROUPES[groupe]}, {NIVEAUX[niveau]}", *bilan(lot)]
+        for groupe in GROUPES for niveau in NIVEAUX
+        if (lot := [p for p in parties if (p["groupe"], p["niveau"]) == (groupe, niveau)])
+    ]
+    pages = collections.Counter(v["chemin"] for v in vues)
+    arrivees = [v for v in vues if v["referent_hote"]]  # vide : le visiteur était déjà sur le site
+    provenance = collections.Counter(v["referent_hote"] for v in arrivees)
+    entrees = collections.defaultdict(collections.Counter)
+    for v in arrivees:
+        entrees[v["chemin"]][v["referent_hote"]] += 1
+    table_entrees = sorted(
+        ([chemin, sum(sites.values()), part(sum(sites.values()), len(arrivees)),
+          ", ".join(f"{site} {n}" for site, n in sites.most_common(3))] for chemin, sites in entrees.items()),
+        key=lambda r: (-r[1], r[0]))[:20]
+    pays = collections.Counter(v["pays"] or "?" for v in vues)
+    langues = collections.Counter(v["langue"] for v in vues)
+    colonnes = ["Commencées", "Terminées", "Gagnées", "Réussite", "Essais"]
+
+    corps = f"""
+{titre} <small>du {jour(debut)} au {jour(aujourdhui)}, relevé le {moment(dt.datetime.fromtimestamp(BASE_LOGS.stat().st_mtime, PARIS))}</small></h2>
+<section><h3>Parties par jour</h3>
+{barres(jours, [gagnees, manquees, laissees], ["Gagnées", "Non trouvées", "Laissées en cours"])}</section>
+<section><h3>Par jeu</h3>
+{table(["Jeu", *colonnes, "En anglais", "En français"], jeux, "Aucune partie.")}
+<p class="note">Une partie commence au premier essai ou au premier indice passé. « Essais » : moyenne des parties gagnées, en indices ouverts au Profil (sur 6) et en joueurs proposés au Portrait.</p></section>
+<section><h3>Par choix de joueurs et de niveau</h3>
+{table(["Choix", *colonnes[:4]], [c[:5] for c in choix], "Aucune partie.")}</section>
+<section><h3>Pages vues par jour</h3>{barres(jours, [[vues_jour[j] for j in jours]], ["Pages vues"])}</section>
+<section><h3>Pages d'arrivée</h3>
+{table(["Première page vue", "Arrivées", "Part", "Venus surtout de"], table_entrees, "Aucune arrivée.")}
+<p class="note">La page par laquelle on entre sur le site. « (direct) » : adresse tapée, favori, ou application qui ne dit pas d'où vient le lien.</p></section>
+<div class="duo">
+<section><h3>Pages les plus vues</h3>{table(["Page", "Vues"], [list(x) for x in pages.most_common(20)])}</section>
+<section><h3>D'où viennent les visites</h3>{table(["Site", "Arrivées"], [list(x) for x in provenance.most_common(10)], "Aucune arrivée.")}
+<h3 class="suite">Pays</h3>{table(["Pays", "Vues"], [list(x) for x in pays.most_common(10)])}</section>
+</div>
+<p class="note">Compté par le navigateur : la plupart des robots n'y sont pas. {len(hebergeurs)} messages venus d'hébergeurs écartés. Un visiteur qui bloque le JavaScript, ou qui a refusé la mesure, n'y est pas non plus.</p>"""
+
+    commencees = [p for p in parties if p["type"] == "debut"]
+    terminees = [p for p in parties if p["type"] == "fin"]
+    tuiles = [
+        tuile("Pages vues", len(vues), detail(vues)),
+        tuile("Arrivées sur le site", len(arrivees), detail(arrivees)),
+        tuile("Parties commencées", len(commencees), detail(commencees)),
+        tuile("Parties terminées", len(terminees), detail(terminees)),
+        tuile("Parties gagnées", part(sum(gagnees), len(terminees)), f"{sum(gagnees)} sur {len(terminees)} terminées"),
+        tuile("Lecture en anglais", part(langues["en"], len(vues)), f"{langues['en']} pages, {langues['fr']} en français"),
+    ]
+    return corps, tuiles
 
 
 def section_journal(logs):
@@ -335,10 +445,11 @@ main{max-width:1040px;margin:auto;padding:24px 16px 48px}
 h1{margin:0;font-size:24px}h2{margin:32px 0 12px;font-size:18px}h3{margin:0 0 8px;font-size:15px}
 small,.note,.vide{color:var(--doux);font-weight:400;font-size:12px}
 .alerte{border:1px solid var(--s4);border-radius:8px;padding:8px 12px}
-.tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin-top:16px}
+.tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0 12px}.tuiles:empty{display:none}
 .tuile,section{background:var(--carte);border:1px solid var(--trait);border-radius:10px;padding:14px;min-width:0}
 .tuile strong{display:block;font-size:28px}.tuile span{font-size:12px}.tuile small{display:block}
 section{margin-bottom:12px}
+.suite{margin-top:16px}
 .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
 .defile{overflow-x:auto;max-height:420px}
 table{border-collapse:collapse;width:100%}
@@ -366,7 +477,10 @@ def main():
 
     logs = lire_logs()
     classer(logs)
+    interactions, tuiles_interactions = section_interactions(lire_logs("evenements"))
     journal, tuiles_journal = section_journal(logs)
+    if tuiles_interactions:
+        tuiles_journal.pop()  # « Visiteurs probables » : les pages vues mesurées sont plus justes
     google, tuiles_google = section_google()
     alerte = ""
     if echecs:
@@ -377,6 +491,9 @@ def main():
 <meta name="robots" content="noindex"><title>Extra Pass : tableau de bord</title><style>{STYLE}</style></head>
 <body><main><h1>Extra Pass : tableau de bord</h1>
 <small>Généré le {moment(dt.datetime.now(PARIS))}</small>{alerte}
+<div class="tuiles">{"".join(tuiles_interactions)}</div>
+{interactions}
+<h2>Robots et recherche</h2>
 <div class="tuiles">{"".join(tuiles_google + tuiles_journal)}</div>
 {journal}{google}{section_bing()}
 </main></body></html>"""

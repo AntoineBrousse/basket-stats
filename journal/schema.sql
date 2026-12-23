@@ -22,3 +22,25 @@ CREATE TABLE IF NOT EXISTS visites (
 CREATE INDEX IF NOT EXISTS idx_visites_horodatage ON visites (horodatage);
 CREATE INDEX IF NOT EXISTS idx_visites_robot_chemin ON visites (robot, chemin);
 CREATE INDEX IF NOT EXISTS idx_visites_categorie_langue ON visites (categorie, langue);
+
+-- Pages vues et parties jouées, envoyées par le navigateur (src/mesure.ts du site, src/evenements.ts ici).
+-- Mêmes garanties : aucune adresse IP, aucun cookie, aucun identifiant de visiteur.
+CREATE TABLE IF NOT EXISTS evenements (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  horodatage TEXT NOT NULL,           -- ISO 8601 UTC, à la réception
+  type TEXT NOT NULL,                 -- page | debut (premier essai d'une partie) | fin
+  langue TEXT NOT NULL,               -- 'fr' ou 'en'
+  chemin TEXT,                        -- page : pathname seul
+  referent_hote TEXT,                 -- page d'arrivée : site d'où vient la visite, sans www., ou '(direct)' ; NULL si on était déjà sur le site
+  jeu TEXT,                           -- partie : profil | portrait
+  mode TEXT,                          -- partie : quotidien | entrainement
+  groupe TEXT,                        -- partie : tous | actifs | anciens
+  niveau TEXT,                        -- partie : rookie | confirme | veteran
+  resultat TEXT,                      -- fin : gagne | perdu (Profil) | revele (Portrait)
+  essais INTEGER,                     -- fin : indice atteint (Profil, 1 à 6) ou joueurs proposés (Portrait)
+  pays TEXT,
+  asn INTEGER,
+  operateur TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_evenements_horodatage ON evenements (horodatage);

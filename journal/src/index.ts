@@ -7,7 +7,12 @@
  *   ou l'enregistrement échoue, le site continue de fonctionner normalement.
  * - Aucune adresse IP, aucun cookie, aucun identifiant de visiteur, aucune
  *   query string enregistrée.
+ *
+ * Seule exception au laissez-passer : POST /evenement, les pages vues et les
+ * parties jouées que le site envoie lui-même (evenements.ts).
  */
+
+import { CHEMIN_EVENEMENT, lireEvenement } from './evenements';
 
 export interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
@@ -202,8 +207,41 @@ async function enregistrer(env: Env, request: Request, statut: number): Promise<
     .run();
 }
 
+async function recevoirEvenement(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const vide = new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
+  try {
+    const { host } = new URL(request.url);
+    const origine = request.headers.get('origin')?.replace(/^https?:\/\//, ''); // le site lui-même, pas un autre
+    // Un robot qui exécute le JavaScript s'annonce quand même dans son user-agent.
+    const { categorie } = classerUserAgent(request.headers.get('user-agent'));
+    if (!env.DB || origine !== host || categorie !== 'navigateur') return vide;
+    if (Number(request.headers.get('content-length') ?? 0) > 1000) return vide;
+    const e = lireEvenement(await request.text(), host);
+    if (!e) return vide;
+    const { pays, asn, operateur } = extraireReseau(request);
+    const ecriture = env.DB.prepare(
+      `INSERT INTO evenements (
+        horodatage, type, langue, chemin, referent_hote, jeu, mode, groupe,
+        niveau, resultat, essais, pays, asn, operateur
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+      .bind(
+        new Date().toISOString(), e.type, e.langue, e.chemin, e.referent_hote, e.jeu, e.mode, e.groupe,
+        e.niveau, e.resultat, e.essais, pays, asn, operateur
+      )
+      .run();
+    ctx.waitUntil(ecriture.catch(() => {}));
+  } catch {
+    // Un message perdu ne doit gêner personne.
+  }
+  return vide;
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    if (request.method === 'POST' && new URL(request.url).pathname === CHEMIN_EVENEMENT) {
+      return recevoirEvenement(request, env, ctx);
+    }
     const reponse = await fetch(request);
     try {
       ctx.waitUntil(enregistrer(env, request, reponse.status).catch(() => {}));

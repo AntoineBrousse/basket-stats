@@ -38,6 +38,8 @@ src/
   true-shooting.ts      calcul et commentaire du True Shooting (build et navigateur)
   tailles.ts            conversions et réponses du simulateur de taille (build et navigateur)
   drapeaux.ts           drapeau de chaque pays de la base, fichiers dans public/drapeaux/ (navigateur)
+  mesure.ts             compte les pages vues et les parties jouées, sans identifiant (navigateur) ; envoyé au Worker
+                        de journal/. Ce qui part est décrit dans les mentions légales : changer les deux ensemble
   ecran-fin.ts          remplit l'écran de fin des deux jeux (navigateur) ; son dessin est dans EcranFin.astro
   layouts/Page.astro    <head> complet : lang, canonical, hreflang en/fr/x-default, Open Graph, JSON-LD ; en-tête EN / FR
   components/           Liste, Carte (carte de tirs), HeroAccueil (haut de l'accueil), BandeauAccueil,
@@ -50,6 +52,7 @@ src/
                         CartePage (carte vers une page), Continuer (bas de page), OngletsJeux,
                         EcranFin (fin de partie des deux jeux),
                         BarresDepart et TableauRescapees (article sur les départs à 0-4),
+                        ReglageMesure (bouton des mentions légales, coupe mesure.ts sur l'appareil),
                         SimulateurTaille et TableauTailles (« Quel joueur NBA fait ta taille ? »)
   data/                 saisons.json (part de mi-distance par saison, depuis 1997-98), cartes.json (cartes de tirs),
                         mi-distance.json et true-shooting.json (chiffres des articles),
@@ -70,7 +73,7 @@ outils/
   search_console.py     lit Google Search Console (indexation, recherches, réponses IA) et renvoie le sitemap
   bing_webmaster.py     lit Bing Webmaster Tools et lui soumet des URL avec --submit-bing
   seo_automatiser.py    lance les deux et écrit leurs rapports dans rapports-seo/ (accès et clés : README.md)
-  tableau_de_bord.py    page locale qui résume le journal, Search Console et Bing (rapports-seo/, hors Git)
+  tableau_de_bord.py    page locale : pages vues, parties jouées, journal, Search Console et Bing (rapports-seo/, hors Git)
 donnees/                pipeline de la base NBA (projet uv, Python ≥ 3.12, duckdb, nba_api)
   nba/__main__.py       commandes : construire, maj, vues, tests, exemples
   nba/config.py         chemins (base/, donnees-brutes/), saison en cours, phases
@@ -85,7 +88,8 @@ donnees/                pipeline de la base NBA (projet uv, Python ≥ 3.12, duc
   hebdo/                maj.sh (mise à jour du lundi) et installer.sh (son timer systemd, sur le PC)
   DICTIONNAIRE.md       tables, colonnes, conventions et pièges (fait foi)
   exemples.sql          questions d'exemple en SQL
-journal/                Worker Cloudflare : une ligne par requête dans une base D1, sans donnée personnelle.
+journal/                Worker Cloudflare : une ligne par requête dans une base D1, sans donnée personnelle, et une
+                        par page vue ou partie jouée (POST /evenement, src/evenements.ts).
                         Se déploie à part (npx wrangler deploy), pas avec le site ; voir journal/README.md
 BASE_NBA.md             cahier des charges de la base, décisions, tests attendus
 JEU.md                  règles, données et choix des deux jeux ; JEU-PISTES.md pour les idées

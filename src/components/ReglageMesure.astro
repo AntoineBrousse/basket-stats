@@ -1,0 +1,45 @@
+---
+// Mentions légales : arrête ou reprend l'envoi des messages de src/mesure.ts, sur cet appareil.
+import type { Lang } from '../format';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const TEXTES = {
+  fr: {
+    arreter: 'Ne plus envoyer ces messages', reprendre: 'Les envoyer à nouveau',
+    actif: 'Ton navigateur envoie ces messages.', arrete: 'Ton navigateur n’envoie plus ces messages.',
+  },
+  en: {
+    arreter: 'Stop sending these messages', reprendre: 'Send them again',
+    actif: 'Your browser sends these messages.', arrete: 'Your browser no longer sends these messages.',
+  },
+} as const;
+const t = TEXTES[lang];
+---
+<p class="mesure" hidden data-actif={t.actif} data-arrete={t.arrete} data-arreter={t.arreter} data-reprendre={t.reprendre}>
+  <button type="button"></button> <span role="status"></span>
+</p>
+
+<script>
+  import { changerMesure, mesureRefusee } from '../mesure';
+
+  const bloc = document.querySelector<HTMLElement>('.mesure')!;
+  const bouton = bloc.querySelector('button')!;
+  const etat = bloc.querySelector('span')!;
+  const afficher = () => {
+    const refusee = mesureRefusee();
+    bouton.textContent = (refusee ? bloc.dataset.reprendre : bloc.dataset.arreter)!;
+    etat.textContent = (refusee ? bloc.dataset.arrete : bloc.dataset.actif)!;
+  };
+  bouton.addEventListener('click', () => {
+    changerMesure(mesureRefusee());
+    afficher();
+  });
+  afficher();
+  bloc.hidden = false; // sans script, rien n'est envoyé : pas de réglage à montrer
+</script>
+
+<style>
+  .mesure:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  button { min-height: 44px; padding: 0 16px; border: 1px solid var(--bleu); border-radius: 8px; background: var(--surface); color: var(--bleu); font: 700 16px Barlow, system-ui, sans-serif; cursor: pointer; }
+  button:hover { border-color: var(--bleu-plein); background: var(--bleu-plein); color: #fff; }
+</style>

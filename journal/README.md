@@ -8,6 +8,14 @@ Worker Cloudflare minimaliste qui laisse passer chaque requête vers GitHub Page
 - **Aucune donnée personnelle identifiante** : aucune adresse IP, aucun cookie, aucun identifiant de visiteur, aucune query string. Seuls le nom d'hôte du `Referer`, le code pays sur 2 lettres (`request.cf.country`) et le réseau/opérateur (`request.cf.asn`, `request.cf.asOrganization`) sont conservés.
 - **Dépôt public propre** : `wrangler.toml` (avec `database_id`), `.wrangler/` et `exports/` sont ignorés par Git.
 
+## Pages vues et parties jouées
+
+Le site envoie lui-même un message (`POST /evenement`, `src/mesure.ts`) à l'ouverture d'une page, au premier essai et à la fin d'une partie. Le Worker le range dans la table `evenements`, sans le passer à GitHub Pages. L'adresse est publique : `src/evenements.ts` refuse tout ce qui n'est pas exactement prévu, et les robots déclarés.
+
+- Pour ne pas compter ses propres visites : bouton « Ne plus envoyer ces messages » des mentions légales, une fois par navigateur.
+- Rien ne part en développement, ni d'un navigateur piloté par un programme.
+- Après un changement de `schema.sql` : l'appliquer (commande de la partie 1, sans effet sur les tables existantes), puis `npx wrangler deploy`, puis mettre le site en ligne.
+
 ## 1. Créer la base D1 et la config locale
 
 Depuis ce dossier (`journal/`) :
@@ -55,7 +63,7 @@ sqlite3 -header -column exports/logs.sqlite < requetes.sql
 
 ### Tableau de bord
 
-Depuis la racine du dépôt, le journal, Search Console et Bing sur une seule page :
+Depuis la racine du dépôt, les pages vues, les parties jouées, le journal, Search Console et Bing sur une seule page :
 
 ```bash
 python3 outils/tableau_de_bord.py --actualiser   # sans --actualiser : données déjà sur le PC

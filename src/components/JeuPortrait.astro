@@ -79,6 +79,7 @@ const t = TEXTES[lang];
   import donneesBrutes from '../data/portrait.json';
   import { ajouterDrapeau } from '../drapeaux';
   import { creer, ecranFin } from '../ecran-fin';
+  import { mesurerDebut, mesurerFin } from '../mesure';
   import { avantMinuit, duree, surveillerMinuit } from '../minuit';
   import {
     ajouterLogos, ancreChoix, brancherChoix, calendrier, cleChoix, confirme, selonChoix, dateParis,
@@ -151,6 +152,12 @@ const t = TEXTES[lang];
 
     const sauver = () => {
       if (!entrainement) ecrireEtatPortrait(defi.cle, etat);
+    };
+
+    // Pour compter les parties jouées (mesure.ts).
+    const partie = () => ({ jeu: 'portrait' as const, langue: lang, entrainement, choix: defi.choix });
+    const compterDebut = () => {
+      if (etat.essais.length === 0) mesurerDebut(partie());
     };
 
     // Prénom au-dessus, nom en grand : « Jahlil / Okafor », « Tim / Hardaway Jr. », « Nene » tout court.
@@ -319,6 +326,7 @@ const t = TEXTES[lang];
       etat.fin = resultat;
       statut.textContent = '';
       sauver();
+      mesurerFin(partie(), resultat, etat.essais.length);
       afficherTout();
       fin.scrollIntoView({ block: 'start' });
       finTitre.focus({ preventScroll: true });
@@ -469,6 +477,7 @@ const t = TEXTES[lang];
       champ.value = '';
       selectionId = null;
       fermerSuggestions();
+      compterDebut();
       etat.essais.push(trouve.id);
       if (trouve.id === cible[0]) {
         terminer('gagne');
@@ -481,7 +490,9 @@ const t = TEXTES[lang];
     });
 
     boutonSolution.addEventListener('click', () => {
-      if (!etat.fin && confirme(boutonSolution, t.confirmerSolution)) terminer('revele');
+      if (etat.fin || !confirme(boutonSolution, t.confirmerSolution)) return;
+      compterDebut();
+      terminer('revele');
     });
 
     // --- Partage ---

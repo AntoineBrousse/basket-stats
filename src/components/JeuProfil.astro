@@ -116,6 +116,7 @@ const t = TEXTES[lang];
   import { ajouterDrapeau } from '../drapeaux';
   import { ecranFin } from '../ecran-fin';
   import { nombre } from '../format';
+  import { mesurerDebut, mesurerFin } from '../mesure';
   import { avantMinuit, duree, surveillerMinuit } from '../minuit';
   import {
     NB_INDICES, PASSE, TEXTES, ajouterLogos, ancreChoix, brancherChoix, calendrier, carresScore,
@@ -198,6 +199,12 @@ const t = TEXTES[lang];
 
     const sauver = () => {
       if (!entrainement) ecrireEtat(defi.cle, etat);
+    };
+
+    // Pour compter les parties jouées (mesure.ts).
+    const partie = () => ({ jeu: 'profil' as const, langue: lang, entrainement, choix: defi.choix });
+    const compterDebut = () => {
+      if (etat.tours.length === 0) mesurerDebut(partie());
     };
 
     // Statistiques locales : une partie terminée est enregistrée une seule fois par jour.
@@ -330,6 +337,7 @@ const t = TEXTES[lang];
       statut.textContent = '';
       sauver();
       majStats();
+      mesurerFin(partie(), resultat, indicesOuverts(etat));
       afficherTout();
       fin.scrollIntoView({ block: 'start' });
       finTitre.focus({ preventScroll: true });
@@ -512,6 +520,7 @@ const t = TEXTES[lang];
       champ.value = '';
       selectionId = null;
       fermerSuggestions();
+      compterDebut();
       if (cible.id === joueur[0]) {
         terminer('gagne');
         return;
@@ -526,6 +535,7 @@ const t = TEXTES[lang];
       if (etat.fin) return;
       if (indicesOuverts(etat) === NB_INDICES && !confirme(boutonPasser, t.confirmerSolution)) return;
       statut.textContent = '';
+      compterDebut();
       manquer(PASSE);
     });
 
