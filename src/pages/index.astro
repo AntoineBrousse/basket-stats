@@ -3,6 +3,7 @@ import Page from '../layouts/Page.astro';
 import Liste from '../components/Liste.astro';
 import HeroAccueil from '../components/HeroAccueil.astro';
 import BandeauAccueil from '../components/BandeauAccueil.astro';
+import DerniereAnalyse from '../components/DerniereAnalyse.astro';
 import { NOM } from '../site';
 import saisons from '../data/saisons.json';
 ---
@@ -14,6 +15,7 @@ import saisons from '../data/saisons.json';
     <Liste lang="en" rubrique="jeu" niveau={3} />
   </section>
   <BandeauAccueil lang="en" />
+  <DerniereAnalyse lang="en" />
   <section class="accueil-partie" aria-labelledby="accueil-simulateurs">
     <h2 id="accueil-simulateurs">See how you measure up</h2>
     <Liste lang="en" rubrique="simulateurs" niveau={3} />

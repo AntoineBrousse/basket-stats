@@ -1,0 +1,20 @@
+---
+// La dernière analyse publiée, sur l'accueil : chaque nouvel article y a ainsi un lien direct dès sa mise en ligne.
+// Celle du bandeau (BandeauAccueil.astro) est écartée, pour ne pas montrer deux fois la même.
+import CartePage from './CartePage.astro';
+import { PAGES, type Lang } from '../site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const [entree] = PAGES
+  .filter((p) => p.rubrique === 'analyses' && p.page !== 'mi-distance')
+  .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
+---
+{entree && (
+  <section class="accueil-partie" aria-labelledby="accueil-analyse">
+    <h2 id="accueil-analyse">{lang === 'fr' ? 'La dernière analyse' : 'Latest analysis'}</h2>
+    <div class="derniere"><CartePage lang={lang} entree={entree} /></div>
+  </section>
+)}
+<style>
+  .derniere { margin-top: 22px; }
+</style>

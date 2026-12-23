@@ -40,7 +40,8 @@ src/
   drapeaux.ts           drapeau de chaque pays de la base, fichiers dans public/drapeaux/ (navigateur)
   ecran-fin.ts          remplit l'écran de fin des deux jeux (navigateur) ; son dessin est dans EcranFin.astro
   layouts/Page.astro    <head> complet : lang, canonical, hreflang en/fr/x-default, Open Graph, JSON-LD ; en-tête EN / FR
-  components/           Liste, Carte (carte de tirs), HeroAccueil (haut de l'accueil), BandeauAccueil, CalculTS,
+  components/           Liste, Carte (carte de tirs), HeroAccueil (haut de l'accueil), BandeauAccueil,
+                        DerniereAnalyse (accueil : le dernier article, mis à jour tout seul), CalculTS,
                         CourbeMiDistance, CourbeHouston, TableauZones, TableauVolumes (tous prennent une prop lang),
                         TableauDonnees (chiffres d'un graphique à déplier), SurvolCourbe (les mêmes au survol),
                         Signature (auteur et date), Equation (formule d'une fiche), LogoNBA (logo d'une équipe),
