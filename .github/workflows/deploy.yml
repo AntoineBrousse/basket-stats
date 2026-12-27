@@ -25,3 +25,10 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+  # Prévient Bing (IndexNow) des pages nouvelles ou modifiées, une fois le site en ligne.
+  indexnow:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: sleep 60 && python3 outils/indexnow.py
