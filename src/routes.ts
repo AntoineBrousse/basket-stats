@@ -30,7 +30,7 @@ export type Page = keyof typeof ROUTES;
 export const DATES: Record<Page, { modifie: string; publie?: { en: string; fr: string } }> = {
   accueil: { modifie: '2026-12-24' },
   glossaire: { modifie: '2026-12-24' },
-  'true-shooting': { modifie: '2026-12-24' },
+  'true-shooting': { modifie: '2026-12-27' },
   efg: { modifie: '2026-12-24' },
   per: { modifie: '2026-12-24' },
   'usage-rate': { modifie: '2026-12-24' },

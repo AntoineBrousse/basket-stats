@@ -87,6 +87,7 @@ h1.accueil { max-width: 760px; font-size: clamp(38px, 5vw, 58px); letter-spacing
 .fiche > * { min-width: 0; }
 .fiche section { margin-top: 24px; }
 .fiche h2 { font-size: 28px; margin-top: 32px; }
+.fiche h2.question { font-size: 24px; margin: 20px 0 0; }
 @media (min-width: 820px) { .fiche { grid-template: auto 1fr / 1fr 1fr; } .fiche section { grid-area: 1 / 2 / 3 / 3; margin-top: 0; } .haut, .suite { grid-column: 1; } }
 .formule { background: var(--surface); border-radius: 6px; padding: 16px 20px; font-weight: 600; }
 /* Formule longue (FormulePER, FormulePace) : une carte par étape, son équation est écrite par Equation.astro. */
