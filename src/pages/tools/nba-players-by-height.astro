@@ -24,7 +24,7 @@ const vedette = parTaille(74)!; // 6'2" : la réponse affichée à l'ouverture
 const iverson = parTaille(72)!, stockton = parTaille(73)!;
 const description = `Enter your height to see every NBA player who matches it, past and present: ${n(donnees.joueurs)} players since 1946. Average NBA height in ${derniere}: ${h(fin.cm)}.`;
 ---
-<Page lang="en" page="taille" image="couvertures/taille-en.png" imageAlt="Which NBA players are your height?" titre="Which NBA Players Are Your Height? Find Your Match" description={description}
+<Page lang="en" page="taille" image="couvertures/taille-en.png" imageAlt="Which NBA players are your height?" titre={`Average NBA Height Is ${h(fin.cm)}: Which Players Are Your Height?`} description={description}
   donnees={{ '@type': 'WebApplication', name: 'Which NBA Players Are Your Height?', applicationCategory: 'SportsApplication', operatingSystem: 'Web', isAccessibleForFree: true, description }}>
   <h1>Which NBA Players Are Your Height?</h1>
   <p class="chapo">Enter your height to see who made the league at the same size, from {petit.histoire[0].nom} ({h(petit.cm)}) to {grand.histoire[0].nom} ({h(grand.cm)}).</p>

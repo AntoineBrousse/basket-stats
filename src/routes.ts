@@ -43,7 +43,7 @@ export const DATES: Record<Page, { modifie: string; publie?: { en: string; fr: s
   'depart-0-4': { modifie: '2026-12-23', publie: { en: '2026-12-23', fr: '2026-12-23' } },
   jeu: { modifie: '2026-12-23' },
   portrait: { modifie: '2026-12-23' },
-  taille: { modifie: '2026-12-23' },
+  taille: { modifie: '2026-12-27' },
   'a-propos': { modifie: '2026-12-23' },
   legal: { modifie: '2026-12-24' },
 };

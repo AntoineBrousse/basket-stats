@@ -24,7 +24,7 @@ const vedette = parTaille(74)!; // 1,88 m : la réponse affichée à l'ouverture
 const iverson = parTaille(72)!, stockton = parTaille(73)!;
 const description = `Entre ta taille et trouve les joueurs NBA qui font la même, en activité ou non : ${n(donnees.joueurs)} joueurs depuis 1946. Taille moyenne en ${derniere} : ${m(fin.cm)}.`;
 ---
-<Page lang="fr" page="taille" image="couvertures/taille-fr.png" imageAlt="Quel joueur NBA fait ta taille ?" titre="Quel joueur NBA fait ta taille ? Le simulateur" description={description}
+<Page lang="fr" page="taille" image="couvertures/taille-fr.png" imageAlt="Quel joueur NBA fait ta taille ?" titre={`Taille moyenne NBA (${m(fin.cm)}) : quel joueur fait ta taille ?`} description={description}
   donnees={{ '@type': 'WebApplication', name: 'Quel joueur NBA fait ta taille ?', applicationCategory: 'SportsApplication', operatingSystem: 'Web', isAccessibleForFree: true, description }}>
   <h1>Quel joueur NBA fait ta taille&nbsp;?</h1>
   <p class="chapo">Entre ta taille&nbsp;: tu verras qui a joué en NBA à cette hauteur, de {petit.histoire[0].nom} ({m(petit.cm)}) à {grand.histoire[0].nom} ({m(grand.cm)}).</p>
