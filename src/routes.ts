@@ -20,6 +20,7 @@ export const ROUTES = {
   jeu: { en: 'game/', fr: 'fr/jeu/' },
   portrait: { en: 'game/portrait/', fr: 'fr/jeu/portrait/' },
   taille: { en: 'tools/nba-players-by-height/', fr: 'fr/simulateurs/taille-joueur-nba/' },
+  anniversaire: { en: 'tools/nba-players-birthday/', fr: 'fr/simulateurs/anniversaire-joueur-nba/' },
   'a-propos': { en: 'about/', fr: 'fr/a-propos/' },
   legal: { en: 'legal/', fr: 'fr/mentions-legales/' },
 } as const;
@@ -44,6 +45,7 @@ export const DATES: Record<Page, { modifie: string; publie?: { en: string; fr: s
   jeu: { modifie: '2026-12-23' },
   portrait: { modifie: '2026-12-23' },
   taille: { modifie: '2026-12-27' },
-  'a-propos': { modifie: '2026-12-23' },
-  legal: { modifie: '2026-12-24' },
+  anniversaire: { modifie: '2026-12-27' },
+  'a-propos': { modifie: '2026-12-27' },
+  legal: { modifie: '2026-12-27' },
 };

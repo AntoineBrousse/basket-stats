@@ -1,0 +1,50 @@
+---
+// Les dates de naissance des stars : les meilleurs marqueurs retraités et les stars en activité.
+// Un nom cliqué règle le simulateur sur ce joueur (événement « choisir-joueur »).
+import { naissance, LEGENDES, VEDETTES, type Joueur } from '../anniversaires';
+import { nombre } from '../format';
+import type { Lang } from '../site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = lang === 'fr'
+  ? { legendes: 'Légendes', actuelles: 'En activité', joueur: 'Joueur', ne: 'Date de naissance', points: 'Points' }
+  : { legendes: 'Legends', actuelles: 'Active stars', joueur: 'Player', ne: 'Born', points: 'Points' };
+const listes: [string, Joueur[]][] = [[t.legendes, LEGENDES], [t.actuelles, VEDETTES]];
+---
+<div class="stars">
+  {listes.map(([titre, joueurs]) => (
+    <div class="cadre">
+      <table>
+        <caption>{titre}</caption>
+        <thead><tr><th scope="col">{t.joueur}</th><th scope="col">{t.ne}</th><th scope="col" class="n">{t.points}</th></tr></thead>
+        <tbody>
+          {joueurs.map((j) => (
+            <tr>
+              <th scope="row"><button type="button" data-joueur={j[0]}>{j[1]}</button></th>
+              <td>{naissance(lang, j)}</td>
+              <td class="n">{nombre(lang, j[3])}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  ))}
+</div>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.stars [data-joueur]').forEach((b) =>
+    b.addEventListener('click', () => document.dispatchEvent(new CustomEvent('choisir-joueur', { detail: Number(b.dataset.joueur) }))));
+</script>
+<style>
+  .stars { display: grid; gap: 24px; margin-top: 16px; }
+  .cadre { overflow-x: auto; background: var(--surface); border: 1px solid var(--trait); border-radius: 10px; padding: 6px 16px; }
+  table { width: 100%; border-collapse: collapse; }
+  caption { padding: 10px 0 4px; text-align: left; font: 700 22px var(--titre); }
+  th, td { padding: 8px 0 8px 16px; border-bottom: 1px solid var(--trait); text-align: left; font-variant-numeric: tabular-nums; }
+  th:first-child { padding-left: 0; }
+  tbody tr:last-child > * { border-bottom: 0; }
+  thead th { color: var(--gris); font-weight: 600; }
+  .n { text-align: right; }
+  button { padding: 0; border: 0; background: none; color: var(--bleu); font: inherit; font-weight: 600; text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; }
+  button:hover { color: var(--encre); }
+  @media (min-width: 900px) { .stars { grid-template-columns: 1fr 1fr; gap: 0 56px; } }
+</style>

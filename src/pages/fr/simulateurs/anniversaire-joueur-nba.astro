@@ -1,0 +1,66 @@
+---
+import Page from '../../../layouts/Page.astro';
+import Signature from '../../../components/Signature.astro';
+import SimulateurAnniversaire from '../../../components/SimulateurAnniversaire.astro';
+import StarsAnniversaires from '../../../components/StarsAnniversaires.astro';
+import TableauAnniversaires from '../../../components/TableauAnniversaires.astro';
+import donnees from '../../../data/anniversaires.json';
+import { date, nombre, saison } from '../../../format';
+import { EN_COURS, JOUEURS, JOURS, LEGENDES, actif, jourTexte, nesLe } from '../../../anniversaires';
+
+const n = (v: number, d = 0) => nombre('fr', v, d);
+const liste = (noms: string[]) => new Intl.ListFormat('fr').format(noms);
+// Date du build, à Paris : la réponse écrite dans la page avant que le navigateur passe au jour même.
+const [, mois, jour] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date()).split('-').map(Number);
+const tri = [...JOURS].sort((a, b) => b.joueurs.length - a.joueurs.length);
+const record = tri[0];
+const minimum = tri.at(-1)!.joueurs.length;
+const autresMinimum = JOURS.filter((j) => j.joueurs.length === minimum && !(j.mois === 2 && j.jour === 29));
+const bissextiles = nesLe(2, 29);
+const star = JOUEURS[0];
+const [, moisStar, jourStar] = star[2].split('-').map(Number);
+const premierActif = Math.min(...JOUEURS.filter(actif).map((j) => Number(j[2].slice(0, 4))));
+const description = `Entre ta date de naissance et découvre les joueurs NBA nés le même jour, et ton jumeau NBA : ${n(JOUEURS.length)} joueurs depuis 1946. ${star[1]} est né un ${jourTexte('fr', moisStar, jourStar)}.`;
+---
+<Page lang="fr" page="anniversaire" image="couvertures/anniversaire-fr.png" imageAlt="Quel joueur NBA est né le même jour que toi ?" titre="Quel joueur NBA est né le même jour que toi ? Anniversaires NBA" description={description}
+  donnees={{ '@type': 'WebApplication', name: 'Quel joueur NBA est né le même jour que toi ?', applicationCategory: 'SportsApplication', operatingSystem: 'Web', isAccessibleForFree: true, description }}>
+  <h1>Quel joueur NBA est né le même jour que toi&nbsp;?</h1>
+  <p class="chapo">Entre ta date de naissance&nbsp;: tu verras les joueurs NBA nés le même jour depuis 1946, et ton jumeau NBA, celui qui est né le plus près de toi. Tu peux aussi chercher un joueur pour connaître sa date de naissance.</p>
+  <section aria-labelledby="calc">
+    <SimulateurAnniversaire lang="fr" mois={mois} jour={jour} />
+  </section>
+
+  <h2>Les anniversaires des stars NBA</h2>
+  <p>À gauche, les {n(LEGENDES.length)} meilleurs marqueurs de l’histoire qui n’ont pas joué en {saison(EN_COURS)}. À droite, les stars en activité&nbsp;: les meilleurs marqueurs en carrière, et ceux qui ont marqué le plus de points par match en {saison(donnees.derniere_saison)} ({n(donnees.min_matchs)} matchs au moins). Clique sur un nom pour voir qui est né le même jour.</p>
+  <StarsAnniversaires lang="fr" />
+
+  <div class="parties">
+    <div>
+      <h2>Quel jour de l’année compte le plus de joueurs NBA&nbsp;?</h2>
+      <p>C’est le <strong>{jourTexte('fr', record.mois, record.jour)}</strong>&nbsp;: {n(record.joueurs.length)} joueurs NBA sont nés ce jour-là, dont {liste(record.joueurs.slice(0, 2).map((j) => j[1]))}. Un jour de l’année en compte {n(JOUEURS.length / 366, 1)} en moyenne.</p>
+
+      <h2>Y a-t-il des joueurs NBA nés un 29 février&nbsp;?</h2>
+      <p>Oui, {n(bissextiles.length)}&nbsp;: {liste(bissextiles.map((j) => `${j[1]} (${j[2].slice(0, 4)})`))}. C’est le jour qui en compte le moins{autresMinimum.length ? `, à égalité avec le ${liste(autresMinimum.map((j) => jourTexte('fr', j.mois, j.jour)))}` : ''}.</p>
+
+      <h2>Comment marche le jumeau NBA&nbsp;?</h2>
+      <p>Avec ton année de naissance, on cherche le joueur né le plus près de toi, avant ou après, parmi tous ceux qui ont joué en NBA depuis 1946. À égalité, le meilleur marqueur l’emporte.</p>
+      <p>Le filtre «&nbsp;en activité&nbsp;» ne s’applique pas au jumeau&nbsp;: aucun joueur de {saison(EN_COURS)} n’est né avant {premierActif}.</p>
+    </div>
+    <div>
+      <h2>Les joueurs NBA nés chaque mois</h2>
+      <TableauAnniversaires lang="fr" />
+    </div>
+  </div>
+
+  <div class="liens-fiche">
+    <p class="note">Source&nbsp;: NBA.com, saisons régulières de 1946-47 au {date('fr', donnees.date, true)}. Date de naissance connue pour {n(JOUEURS.length)} joueurs sur {n(donnees.joueurs_total)}. Un joueur «&nbsp;en activité&nbsp;» a joué au moins un match en {saison(EN_COURS)}. Les joueurs sont classés par points marqués en carrière, en saison régulière.</p>
+    <Signature lang="fr" page="anniversaire" />
+  </div>
+</Page>
+<style>
+  .parties h2 { margin-top: 32px; font-size: 28px; }
+  .parties > div { min-width: 0; }
+  @media (min-width: 1100px) {
+    .parties { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; align-items: start; }
+  }
+</style>

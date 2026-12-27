@@ -103,6 +103,15 @@ export const PAGES: EntreePage[] = [
     },
   },
   {
+    page: 'anniversaire',
+    rubrique: 'simulateurs',
+    titre: { fr: 'Quel joueur NBA est né le même jour que toi\u00a0?', en: 'Which NBA Players Share Your Birthday?' },
+    resume: {
+      fr: 'Entre ta date de naissance et trouve les joueurs nés le même jour, et ton jumeau NBA.',
+      en: 'Enter your birthday and find every player born the same day, plus your NBA twin.',
+    },
+  },
+  {
     page: 'true-shooting',
     rubrique: 'glossaire',
     titre: { fr: 'True Shooting (TS%)', en: 'True Shooting (TS%)' },
@@ -219,6 +228,7 @@ const SUITES: Partial<Record<Page, Page[]>> = {
   'depart-0-4': ['jeu', 'pace', 'mi-distance'],
   portrait: ['jeu', 'taille', 'mi-distance'],
   taille: ['portrait', 'efg', 'mi-distance'],
+  anniversaire: ['jeu', 'taille', 'depart-0-4'],
   per: ['jeu', 'usage-rate', 'mi-distance'],
   'usage-rate': ['portrait', 'per', 'mi-distance'],
   pace: ['portrait', 'offensive-rating', 'mi-distance'],

@@ -1,0 +1,42 @@
+---
+// Les joueurs NBA nés chaque mois et le meilleur marqueur de chacun : lisible sans toucher au simulateur.
+import { nombre } from '../format';
+import { JOUEURS, MOIS } from '../anniversaires';
+import type { Lang } from '../site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = lang === 'fr'
+  ? { mois: 'Mois', joueurs: 'Joueurs', marqueur: 'Meilleur marqueur', points: 'Points' }
+  : { mois: 'Month', joueurs: 'Players', marqueur: 'Top scorer', points: 'Points' };
+const lignes = MOIS[lang].map((nom, i) => {
+  const nes = JOUEURS.filter((j) => Number(j[2].slice(5, 7)) === i + 1); // déjà triés par points
+  return { mois: i + 1, nom: nom[0].toUpperCase() + nom.slice(1), n: nes.length, meilleur: nes[0] };
+});
+---
+<div class="cadre">
+  <table>
+    <thead><tr><th scope="col">{t.mois}</th><th scope="col">{t.joueurs}</th><th scope="col" class="nom">{t.marqueur}</th><th scope="col">{t.points}</th></tr></thead>
+    <tbody>
+      {lignes.map((l) => (
+        <tr data-mois={l.mois}>
+          <th scope="row">{l.nom}</th>
+          <td>{nombre(lang, l.n)}</td>
+          <td class="nom">{l.meilleur[1]}</td>
+          <td>{nombre(lang, l.meilleur[3])}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+<style>
+  .cadre { overflow-x: auto; background: var(--surface); border: 1px solid var(--trait); border-radius: 10px; padding: 6px 8px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 9px 0 9px 16px; border-bottom: 1px solid var(--trait); text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr:last-child > * { border-bottom: 0; }
+  thead th { color: var(--gris); font-weight: 600; vertical-align: bottom; }
+  th:first-child { padding-left: 0; text-align: left; white-space: nowrap; font-weight: 400; }
+  .nom { text-align: left; padding-left: 28px; }
+  /* Le mois choisi dans le simulateur (posé par son script). */
+  tbody tr:hover { background: var(--fond); }
+  tbody tr[data-choisie] { background: var(--jaune); color: var(--encre-fixe); }
+</style>

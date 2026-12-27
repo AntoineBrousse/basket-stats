@@ -1,5 +1,5 @@
 /**
- * Pages vues et parties jouées, envoyées par le navigateur (src/mesure.ts).
+ * Pages vues, parties jouées et usage des simulateurs, envoyés par le navigateur (src/mesure.ts).
  *
  * L'adresse est publique, n'importe qui peut y écrire : seules les valeurs
  * prévues passent, tout le reste est refusé. Aucune donnée libre n'est gardée.
@@ -9,7 +9,7 @@ export const CHEMIN_EVENEMENT = '/evenement';
 const TAILLE_MAX = 1000;
 
 export interface Evenement {
-  type: 'page' | 'debut' | 'fin';
+  type: 'page' | 'debut' | 'fin' | 'outil';
   langue: 'fr' | 'en';
   chemin: string | null;
   referent_hote: string | null;
@@ -49,6 +49,15 @@ export function lireEvenement(corps: string, hote: string): Evenement | null {
       chemin: m.chemin,
       referent_hote: m.arrivee ? (externe ? referent : '(direct)') : null,
     };
+  }
+
+  // Simulateur : la première fois qu'une action a lieu sur la page, sans la valeur entrée.
+  if (m.type === 'outil') {
+    const langue = parmi(m.langue, ['fr', 'en']);
+    const outil = parmi(m.outil, ['anniversaire', 'taille']);
+    const action = parmi(m.action, ['date', 'joueur', 'annee', 'partage', 'lien', 'taille']);
+    if (!langue || !outil || !action) return null;
+    return { ...RIEN, type: 'outil', langue: langue as 'fr' | 'en', jeu: outil, mode: action };
   }
 
   if (m.type !== 'debut' && m.type !== 'fin') return null;

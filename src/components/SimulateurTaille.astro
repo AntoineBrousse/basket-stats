@@ -91,6 +91,7 @@ const reperes = [
   import { portrait } from '../profil';
   import { CURSEUR, enCm, enPouces, reponse, type Unite } from '../tailles';
   import type { Lang } from '../format';
+  import { mesurerOutil } from '../mesure';
   const f = document.querySelector<HTMLFormElement>('#sim-taille');
   if (f) {
     const lang = (f.dataset.lang === 'fr' ? 'fr' : 'en') as Lang;
@@ -176,6 +177,7 @@ const reperes = [
     };
     f.addEventListener('input', (e) => {
       const nom = (e.target as HTMLInputElement).name;
+      mesurerOutil('taille', lang, 'taille');
       if (nom === 'unite') {
         montreUnite();
         synchronise();
@@ -188,6 +190,7 @@ const reperes = [
       affiche();
     });
     const choisit = (v: number) => {
+      mesurerOutil('taille', lang, 'taille');
       cm = Math.min(250, Math.max(100, v));
       synchronise();
       affiche();

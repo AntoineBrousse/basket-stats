@@ -28,12 +28,12 @@ CREATE INDEX IF NOT EXISTS idx_visites_categorie_langue ON visites (categorie, l
 CREATE TABLE IF NOT EXISTS evenements (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   horodatage TEXT NOT NULL,           -- ISO 8601 UTC, à la réception
-  type TEXT NOT NULL,                 -- page | debut (premier essai d'une partie) | fin
+  type TEXT NOT NULL,                 -- page | debut (premier essai d'une partie) | fin | outil (usage d'un simulateur)
   langue TEXT NOT NULL,               -- 'fr' ou 'en'
   chemin TEXT,                        -- page : pathname seul
   referent_hote TEXT,                 -- page d'arrivée : site d'où vient la visite, sans www., ou '(direct)' ; NULL si on était déjà sur le site
-  jeu TEXT,                           -- partie : profil | portrait
-  mode TEXT,                          -- partie : quotidien | entrainement
+  jeu TEXT,                           -- partie : profil | portrait ; outil : anniversaire | taille
+  mode TEXT,                          -- partie : quotidien | entrainement ; outil : date | joueur | annee | partage | lien | taille
   groupe TEXT,                        -- partie : tous | actifs | anciens
   niveau TEXT,                        -- partie : rookie | confirme | veteran
   resultat TEXT,                      -- fin : gagne | perdu (Profil) | revele (Portrait)

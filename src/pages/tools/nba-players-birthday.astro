@@ -1,0 +1,66 @@
+---
+import Page from '../../layouts/Page.astro';
+import Signature from '../../components/Signature.astro';
+import SimulateurAnniversaire from '../../components/SimulateurAnniversaire.astro';
+import StarsAnniversaires from '../../components/StarsAnniversaires.astro';
+import TableauAnniversaires from '../../components/TableauAnniversaires.astro';
+import donnees from '../../data/anniversaires.json';
+import { date, nombre, saison } from '../../format';
+import { EN_COURS, JOUEURS, JOURS, LEGENDES, actif, jourTexte, nesLe } from '../../anniversaires';
+
+const n = (v: number, d = 0) => nombre('en', v, d);
+const liste = (noms: string[]) => new Intl.ListFormat('en').format(noms);
+// Build date, US Eastern time: the answer written in the page before the browser switches to today.
+const [, mois, jour] = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()).split('-').map(Number);
+const tri = [...JOURS].sort((a, b) => b.joueurs.length - a.joueurs.length);
+const record = tri[0];
+const minimum = tri.at(-1)!.joueurs.length;
+const autresMinimum = JOURS.filter((j) => j.joueurs.length === minimum && !(j.mois === 2 && j.jour === 29));
+const bissextiles = nesLe(2, 29);
+const star = JOUEURS[0];
+const [, moisStar, jourStar] = star[2].split('-').map(Number);
+const premierActif = Math.min(...JOUEURS.filter(actif).map((j) => Number(j[2].slice(0, 4))));
+const description = `Enter your birthday to see every NBA player born the same day, and your NBA twin: ${n(JOUEURS.length)} players since 1946. ${star[1]} was born on ${jourTexte('en', moisStar, jourStar)}.`;
+---
+<Page lang="en" page="anniversaire" image="couvertures/anniversaire-en.png" imageAlt="Which NBA players share your birthday?" titre="NBA Players Born on Your Birthday: Find Your NBA Twin" description={description}
+  donnees={{ '@type': 'WebApplication', name: 'NBA Players Born on Your Birthday', applicationCategory: 'SportsApplication', operatingSystem: 'Web', isAccessibleForFree: true, description }}>
+  <h1>Which NBA Players Share Your Birthday?</h1>
+  <p class="chapo">Enter your birthday to see every NBA player born the same day since 1946, plus your NBA twin: the player born closest to you. You can also look up any player’s birthday.</p>
+  <section aria-labelledby="calc">
+    <SimulateurAnniversaire lang="en" mois={mois} jour={jour} />
+  </section>
+
+  <h2>NBA stars’ birthdays</h2>
+  <p>On the left, the {n(LEGENDES.length)} top scorers in NBA history who haven’t played in {saison(EN_COURS)}. On the right, today’s stars: the top active career scorers, plus the players who scored the most points per game in {saison(donnees.derniere_saison)} (at least {n(donnees.min_matchs)} games). Click a name to see who shares his birthday.</p>
+  <StarsAnniversaires lang="en" />
+
+  <div class="parties">
+    <div>
+      <h2>Which day has the most NBA birthdays?</h2>
+      <p><strong>{jourTexte('en', record.mois, record.jour)}</strong>: {n(record.joueurs.length)} NBA players were born that day, including {liste(record.joueurs.slice(0, 2).map((j) => j[1]))}. The average day has {n(JOUEURS.length / 366, 1)}.</p>
+
+      <h2>Are there NBA players born on February 29?</h2>
+      <p>Yes, {n(bissextiles.length)}: {liste(bissextiles.map((j) => `${j[1]} (${j[2].slice(0, 4)})`))}. That makes it the rarest NBA birthday{autresMinimum.length ? `, tied with ${liste(autresMinimum.map((j) => jourTexte('en', j.mois, j.jour)))}` : ''}.</p>
+
+      <h2>How does the NBA twin work?</h2>
+      <p>Add your birth year and we look for the player born closest to you, before or after, among everyone who has played in the NBA since 1946. If two are tied, the higher career scorer wins.</p>
+      <p>The “active” filter doesn’t apply to your twin: no {saison(EN_COURS)} player was born before {premierActif}.</p>
+    </div>
+    <div>
+      <h2>NBA players born in each month</h2>
+      <TableauAnniversaires lang="en" />
+    </div>
+  </div>
+
+  <div class="liens-fiche">
+    <p class="note">Source: NBA.com, regular seasons from 1946-47 through {date('en', donnees.date, true)}. Birth date known for {n(JOUEURS.length)} of {n(donnees.joueurs_total)} players. “Active” means at least one game in {saison(EN_COURS)}. Players are ranked by career regular-season points.</p>
+    <Signature lang="en" page="anniversaire" />
+  </div>
+</Page>
+<style>
+  .parties h2 { margin-top: 32px; font-size: 28px; }
+  .parties > div { min-width: 0; }
+  @media (min-width: 1100px) {
+    .parties { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; align-items: start; }
+  }
+</style>

@@ -1,0 +1,385 @@
+---
+// « Quel joueur NBA est né le même jour que toi ? » : le lecteur entre son jour et son mois de naissance, l'année s'il veut son jumeau.
+// À gauche la saisie, au milieu la vedette du jour, à droite la liste. La première réponse est calculée au build
+// (date du build) : la page se lit sans JavaScript. Dans le navigateur, elle passe à la date du jour.
+import { portrait } from '../profil';
+import { JOURS, JOURS_DU_MOIS, MOIS, nesLe, reponse } from '../anniversaires';
+import type { Lang } from '../site';
+interface Props { lang: Lang; mois: number; jour: number }
+const { lang, mois, jour } = Astro.props;
+const r = reponse(lang, mois, jour, undefined, true);
+const annee = new Date().getFullYear();
+const t = {
+  fr: { titre: 'Ta date de naissance', jour: 'Jour', mois: 'Mois', annee: 'Année', facultatif: 'facultatif', cherche: 'Ou cherche un joueur', partager: 'Partager ce jour', copie: 'Lien copié', titrePartage: 'Quel joueur NBA est né le même jour que toi ?', exemple: 'Ex. : Wembanyama', rien: 'Aucun joueur trouvé.', aide: 'L’année est facultative\u00a0: elle sert seulement à trouver ton jumeau NBA.', parJour: 'Joueurs nés chaque jour du mois', filtre: 'Joueurs en activité seulement', histoire: 'Et dans l’histoire', jumeau: 'Ton jumeau NBA', sansAnnee: 'Ajoute ton année de naissance pour trouver ton jumeau NBA.', actif: 'en activité', vide: 'Ce jour n’existe pas.', plus: 'Jour suivant', moins: 'Jour précédent' },
+  en: { titre: 'Your birthday', jour: 'Day', mois: 'Month', annee: 'Year', facultatif: 'optional', cherche: 'Or look up a player', partager: 'Share this day', copie: 'Link copied', titrePartage: 'Which NBA players share your birthday?', exemple: 'e.g. Wembanyama', rien: 'No player found.', aide: 'The year is optional: it’s only used to find your NBA twin.', parJour: 'Players born each day of the month', filtre: 'Active players only', histoire: 'All-time', jumeau: 'Your NBA twin', sansAnnee: 'Add your birth year to find your NBA twin.', actif: 'active', vide: 'That day doesn’t exist.', plus: 'Next day', moins: 'Previous day' },
+}[lang];
+const plein = Math.max(...JOURS.map((j) => j.joueurs.length));
+const barres = (m: number) => Array.from({ length: JOURS_DU_MOIS[m - 1] }, (_, i) => ({ jour: i + 1, n: nesLe(m, i + 1).length }));
+---
+<form class="simulateur" id="sim-anniversaire" data-lang={lang} data-vide={t.vide} data-plein={plein} data-actif={t.actif} data-copie={t.copie} data-titre={t.titrePartage}>
+  <div class="saisie">
+    <h2 id="calc">{t.titre}</h2>
+    <div class="champs">
+      <label>{t.jour}<span class="pas"><input name="jour" type="number" min="1" max="31" step="1" inputmode="numeric" value={jour} /><span class="fleches"><button type="button" data-pas="1" aria-label={t.plus}><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 7l5-5 5 5" /></svg></button><button type="button" data-pas="-1" aria-label={t.moins}><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" /></svg></button></span></span></label>
+      <label>{t.mois}<select name="mois">{MOIS[lang].map((nom, i) => <option value={i + 1} selected={i + 1 === mois}>{nom[0].toUpperCase() + nom.slice(1)}</option>)}</select></label>
+      <label>{t.annee}<input name="annee" type="number" min="1900" max={annee} step="1" inputmode="numeric" placeholder={t.facultatif} /></label>
+    </div>
+    <p class="aide">{t.aide}</p>
+    <div class="recherche">
+      <label for="cherche-joueur">{t.cherche}</label>
+      <input id="cherche-joueur" name="nom" type="search" autocomplete="off" spellcheck="false" placeholder={t.exemple} role="combobox" aria-expanded="false" aria-controls="suggestions-anniversaire" aria-autocomplete="list" />
+      <ul id="suggestions-anniversaire" class="suggestions" role="listbox" hidden data-rien={t.rien}></ul>
+    </div>
+    <p class="erreur" role="status" hidden></p>
+    <h3 class="nombre">{r.nombre}</h3>
+    <p class="sous">{t.parJour}</p>
+    <div class="barres" aria-hidden="true">
+      {barres(mois).map((b) => <i data-jour={b.jour} class:list={{ choisie: b.jour === jour }} style={`height:${((100 * b.n) / plein).toFixed(1)}%`}></i>)}
+    </div>
+    <div class="axe" aria-hidden="true"><span>1</span><span>10</span><span>20</span><span class="fin">{JOURS_DU_MOIS[mois - 1]}</span></div>
+  </div>
+
+  <div class="reponse" aria-live="polite">
+    <p class="date">{r.date}</p>
+    <img src={portrait(r.vedette.id)} alt="" width="1040" height="760" />
+    <p class="vedette"><strong>{r.vedette.nom}</strong><span class="ne">{r.vedette.ne}</span><span class="detail">{r.vedette.detail}</span></p>
+    <button type="button" class="partager"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>{t.partager}</span></button>
+    <div class="jumeau">
+      <p class="sans-annee">{t.sansAnnee}</p>
+      <p class="age" hidden></p>
+      <div class="boite" hidden><img src="" alt="" width="64" height="47" /><p><small>{t.jumeau}</small><strong></strong><small class="ecart"></small></p></div>
+    </div>
+  </div>
+
+  <div class="listes">
+    <h3 class="titre">{r.titre}</h3>
+    <label class="filtre"><input type="checkbox" name="actifs" checked /> {t.filtre}</label>
+    <p class="repli" hidden={!r.repli}>{r.repli}</p>
+    <ol class="liste">{r.liste.map((j) => <li><img src={portrait(j.id)} alt="" width="40" height="40" loading="lazy" /><span><b>{j.nom}</b>{j.actif && <em class="actif">{t.actif}</em>}<small>{j.detail}</small></span><span class="pts">{j.points}</span></li>)}</ol>
+    <details hidden={!r.autres.length}>
+      <summary>{r.voirAutres}</summary>
+      <ol class="autres">{r.autres.map((j) => <li><img src={portrait(j.id)} alt="" width="40" height="40" loading="lazy" /><span><b>{j.nom}</b>{j.actif && <em class="actif">{t.actif}</em>}<small>{j.detail}</small></span><span class="pts">{j.points}</span></li>)}</ol>
+    </details>
+    <div class="ancien" hidden={!r.histoire.length}>
+      <h3>{t.histoire}</h3>
+      <ol class="histoire">{r.histoire.map((j) => <li><img src={portrait(j.id)} alt="" width="40" height="40" loading="lazy" /><span><b>{j.nom}</b><small>{j.detail}</small></span><span class="pts">{j.points}</span></li>)}</ol>
+    </div>
+  </div>
+</form>
+<script>
+  import { portrait } from '../profil';
+  import { JOURS_DU_MOIS, cherche, joueur, naissance, nesLe, reponse, type Joueur, type Ligne } from '../anniversaires';
+  import { mesurerOutil } from '../mesure';
+  import type { Lang } from '../format';
+  const f = document.querySelector<HTMLFormElement>('#sim-anniversaire');
+  if (f) {
+    const lang = (f.dataset.lang === 'fr' ? 'fr' : 'en') as Lang;
+    const plein = Number(f.dataset.plein);
+    const el = <T extends HTMLElement>(s: string) => f.querySelector<T>(s)!;
+    const champ = (nom: string) => f.elements.namedItem(nom) as HTMLInputElement;
+    const cache = (image: HTMLImageElement) => image.addEventListener('error', () => { image.style.visibility = 'hidden'; });
+    const photo = el<HTMLImageElement>('.reponse > img');
+    photo.addEventListener('error', () => { photo.style.visibility = 'hidden'; });
+    photo.addEventListener('load', () => { photo.style.visibility = ''; });
+    const photoJumeau = el<HTMLImageElement>('.boite img');
+    cache(photoJumeau);
+    f.querySelectorAll<HTMLImageElement>('ol img').forEach(cache);
+
+    const ecritListe = (s: string, lignes: Ligne[]) => el(s).replaceChildren(...lignes.map((j) => {
+      const li = document.createElement('li'), texte = document.createElement('span'), b = document.createElement('b'), small = document.createElement('small'), pts = document.createElement('span');
+      const image = new Image(40, 40);
+      image.loading = 'lazy';
+      image.src = portrait(j.id);
+      cache(image); // la place reste, les noms restent alignés
+      b.textContent = j.nom;
+      small.textContent = j.detail;
+      texte.append(b);
+      if (j.actif && s !== '.histoire') {
+        const em = document.createElement('em');
+        em.className = 'actif';
+        em.textContent = f.dataset.actif!;
+        texte.append(em);
+      }
+      texte.append(small);
+      pts.className = 'pts';
+      pts.textContent = j.points;
+      li.append(image, texte, pts);
+      return li;
+    }));
+
+    let moisBarres = 0;
+    let choisi: Joueur | undefined; // joueur cherché par son nom
+    const affiche = () => {
+      const mois = Number(champ('mois').value);
+      const jour = Number(champ('jour').value);
+      const ok = Number.isInteger(jour) && jour >= 1 && jour <= JOURS_DU_MOIS[mois - 1];
+      el('.erreur').hidden = ok;
+      el('.erreur').textContent = ok ? '' : f.dataset.vide!;
+      f.classList.toggle('attente', !ok); // la dernière réponse reste, estompée : rien ne saute pendant la frappe
+      if (!ok) return;
+      const a = Number(champ('annee').value);
+      const annee = Number.isInteger(a) && a >= 1900 && a <= new Date().getFullYear() ? a : undefined;
+      if (choisi && choisi[2].slice(5) !== `${String(mois).padStart(2, '0')}-${String(jour).padStart(2, '0')}`) choisi = undefined; // date changée à la main
+      const r = reponse(lang, mois, jour, annee, champ('actifs').checked, choisi?.[0]);
+      if (moisBarres !== mois) {
+        moisBarres = mois;
+        el('.barres').replaceChildren(...Array.from({ length: JOURS_DU_MOIS[mois - 1] }, (_, i) => {
+          const b = document.createElement('i');
+          b.dataset.jour = String(i + 1);
+          b.style.height = `${((100 * nesLe(mois, i + 1).length) / plein).toFixed(1)}%`;
+          return b;
+        }));
+        el('.axe .fin').textContent = String(JOURS_DU_MOIS[mois - 1]);
+      }
+      f.querySelectorAll<HTMLElement>('.barres i').forEach((b) => b.classList.toggle('choisie', Number(b.dataset.jour) === jour));
+      document.querySelectorAll<HTMLElement>('tr[data-mois]').forEach((l) => l.toggleAttribute('data-choisie', Number(l.dataset.mois) === mois));
+      el('.nombre').textContent = r.nombre;
+      el('.date').textContent = r.date;
+      const src = portrait(r.vedette.id);
+      if (photo.src !== src) {
+        photo.style.visibility = 'hidden'; // jamais la photo du joueur précédent au-dessus du nouveau nom
+        photo.src = src;
+      }
+      el('.vedette strong').textContent = r.vedette.nom;
+      el('.vedette .ne').textContent = r.vedette.ne;
+      el('.vedette .detail').textContent = r.vedette.detail;
+      el('.sans-annee').hidden = !!r.jumeau;
+      el('.age').hidden = !r.age;
+      el('.age').textContent = r.age;
+      el('.boite').hidden = !r.jumeau;
+      if (r.jumeau) {
+        photoJumeau.style.visibility = '';
+        photoJumeau.src = portrait(r.jumeau.id);
+        el('.boite strong').textContent = r.jumeau.nom;
+        el('.boite .ecart').textContent = r.jumeau.detail;
+      }
+      el('.titre').textContent = r.titre;
+      el('.repli').textContent = r.repli;
+      el('.repli').hidden = !r.repli;
+      // Même liste, on ne la refait pas : sinon les photos clignotent.
+      const cle = [mois, jour, champ('actifs').checked].join();
+      if (el('.liste').dataset.cle !== cle) {
+        ecritListe('.liste', r.liste);
+        ecritListe('.autres', r.autres);
+        ecritListe('.histoire', r.histoire);
+        el('.liste').dataset.cle = cle;
+      }
+      el('details').hidden = !r.autres.length;
+      el('summary').textContent = r.voirAutres;
+      el('.ancien').hidden = !r.histoire.length;
+    };
+    const suit = (e: Event) => {
+      const nom = (e.target as HTMLInputElement).name;
+      if (nom === 'nom') return; // la recherche a son propre traitement
+      if (nom === 'jour' || nom === 'mois') mesurerOutil('anniversaire', lang, 'date');
+      affiche();
+      if (nom === 'annee' && champ('annee').value.length === 4 && !el('.boite').hidden) mesurerOutil('anniversaire', lang, 'annee');
+    };
+    f.addEventListener('input', suit);
+    f.addEventListener('change', suit);
+
+    // Recherche d'un joueur : ses suggestions sous le champ, au clavier ou à la souris. Le choisir règle la date sur son anniversaire.
+    const nom = el<HTMLInputElement>('#cherche-joueur'), menu = el<HTMLUListElement>('.suggestions');
+    let trouves: Joueur[] = [], actif = -1;
+    const ferme = () => { menu.hidden = true; nom.setAttribute('aria-expanded', 'false'); nom.removeAttribute('aria-activedescendant'); actif = -1; };
+    const surligne = (i: number) => {
+      actif = i;
+      menu.querySelectorAll('li').forEach((li, k) => li.setAttribute('aria-selected', String(k === i)));
+      if (i >= 0) nom.setAttribute('aria-activedescendant', `suggestion-${i}`);
+    };
+    const choisit = (j: Joueur) => {
+      choisi = j;
+      const [, m, d] = j[2].split('-').map(Number);
+      champ('mois').value = String(m);
+      champ('jour').value = String(d);
+      nom.value = j[1];
+      ferme();
+      affiche();
+    };
+    const choisitEtMesure = (j: Joueur) => { mesurerOutil('anniversaire', lang, 'joueur'); choisit(j); };
+    nom.addEventListener('input', () => {
+      trouves = cherche(nom.value);
+      if (!nom.value.trim()) return ferme();
+      menu.replaceChildren(...(trouves.length ? trouves.map((j, i) => {
+        const li = document.createElement('li'), b = document.createElement('b'), small = document.createElement('small');
+        li.id = `suggestion-${i}`;
+        li.setAttribute('role', 'option');
+        b.textContent = j[1];
+        small.textContent = naissance(lang, j);
+        li.append(b, small);
+        li.addEventListener('mousedown', (e) => { e.preventDefault(); choisitEtMesure(j); });
+        return li;
+      }) : [Object.assign(document.createElement('li'), { className: 'rien', textContent: menu.dataset.rien! })]));
+      menu.hidden = false;
+      nom.setAttribute('aria-expanded', 'true');
+      surligne(trouves.length ? 0 : -1);
+    });
+    nom.addEventListener('keydown', (e) => {
+      if (menu.hidden || !trouves.length) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); surligne((actif + (e.key === 'ArrowDown' ? 1 : trouves.length - 1)) % trouves.length); }
+      else if (e.key === 'Enter') { e.preventDefault(); if (actif >= 0) choisitEtMesure(trouves[actif]); }
+      else if (e.key === 'Escape') ferme();
+    });
+    nom.addEventListener('blur', ferme);
+    // Flèches du jour : on passe au mois voisin en bout de mois (année bissextile, pour garder le 29 février).
+    f.querySelectorAll<HTMLButtonElement>('[data-pas]').forEach((b) => b.addEventListener('click', () => {
+      const mois = Number(champ('mois').value);
+      const jour = Math.min(Math.max(Number(champ('jour').value) || 1, 1), JOURS_DU_MOIS[mois - 1]);
+      const d = new Date(Date.UTC(2000, mois - 1, jour + Number(b.dataset.pas)));
+      champ('mois').value = String(d.getUTCMonth() + 1);
+      champ('jour').value = String(d.getUTCDate());
+      mesurerOutil('anniversaire', lang, 'date');
+      affiche();
+    }));
+    // Les barres se cliquent : chacune est un jour du mois.
+    el('.barres').addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('i');
+      if (!b) return;
+      champ('jour').value = b.dataset.jour!;
+      mesurerOutil('anniversaire', lang, 'date');
+      affiche();
+    });
+    f.addEventListener('submit', (e) => e.preventDefault());
+    // Un nom cliqué dans le tableau des stars, plus bas : on remonte au simulateur.
+    document.addEventListener('choisir-joueur', (e) => {
+      const j = joueur((e as CustomEvent<number>).detail);
+      if (!j) return;
+      mesurerOutil('anniversaire', lang, 'joueur');
+      choisit(j);
+      f.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    });
+
+    // Partager : l'adresse du jour (?date=12-30), ou du joueur cherché (?joueur=2544).
+    const bouton = el<HTMLButtonElement>('.partager'), texteBouton = bouton.querySelector('span')!, libelle = texteBouton.textContent!;
+    bouton.addEventListener('click', async () => {
+      mesurerOutil('anniversaire', lang, 'partage');
+      const adresse = new URL(location.pathname, location.origin);
+      if (choisi) adresse.searchParams.set('joueur', String(choisi[0]));
+      else adresse.searchParams.set('date', `${String(champ('mois').value).padStart(2, '0')}-${String(champ('jour').value).padStart(2, '0')}`);
+      const url = adresse.toString();
+      history.replaceState(null, '', url);
+      try {
+        if (navigator.share && matchMedia('(pointer: coarse)').matches) return await navigator.share({ title: f.dataset.titre, url });
+        await navigator.clipboard.writeText(url);
+        texteBouton.textContent = f.dataset.copie!;
+        setTimeout(() => { texteBouton.textContent = libelle; }, 2000);
+      } catch {
+        // partage annulé ou presse-papiers refusé : l'adresse reste dans la barre du navigateur
+      }
+    });
+
+    // Arrivée par un lien partagé, sinon la date du jour (la page est construite à une date fixe),
+    // sauf si le navigateur a gardé une saisie (retour arrière).
+    const params = new URLSearchParams(location.search);
+    const lien = joueur(Number(params.get('joueur'))), date = /^(\d{2})-(\d{2})$/.exec(params.get('date') ?? '');
+    if (lien) {
+      mesurerOutil('anniversaire', lang, 'lien');
+      choisit(lien);
+    } else if (date && Number(date[1]) >= 1 && Number(date[1]) <= 12) {
+      mesurerOutil('anniversaire', lang, 'lien');
+      champ('mois').value = String(Number(date[1]));
+      champ('jour').value = String(Number(date[2]));
+      affiche();
+    } else {
+      if (champ('jour').defaultValue === champ('jour').value && !champ('annee').value) {
+        const auj = new Date();
+        champ('jour').value = String(auj.getDate());
+        champ('mois').value = String(auj.getMonth() + 1);
+      }
+      affiche();
+    }
+  }
+</script>
+<style>
+  .simulateur { --encre: var(--encre-fixe); display: grid; overflow: hidden; margin: 28px 0 20px; border-radius: 10px; background: var(--bleu-plein); color: #fff; }
+  .simulateur > * { min-width: 0; padding: 28px; }
+  h2 { margin: 0 0 14px; font-size: 32px; }
+  h3 { margin: 0; font-size: 24px; }
+  p { margin: 0; max-width: none; }
+
+  .champs { display: grid; grid-template-columns: 96px 1fr 112px; gap: 10px; }
+  .pas { position: relative; display: block; }
+  .pas input { padding-right: 30px; }
+  .fleches { position: absolute; top: 6px; right: 0; bottom: 0; display: flex; flex-direction: column; width: 30px; }
+  .fleches button { flex: 1; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: transparent; color: var(--encre); cursor: pointer; touch-action: manipulation; }
+  .fleches button:first-child { border-radius: 0 6px 0 0; }
+  .fleches button:last-child { border-radius: 0 0 6px 0; }
+  .fleches button:hover { background: #E6EAFB; }
+  .fleches svg { width: 12px; height: 8px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .champs label { min-width: 0; font-weight: 600; }
+  .champs input, .champs select { display: block; width: 100%; height: 60px; margin-top: 6px; padding: 0 10px; border: 0; border-radius: 6px; background: #fff; color: var(--encre); font: 800 30px var(--titre); appearance: textfield; -moz-appearance: textfield; }
+  .champs select { appearance: auto; font-size: 26px; padding: 0 6px; }
+  .champs input::placeholder { color: #6B7290; font-size: 20px; font-weight: 700; }
+  .champs input::-webkit-inner-spin-button, .champs input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+  .aide, .erreur { margin-top: 12px; font-size: 15px; line-height: 1.4; }
+  .erreur { font-weight: 600; }
+
+  .recherche { position: relative; margin-top: 18px; }
+  .recherche label { display: block; font-weight: 600; }
+  .recherche input { display: block; width: 100%; height: 52px; margin-top: 6px; padding: 0 14px; border: 0; border-radius: 6px; background: #fff; color: var(--encre); font: 600 19px Barlow, system-ui, sans-serif; }
+  .recherche input::placeholder { color: #6B7290; }
+  .suggestions { position: absolute; z-index: 5; left: 0; right: 0; top: 100%; margin: 4px 0 0; padding: 4px; list-style: none; border-radius: 8px; background: #fff; color: var(--encre); box-shadow: 0 10px 30px rgba(16, 20, 38, 0.35); }
+  .suggestions :global(li) { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 8px 10px; border-radius: 6px; cursor: pointer; }
+  .suggestions :global(li[aria-selected='true']), .suggestions :global(li:hover) { background: #E6EAFB; }
+  .suggestions :global(small) { color: #4A5170; font-size: 15px; white-space: nowrap; }
+  .suggestions :global(li.rien) { cursor: default; color: #4A5170; }
+  .nombre { margin-top: 26px; }
+  .sous { margin-top: 2px; font-size: 15px; }
+  .barres { display: flex; align-items: flex-end; gap: 2px; height: 96px; margin-top: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.5); cursor: pointer; }
+  .barres :global(i) { flex: 1; min-height: 2px; border-radius: 2px 2px 0 0; background: rgba(255, 255, 255, 0.45); }
+  .barres :global(i:hover) { background: rgba(255, 255, 255, 0.75); }
+  .barres :global(i.choisie) { min-height: 5px; background: var(--jaune); }
+  .axe { display: flex; justify-content: space-between; margin-top: 4px; font-size: 14px; font-variant-numeric: tabular-nums; }
+
+  .reponse { display: flex; flex-direction: column; align-items: center; text-align: center; text-wrap: balance; background: var(--encre); }
+  .date { font: 800 clamp(48px, 5vw, 60px)/0.95 var(--titre); }
+  .reponse > img { display: block; width: auto; height: 200px; margin-top: 14px; }
+  .vedette { width: 100%; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.3); }
+  .vedette strong { display: block; font: 800 clamp(38px, 4.4vw, 52px)/1 var(--titre); color: var(--jaune); overflow-wrap: anywhere; }
+  .vedette span { display: block; margin-top: 6px; }
+  .vedette .ne { margin-top: 10px; font-weight: 600; }
+  .partager { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; padding: 8px 16px; border: 2px solid rgba(255, 255, 255, 0.55); border-radius: 999px; background: transparent; color: #fff; font: 600 16px Barlow, system-ui, sans-serif; cursor: pointer; }
+  .partager:hover { border-color: #fff; background: rgba(255, 255, 255, 0.12); }
+  .jumeau { width: 100%; margin-top: auto; padding-top: 22px; }
+  .sans-annee { font-size: 15px; color: rgba(255, 255, 255, 0.8); }
+  .age { margin-bottom: 12px; font-weight: 600; font-size: 17px; line-height: 1.35; }
+  .boite { display: flex; gap: 14px; align-items: center; padding: 12px 14px; border-radius: 10px; background: rgba(255, 255, 255, 0.1); text-align: left; }
+  .boite img { flex: none; width: 72px; height: auto; }
+  .boite strong { display: block; font: 800 24px/1.1 var(--titre); }
+  .boite small { display: block; font-size: 15px; line-height: 1.35; }
+  .boite small:first-child { color: var(--jaune); font-weight: 600; }
+
+  .filtre { display: flex; gap: 10px; align-items: center; margin: 10px 0 4px; font-weight: 600; cursor: pointer; }
+  .filtre input { width: 20px; height: 20px; margin: 0; accent-color: var(--jaune); }
+  .repli { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.12); font-size: 15px; line-height: 1.4; }
+  ol { margin: 6px 0 0; padding: 0; list-style: none; }
+  ol :global(li) { display: flex; align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.22); }
+  ol :global(li:last-child) { border-bottom: 0; }
+  ol :global(img) { flex: none; width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); object-fit: cover; object-position: top; }
+  ol :global(b) { font-weight: 600; }
+  ol :global(small) { display: block; font-size: 15px; line-height: 1.3; color: rgba(255, 255, 255, 0.8); }
+  ol :global(.pts) { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  :global(.simulateur .actif) { margin-left: 6px; padding: 0 5px; border-radius: 4px; background: var(--jaune); color: var(--encre-fixe); font: 700 14px/1.45 var(--titre); font-style: normal; text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; }
+  .ancien h3 { margin-top: 22px; font-size: 22px; }
+  summary { padding: 10px 0; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+  .attente .reponse > *, .attente .listes > *, .attente .barres, .attente .nombre { opacity: 0.4; }
+  [hidden] { display: none !important; }
+  @media (min-width: 820px) {
+    .simulateur { grid-template-columns: 1fr 1fr; }
+    .simulateur > * { padding: 32px; }
+    .listes { grid-column: 1 / -1; border-top: 1px solid rgba(255, 255, 255, 0.3); }
+  }
+  /* Grand écran : tout tient sur une rangée. */
+  @media (min-width: 1240px) {
+    .simulateur { grid-template-columns: 1.05fr 1fr 1fr; }
+    .listes { grid-column: auto; border-top: 0; }
+  }
+  @media (max-width: 520px) {
+    .simulateur > * { padding: 22px 18px; }
+    .champs { grid-template-columns: 78px 1fr 90px; gap: 8px; }
+    .champs input[name="annee"] { padding: 0 8px; }
+    .champs select { font-size: 20px; }
+  }
+  :global([data-theme='dark']) .reponse { background: var(--surface); } /* sinon le panneau se fond dans la page */
+</style>

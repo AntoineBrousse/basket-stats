@@ -1,4 +1,4 @@
-// Compte les pages vues et les parties jouées, sans cookie ni identifiant de visiteur.
+// Compte les pages vues, les parties jouées et l'usage des simulateurs, sans cookie ni identifiant de visiteur.
 // Les messages arrivent au Worker (journal/src/evenements.ts), qui refuse tout ce qui sort des valeurs prévues.
 // Ce qui part d'ici est décrit dans les mentions légales : changer les deux ensemble.
 import type { Choix } from './profil';
@@ -63,3 +63,13 @@ export const mesurerDebut = (partie: Partie) => envoyer({ type: 'debut', ...decr
 // `essais` : l'indice atteint au Profil (1 à 6), le nombre de joueurs proposés au Portrait.
 export const mesurerFin = (partie: Partie, resultat: 'gagne' | 'perdu' | 'revele', essais: number) =>
   envoyer({ type: 'fin', ...decrire(partie), resultat, essais });
+
+// Simulateurs : la première fois qu'une action a lieu sur la page (une date entrée, un joueur cherché…), jamais la valeur.
+export type Outil = 'anniversaire' | 'taille';
+export type Action = 'date' | 'joueur' | 'annee' | 'partage' | 'lien' | 'taille';
+const faites = new Set<string>();
+export const mesurerOutil = (outil: Outil, langue: 'fr' | 'en', action: Action) => {
+  if (faites.has(outil + action)) return;
+  faites.add(outil + action);
+  envoyer({ type: 'outil', outil, langue, action });
+};
