@@ -1,0 +1,65 @@
+---
+// Les tableaux de la page « Plus grand et plus petit joueur NBA » :
+// les 10 plus grands ou plus petits de l'histoire, ou les joueurs à 7 pieds et sous 6 pieds par saison.
+import extremes from '../data/extremes.json';
+import { nombre, saison } from '../format';
+import { carriere, enCm, metres, pieds } from '../tailles';
+import type { Lang } from '../site';
+interface Props { lang: Lang; type: 'grands' | 'petits' | 'saisons' }
+const { lang, type } = Astro.props;
+const fr = lang === 'fr';
+const n = (v: number) => nombre(lang, v);
+const taille = (p: number) => (fr ? metres(lang, enCm(p)) : pieds(p));
+const autre = (p: number) => (fr ? pieds(p) : metres(lang, enCm(p)));
+const { seuils } = extremes;
+const t = fr
+  ? { joueur: 'Joueur', taille: 'Taille', carriere: 'Carrière', points: 'Points', saison: 'Saison', grands: `${taille(seuils.sept_pieds)} et plus`, petits: `Moins de ${taille(seuils.six_pieds)}`, joueurs: 'Joueurs' }
+  : { joueur: 'Player', taille: 'Height', carriere: 'Career', points: 'Points', saison: 'Season', grands: `${taille(seuils.sept_pieds)} or taller`, petits: `Under ${taille(seuils.six_pieds)}`, joueurs: 'Players' };
+// Une saison sur cinq depuis 1980, et la saison en cours.
+const saisons = extremes.saisons.filter((s) => s.an % 5 === 0 || s.an === extremes.saison_en_cours);
+const liste = type === 'grands' ? extremes.grands : extremes.petits;
+---
+<div class="cadre">
+  {type === 'saisons' ? (
+    <table>
+      <thead><tr><th scope="col">{t.saison}</th><th scope="col">{t.grands}</th><th scope="col">{t.petits}</th><th scope="col">{t.joueurs}</th></tr></thead>
+      <tbody>
+        {saisons.map((s) => (
+          <tr><th scope="row">{saison(s.an)}{s.an === extremes.saison_en_cours ? '*' : ''}</th><td>{n(s.sept_pieds)}</td><td>{n(s.sous_six)}</td><td>{n(s.joueurs)}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  ) : (
+    <table>
+      <thead><tr><th scope="col" class="rang">#</th><th scope="col" class="nom">{t.joueur}</th><th scope="col">{t.taille}</th><th scope="col" class="carriere">{t.carriere}</th><th scope="col">{t.points}</th></tr></thead>
+      <tbody>
+        {liste.map((j, i) => (
+          <tr>
+            <td class="rang">{n(i + 1)}</td>
+            <th scope="row" class="nom">{j.nom}</th>
+            <td class="taille"><b>{taille(j.pouces)}</b> <span>{autre(j.pouces)}</span></td>
+            <td class="carriere">{carriere(j.de, j.a)}</td>
+            <td>{n(j.points)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )}
+</div>
+<style>
+  .cadre { overflow-x: auto; background: var(--surface); border: 1px solid var(--trait); border-radius: 10px; padding: 6px 12px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 9px 0 9px 14px; border-bottom: 1px solid var(--trait); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tbody tr:last-child > * { border-bottom: 0; }
+  thead th { color: var(--gris); font-weight: 600; vertical-align: bottom; white-space: normal; }
+  tr > :first-child { padding-left: 0; text-align: left; }
+  tbody th { font-weight: 600; }
+  .rang { color: var(--gris); width: 1.5em; }
+  .nom { text-align: left; white-space: normal; }
+  .taille span { display: block; color: var(--gris); font-size: 14px; }
+  @media (max-width: 520px) {
+    .cadre { padding: 4px 8px; }
+    th, td { padding: 8px 0 8px 8px; font-size: 15px; }
+    .carriere { display: none; }
+  }
+</style>

@@ -1,0 +1,649 @@
+{
+ "source": "Base NBA locale (box scores et référentiels NBA.com), saisons régulières.",
+ "saison_en_cours": 2026,
+ "date": "2026-12-27",
+ "joueurs": 5123,
+ "grands": [
+  {
+   "id": 49,
+   "nom": "Gheorghe Muresan",
+   "pouces": 91,
+   "cm": 231,
+   "de": 1993,
+   "a": 1999,
+   "matchs": 307,
+   "points": 3020
+  },
+  {
+   "id": 2397,
+   "nom": "Yao Ming",
+   "pouces": 90,
+   "cm": 229,
+   "de": 2002,
+   "a": 2010,
+   "matchs": 486,
+   "points": 9247
+  },
+  {
+   "id": 762,
+   "nom": "Shawn Bradley",
+   "pouces": 90,
+   "cm": 229,
+   "de": 1993,
+   "a": 2004,
+   "matchs": 832,
+   "points": 6752
+  },
+  {
+   "id": 76195,
+   "nom": "Manute Bol",
+   "pouces": 90,
+   "cm": 229,
+   "de": 1985,
+   "a": 1994,
+   "matchs": 624,
+   "points": 1599
+  },
+  {
+   "id": 1629605,
+   "nom": "Tacko Fall",
+   "pouces": 90,
+   "cm": 229,
+   "de": 2019,
+   "a": 2026,
+   "matchs": 50,
+   "points": 110
+  },
+  {
+   "id": 77707,
+   "nom": "Chuck Nevitt",
+   "pouces": 89,
+   "cm": 226,
+   "de": 1982,
+   "a": 1993,
+   "matchs": 155,
+   "points": 251
+  },
+  {
+   "id": 2750,
+   "nom": "Pavel Podkolzin",
+   "pouces": 89,
+   "cm": 226,
+   "de": 2004,
+   "a": 2005,
+   "matchs": 6,
+   "points": 4
+  },
+  {
+   "id": 204021,
+   "nom": "Sim Bhullar",
+   "pouces": 89,
+   "cm": 226,
+   "de": 2014,
+   "a": 2014,
+   "matchs": 3,
+   "points": 2
+  },
+  {
+   "id": 2582,
+   "nom": "Slavko Vranes",
+   "pouces": 89,
+   "cm": 226,
+   "de": 2003,
+   "a": 2003,
+   "matchs": 1,
+   "points": 0
+  },
+  {
+   "id": 22,
+   "nom": "Rik Smits",
+   "pouces": 88,
+   "cm": 224,
+   "de": 1988,
+   "a": 1999,
+   "matchs": 867,
+   "points": 12871
+  }
+ ],
+ "petits": [
+  {
+   "id": 177,
+   "nom": "Muggsy Bogues",
+   "pouces": 63,
+   "cm": 160,
+   "de": 1987,
+   "a": 2000,
+   "matchs": 889,
+   "points": 6858
+  },
+  {
+   "id": 1863,
+   "nom": "Earl Boykins",
+   "pouces": 65,
+   "cm": 165,
+   "de": 1998,
+   "a": 2011,
+   "matchs": 652,
+   "points": 5791
+  },
+  {
+   "id": 77031,
+   "nom": "Mel Hirsch",
+   "pouces": 66,
+   "cm": 168,
+   "de": 1946,
+   "a": 1946,
+   "matchs": 13,
+   "points": 19
+  },
+  {
+   "id": 892,
+   "nom": "Spud Webb",
+   "pouces": 67,
+   "cm": 170,
+   "de": 1985,
+   "a": 1997,
+   "matchs": 814,
+   "points": 8072
+  },
+  {
+   "id": 24,
+   "nom": "Keith Jennings",
+   "pouces": 67,
+   "cm": 170,
+   "de": 1992,
+   "a": 1994,
+   "matchs": 164,
+   "points": 1090
+  },
+  {
+   "id": 285,
+   "nom": "Greg Grant",
+   "pouces": 67,
+   "cm": 170,
+   "de": 1989,
+   "a": 1995,
+   "matchs": 274,
+   "points": 767
+  },
+  {
+   "id": 78361,
+   "nom": "Monte Towe",
+   "pouces": 67,
+   "cm": 170,
+   "de": 1976,
+   "a": 1976,
+   "matchs": 52,
+   "points": 130
+  },
+  {
+   "id": 1642530,
+   "nom": "Yuki Kawamura",
+   "pouces": 67,
+   "cm": 170,
+   "de": 2024,
+   "a": 2025,
+   "matchs": 40,
+   "points": 98
+  },
+  {
+   "id": 77284,
+   "nom": "Herm Klotz",
+   "pouces": 67,
+   "cm": 170,
+   "de": 1947,
+   "a": 1947,
+   "matchs": 10,
+   "points": 15
+  },
+  {
+   "id": 77613,
+   "nom": "Wat Misaka",
+   "pouces": 67,
+   "cm": 170,
+   "de": 1947,
+   "a": 1947,
+   "matchs": 3,
+   "points": 7
+  }
+ ],
+ "grands_actuels": [
+  {
+   "id": 1629605,
+   "nom": "Tacko Fall",
+   "pouces": 90,
+   "cm": 229,
+   "matchs": 13,
+   "points": 28
+  },
+  {
+   "id": 1641705,
+   "nom": "Victor Wembanyama",
+   "pouces": 88,
+   "cm": 224,
+   "matchs": 30,
+   "points": 958
+  },
+  {
+   "id": 1641744,
+   "nom": "Zach Edey",
+   "pouces": 88,
+   "cm": 224,
+   "matchs": 28,
+   "points": 251
+  },
+  {
+   "id": 1643530,
+   "nom": "Aday Mara",
+   "pouces": 87,
+   "cm": 221,
+   "matchs": 27,
+   "points": 319
+  },
+  {
+   "id": 1642911,
+   "nom": "Rocco Zikarsky",
+   "pouces": 87,
+   "cm": 221,
+   "matchs": 2,
+   "points": 0
+  }
+ ],
+ "petits_actuels": [
+  {
+   "id": 1643552,
+   "nom": "Braden Smith",
+   "pouces": 71,
+   "cm": 180,
+   "matchs": 18,
+   "points": 71
+  },
+  {
+   "id": 1629162,
+   "nom": "Jordan McLaughlin",
+   "pouces": 71,
+   "cm": 180,
+   "matchs": 24,
+   "points": 63
+  },
+  {
+   "id": 1642948,
+   "nom": "Ryan Nembhard",
+   "pouces": 71,
+   "cm": 180,
+   "matchs": 15,
+   "points": 57
+  },
+  {
+   "id": 1630558,
+   "nom": "Davion Mitchell",
+   "pouces": 72,
+   "cm": 183,
+   "matchs": 31,
+   "points": 459
+  },
+  {
+   "id": 1627832,
+   "nom": "Fred VanVleet",
+   "pouces": 72,
+   "cm": 183,
+   "matchs": 26,
+   "points": 315
+  }
+ ],
+ "ecart": {
+  "grand": {
+   "id": 76195,
+   "nom": "Manute Bol",
+   "pouces": 90,
+   "cm": 229
+  },
+  "petit": {
+   "id": 177,
+   "nom": "Muggsy Bogues",
+   "pouces": 63,
+   "cm": 160
+  },
+  "pouces": 27,
+  "matchs": 74,
+  "de": 1987,
+  "a": 1987,
+  "equipe": "Washington Bullets"
+ },
+ "seuils": {
+  "petit": 69,
+  "grand": 86,
+  "sept_pieds": 84,
+  "six_pieds": 72
+ },
+ "meilleurs_petits": [
+  {
+   "id": 77669,
+   "nom": "Calvin Murphy",
+   "pouces": 69,
+   "cm": 175,
+   "points": 17947
+  },
+  {
+   "id": 202738,
+   "nom": "Isaiah Thomas",
+   "pouces": 69,
+   "cm": 175,
+   "points": 9723
+  },
+  {
+   "id": 892,
+   "nom": "Spud Webb",
+   "pouces": 67,
+   "cm": 170,
+   "points": 8072
+  }
+ ],
+ "meilleurs_grands": [
+  {
+   "id": 76003,
+   "nom": "Kareem Abdul-Jabbar",
+   "pouces": 86,
+   "cm": 218,
+   "points": 38387
+  },
+  {
+   "id": 600014,
+   "nom": "Artis Gilmore",
+   "pouces": 86,
+   "cm": 218,
+   "points": 15579
+  },
+  {
+   "id": 22,
+   "nom": "Rik Smits",
+   "pouces": 88,
+   "cm": 224,
+   "points": 12871
+  }
+ ],
+ "saisons": [
+  {
+   "an": 1980,
+   "sept_pieds": 16,
+   "sous_six": 3,
+   "joueurs": 304
+  },
+  {
+   "an": 1981,
+   "sept_pieds": 17,
+   "sous_six": 3,
+   "joueurs": 316
+  },
+  {
+   "an": 1982,
+   "sept_pieds": 17,
+   "sous_six": 3,
+   "joueurs": 316
+  },
+  {
+   "an": 1983,
+   "sept_pieds": 19,
+   "sous_six": 1,
+   "joueurs": 309
+  },
+  {
+   "an": 1984,
+   "sept_pieds": 22,
+   "sous_six": 2,
+   "joueurs": 320
+  },
+  {
+   "an": 1985,
+   "sept_pieds": 35,
+   "sous_six": 2,
+   "joueurs": 325
+  },
+  {
+   "an": 1986,
+   "sept_pieds": 36,
+   "sous_six": 3,
+   "joueurs": 335
+  },
+  {
+   "an": 1987,
+   "sept_pieds": 37,
+   "sous_six": 7,
+   "joueurs": 332
+  },
+  {
+   "an": 1988,
+   "sept_pieds": 38,
+   "sous_six": 9,
+   "joueurs": 353
+  },
+  {
+   "an": 1989,
+   "sept_pieds": 39,
+   "sous_six": 12,
+   "joueurs": 381
+  },
+  {
+   "an": 1990,
+   "sept_pieds": 44,
+   "sous_six": 9,
+   "joueurs": 387
+  },
+  {
+   "an": 1991,
+   "sept_pieds": 43,
+   "sous_six": 11,
+   "joueurs": 386
+  },
+  {
+   "an": 1992,
+   "sept_pieds": 40,
+   "sous_six": 13,
+   "joueurs": 390
+  },
+  {
+   "an": 1993,
+   "sept_pieds": 43,
+   "sous_six": 11,
+   "joueurs": 403
+  },
+  {
+   "an": 1994,
+   "sept_pieds": 43,
+   "sous_six": 12,
+   "joueurs": 407
+  },
+  {
+   "an": 1995,
+   "sept_pieds": 44,
+   "sous_six": 14,
+   "joueurs": 429
+  },
+  {
+   "an": 1996,
+   "sept_pieds": 40,
+   "sous_six": 10,
+   "joueurs": 441
+  },
+  {
+   "an": 1997,
+   "sept_pieds": 38,
+   "sous_six": 13,
+   "joueurs": 439
+  },
+  {
+   "an": 1998,
+   "sept_pieds": 44,
+   "sous_six": 11,
+   "joueurs": 440
+  },
+  {
+   "an": 1999,
+   "sept_pieds": 42,
+   "sous_six": 10,
+   "joueurs": 439
+  },
+  {
+   "an": 2000,
+   "sept_pieds": 44,
+   "sous_six": 13,
+   "joueurs": 438
+  },
+  {
+   "an": 2001,
+   "sept_pieds": 47,
+   "sous_six": 11,
+   "joueurs": 439
+  },
+  {
+   "an": 2002,
+   "sept_pieds": 44,
+   "sous_six": 9,
+   "joueurs": 428
+  },
+  {
+   "an": 2003,
+   "sept_pieds": 46,
+   "sous_six": 10,
+   "joueurs": 442
+  },
+  {
+   "an": 2004,
+   "sept_pieds": 51,
+   "sous_six": 10,
+   "joueurs": 464
+  },
+  {
+   "an": 2005,
+   "sept_pieds": 47,
+   "sous_six": 10,
+   "joueurs": 458
+  },
+  {
+   "an": 2006,
+   "sept_pieds": 40,
+   "sous_six": 11,
+   "joueurs": 458
+  },
+  {
+   "an": 2007,
+   "sept_pieds": 45,
+   "sous_six": 9,
+   "joueurs": 451
+  },
+  {
+   "an": 2008,
+   "sept_pieds": 47,
+   "sous_six": 6,
+   "joueurs": 445
+  },
+  {
+   "an": 2009,
+   "sept_pieds": 46,
+   "sous_six": 7,
+   "joueurs": 442
+  },
+  {
+   "an": 2010,
+   "sept_pieds": 44,
+   "sous_six": 8,
+   "joueurs": 452
+  },
+  {
+   "an": 2011,
+   "sept_pieds": 43,
+   "sous_six": 10,
+   "joueurs": 478
+  },
+  {
+   "an": 2012,
+   "sept_pieds": 34,
+   "sous_six": 8,
+   "joueurs": 469
+  },
+  {
+   "an": 2013,
+   "sept_pieds": 38,
+   "sous_six": 9,
+   "joueurs": 481
+  },
+  {
+   "an": 2014,
+   "sept_pieds": 37,
+   "sous_six": 9,
+   "joueurs": 489
+  },
+  {
+   "an": 2015,
+   "sept_pieds": 37,
+   "sous_six": 7,
+   "joueurs": 476
+  },
+  {
+   "an": 2016,
+   "sept_pieds": 43,
+   "sous_six": 8,
+   "joueurs": 486
+  },
+  {
+   "an": 2017,
+   "sept_pieds": 38,
+   "sous_six": 8,
+   "joueurs": 540
+  },
+  {
+   "an": 2018,
+   "sept_pieds": 37,
+   "sous_six": 6,
+   "joueurs": 530
+  },
+  {
+   "an": 2019,
+   "sept_pieds": 33,
+   "sous_six": 10,
+   "joueurs": 529
+  },
+  {
+   "an": 2020,
+   "sept_pieds": 33,
+   "sous_six": 10,
+   "joueurs": 540
+  },
+  {
+   "an": 2021,
+   "sept_pieds": 33,
+   "sous_six": 11,
+   "joueurs": 605
+  },
+  {
+   "an": 2022,
+   "sept_pieds": 35,
+   "sous_six": 4,
+   "joueurs": 539
+  },
+  {
+   "an": 2023,
+   "sept_pieds": 37,
+   "sous_six": 4,
+   "joueurs": 572
+  },
+  {
+   "an": 2024,
+   "sept_pieds": 41,
+   "sous_six": 3,
+   "joueurs": 569
+  },
+  {
+   "an": 2025,
+   "sept_pieds": 44,
+   "sous_six": 4,
+   "joueurs": 582
+  },
+  {
+   "an": 2026,
+   "sept_pieds": 38,
+   "sous_six": 3,
+   "joueurs": 506
+  }
+ ]
+}

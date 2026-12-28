@@ -21,6 +21,7 @@ export const ROUTES = {
   portrait: { en: 'game/portrait/', fr: 'fr/jeu/portrait/' },
   taille: { en: 'tools/nba-players-by-height/', fr: 'fr/simulateurs/taille-joueur-nba/' },
   anniversaire: { en: 'tools/nba-players-birthday/', fr: 'fr/simulateurs/anniversaire-joueur-nba/' },
+  extremes: { en: 'tools/tallest-shortest-nba-players/', fr: 'fr/simulateurs/plus-grand-plus-petit-joueur-nba/' },
   'a-propos': { en: 'about/', fr: 'fr/a-propos/' },
   legal: { en: 'legal/', fr: 'fr/mentions-legales/' },
 } as const;
@@ -45,7 +46,8 @@ export const DATES: Record<Page, { modifie: string; publie?: { en: string; fr: s
   jeu: { modifie: '2026-12-23' },
   portrait: { modifie: '2026-12-23' },
   taille: { modifie: '2026-12-27' },
-  anniversaire: { modifie: '2026-12-27' },
-  'a-propos': { modifie: '2026-12-27' },
+  anniversaire: { modifie: '2026-12-28' },
+  extremes: { modifie: '2026-12-28' },
+  'a-propos': { modifie: '2026-12-28' },
   legal: { modifie: '2026-12-27' },
 };

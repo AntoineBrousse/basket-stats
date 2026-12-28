@@ -1,0 +1,77 @@
+---
+import Page from '../../layouts/Page.astro';
+import Signature from '../../components/Signature.astro';
+import Toise from '../../components/Toise.astro';
+import TableauExtremes from '../../components/TableauExtremes.astro';
+import extremes from '../../data/extremes.json';
+import { date, nombre, saison } from '../../format';
+import { adresse } from '../../site';
+import { enCm, metres, pieds } from '../../tailles';
+import { actuelle, dauphins, ecart, grand, grandActuel, petit, petitsActuels, pic6, pic7, seconds, suivantsPetits, vedette } from '../../extremes';
+
+const n = (v: number) => nombre('en', v);
+const h = (p: number) => pieds(p);
+const m = (p: number) => metres('en', enCm(p));
+const liste = (noms: string[]) => new Intl.ListFormat('en').format(noms);
+const enCours = saison(extremes.saison_en_cours);
+const { seuils, meilleurs_petits: mp, meilleurs_grands: mg } = extremes;
+const description = `The tallest NBA player ever is ${grand.nom} at ${h(grand.pouces)}; the shortest is ${petit.nom} at ${h(petit.pouces)}. Top 10 lists, the ${enCours} extremes, and where you’d stand.`;
+---
+<Page lang="en" page="extremes" image="couvertures/taille-en.png" imageAlt="The tallest and shortest NBA players ever" titre="Tallest and Shortest NBA Players Ever: The Top 10 Lists" description={description}
+  donnees={{ '@type': 'WebPage', name: 'The Tallest and Shortest NBA Players Ever', description }}>
+  <h1>The Tallest and Shortest NBA Players Ever</h1>
+  <p class="chapo"><strong>{grand.nom}</strong> is the tallest NBA player ever at {h(grand.pouces)} ({m(grand.pouces)}). <strong>{petit.nom}</strong> is the shortest at {h(petit.pouces)} ({m(petit.pouces)}). In {enCours}, the tallest is {grandActuel.nom} ({h(grandActuel.pouces)}) and the shortest {petitsActuels.length > 1 ? 'are' : 'is'} {liste(petitsActuels.map((j) => j.nom))} ({h(petitsActuels[0].pouces)}).</p>
+
+  <h2 class="placer">Where would you stand?</h2>
+  <p>Move the slider to line yourself up with them.</p>
+  <Toise lang="en" />
+
+  <div class="parties">
+    <div>
+      <h2>The 10 tallest NBA players ever</h2>
+      <TableauExtremes lang="en" type="grands" />
+      <p>Behind {grand.nom.split(' ').at(-1)}, {n(dauphins.length)} players are listed at {h(dauphins[0].pouces)}: {liste(dauphins.map((j) => j.nom))}.</p>
+    </div>
+    <div>
+      <h2>The 10 shortest NBA players ever</h2>
+      <TableauExtremes lang="en" type="petits" />
+      <p>{petit.nom} played {n(petit.matchs)} games in {n(petit.a - petit.de + 1)} seasons and scored {n(petit.points)} points.</p>
+    </div>
+  </div>
+
+  <div class="parties">
+    <div>
+      <h2>Who’s the tallest NBA player right now?</h2>
+      <p><strong>{grandActuel.nom}</strong>, at {h(grandActuel.pouces)}. He has played {n(grandActuel.matchs)} games in {enCours}. Right behind him at {h(seconds[0].pouces)}: {liste(seconds.map((j) => j.nom))}. {vedette.nom} leads the tallest players with {n(vedette.points)} points this season.</p>
+
+      <h2>Who’s the shortest NBA player right now?</h2>
+      <p>{liste(petitsActuels.map((j) => j.nom))}, listed at <strong>{h(petitsActuels[0].pouces)}</strong>. No shorter player has appeared in {enCours}. {liste(suivantsPetits.map((j) => j.nom))} come next at {h(suivantsPetits[0].pouces)}.</p>
+
+      <h2>Did the tallest and shortest ever play together?</h2>
+      <p>Yes. {ecart.grand.nom} ({h(ecart.grand.pouces)}) and {ecart.petit.nom} ({h(ecart.petit.pouces)}) were teammates on the {saison(ecart.de)} {ecart.equipe}. They played <strong>{n(ecart.matchs)} games</strong> together. Their {n(ecart.pouces)}-inch gap is the biggest ever between two teammates in the same game.</p>
+
+      <h2>Can you score at those heights?</h2>
+      <p>At {h(seuils.petit)} or shorter, the top scorer in NBA history is {mp[0].nom} ({h(mp[0].pouces)}), with {n(mp[0].points)} points. At {h(seuils.grand)} or taller, it’s {mg[0].nom} ({h(mg[0].pouces)}), with {n(mg[0].points)}.</p>
+    </div>
+    <div>
+      <h2>Are there more 7-footers than before?</h2>
+      <p>No. The league peaked at <strong>{n(pic7.sept_pieds)}</strong> players listed at {h(seuils.sept_pieds)} or taller in {saison(pic7.an)}. There are {n(actuelle.sept_pieds)} so far in {enCours}. Players under {h(seuils.six_pieds)} are even rarer: {n(pic6.sous_six)} in {saison(pic6.an)}, {n(actuelle.sous_six)} this season.</p>
+      <TableauExtremes lang="en" type="saisons" />
+      <p class="note">* Season in progress, through {date('en', extremes.date, true)}. Every player who appeared in at least one regular-season game.</p>
+      <p>Want the full list at your size? <a href={adresse('taille', 'en')}>Find the NBA players who are exactly your height</a>.</p>
+    </div>
+  </div>
+
+  <div class="liens-fiche">
+    <p class="note">Source: NBA.com, regular seasons from 1946-47 through {date('en', extremes.date, true)}, {n(extremes.joueurs)} players with a listed height. NBA.com keeps one height per player, the latest, to the inch. Ties go to the higher career scorer.</p>
+    <Signature lang="en" page="extremes" />
+  </div>
+</Page>
+<style>
+  .placer { margin-top: 36px; }
+  .parties h2 { margin-top: 32px; font-size: 28px; }
+  .parties > div { min-width: 0; }
+  @media (min-width: 1100px) {
+    .parties { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; align-items: start; }
+  }
+</style>

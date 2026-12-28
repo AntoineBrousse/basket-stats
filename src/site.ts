@@ -112,6 +112,15 @@ export const PAGES: EntreePage[] = [
     },
   },
   {
+    page: 'extremes',
+    rubrique: 'simulateurs',
+    titre: { fr: 'Le plus grand et le plus petit joueur NBA', en: 'The Tallest and Shortest NBA Players' },
+    resume: {
+      fr: 'Les 10 plus grands et les 10 plus petits de l’histoire, ceux de cette saison, et ta place à côté d’eux.',
+      en: 'The 10 tallest and shortest players ever, this season’s extremes, and where you’d stand.',
+    },
+  },
+  {
     page: 'true-shooting',
     rubrique: 'glossaire',
     titre: { fr: 'True Shooting (TS%)', en: 'True Shooting (TS%)' },
@@ -228,7 +237,8 @@ const SUITES: Partial<Record<Page, Page[]>> = {
   'depart-0-4': ['jeu', 'pace', 'mi-distance'],
   portrait: ['jeu', 'taille', 'mi-distance'],
   taille: ['portrait', 'efg', 'mi-distance'],
-  anniversaire: ['jeu', 'taille', 'depart-0-4'],
+  anniversaire: ['extremes', 'taille', 'jeu'],
+  extremes: ['taille', 'anniversaire', 'jeu'],
   per: ['jeu', 'usage-rate', 'mi-distance'],
   'usage-rate': ['portrait', 'per', 'mi-distance'],
   pace: ['portrait', 'offensive-rating', 'mi-distance'],

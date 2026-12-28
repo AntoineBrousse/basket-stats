@@ -1,0 +1,76 @@
+---
+import Page from '../../../layouts/Page.astro';
+import Signature from '../../../components/Signature.astro';
+import Toise from '../../../components/Toise.astro';
+import TableauExtremes from '../../../components/TableauExtremes.astro';
+import extremes from '../../../data/extremes.json';
+import { date, nombre, saison } from '../../../format';
+import { adresse } from '../../../site';
+import { enCm, metres } from '../../../tailles';
+import { actuelle, dauphins, ecart, ecartCm, grand, grandActuel, petit, petitsActuels, pic6, pic7, seconds, suivantsPetits, vedette } from '../../../extremes';
+
+const n = (v: number) => nombre('fr', v);
+const m = (p: number) => metres('fr', enCm(p));
+const liste = (noms: string[]) => new Intl.ListFormat('fr').format(noms);
+const enCours = saison(extremes.saison_en_cours);
+const { seuils, meilleurs_petits: mp, meilleurs_grands: mg } = extremes;
+const description = `Le plus grand joueur NBA de l’histoire est ${grand.nom} (${m(grand.pouces)}), le plus petit ${petit.nom} (${m(petit.pouces)}). Les top 10, les extrêmes de ${enCours}, et ta place parmi eux.`;
+---
+<Page lang="fr" page="extremes" image="couvertures/taille-fr.png" imageAlt="Les plus grands et les plus petits joueurs NBA" titre="Plus grand et plus petit joueur NBA de l’histoire : les top 10" description={description}
+  donnees={{ '@type': 'WebPage', name: 'Le plus grand et le plus petit joueur NBA de l’histoire', description }}>
+  <h1>Le plus grand et le plus petit joueur NBA de l’histoire</h1>
+  <p class="chapo"><strong>{grand.nom}</strong> est le plus grand joueur de l’histoire de la NBA, avec {m(grand.pouces)}. <strong>{petit.nom}</strong> est le plus petit, avec {m(petit.pouces)}. En {enCours}, le plus grand est {grandActuel.nom} ({m(grandActuel.pouces)}), {petitsActuels.length > 1 ? 'les plus petits sont' : 'le plus petit est'} {liste(petitsActuels.map((j) => j.nom))} ({m(petitsActuels[0].pouces)}).</p>
+
+  <h2 class="placer">Et toi, tu te situes où&nbsp;?</h2>
+  <p>Déplace le curseur pour te placer à côté d’eux.</p>
+  <Toise lang="fr" />
+
+  <div class="parties">
+    <div>
+      <h2>Les 10 plus grands joueurs NBA de l’histoire</h2>
+      <TableauExtremes lang="fr" type="grands" />
+      <p>Derrière {grand.nom.split(' ').at(-1)}, {n(dauphins.length)} joueurs mesurent {m(dauphins[0].pouces)}&nbsp;: {liste(dauphins.map((j) => j.nom))}.</p>
+    </div>
+    <div>
+      <h2>Les 10 plus petits joueurs NBA de l’histoire</h2>
+      <TableauExtremes lang="fr" type="petits" />
+      <p>{petit.nom} a joué {n(petit.matchs)} matchs en {n(petit.a - petit.de + 1)} saisons, pour {n(petit.points)} points.</p>
+    </div>
+  </div>
+
+  <div class="parties">
+    <div>
+      <h2>Qui est le plus grand joueur NBA en ce moment&nbsp;?</h2>
+      <p><strong>{grandActuel.nom}</strong>, avec {m(grandActuel.pouces)}. Il a joué {n(grandActuel.matchs)} matchs en {enCours}. Juste derrière, à {m(seconds[0].pouces)}&nbsp;: {liste(seconds.map((j) => j.nom))}. {vedette.nom} est le meilleur marqueur des plus grands, avec {n(vedette.points)} points cette saison.</p>
+
+      <h2>Qui est le plus petit joueur NBA en ce moment&nbsp;?</h2>
+      <p>{liste(petitsActuels.map((j) => j.nom))}, avec <strong>{m(petitsActuels[0].pouces)}</strong>. Aucun joueur plus petit n’a joué en {enCours}. Suivent {liste(suivantsPetits.map((j) => j.nom))}, à {m(suivantsPetits[0].pouces)}.</p>
+
+      <h2>Le plus grand et le plus petit ont-ils joué ensemble&nbsp;?</h2>
+      <p>Oui. {ecart.grand.nom} ({m(ecart.grand.pouces)}) et {ecart.petit.nom} ({m(ecart.petit.pouces)}) étaient coéquipiers aux {ecart.equipe} en {saison(ecart.de)}. Ils ont joué <strong>{n(ecart.matchs)} matchs</strong> ensemble. Leurs {n(ecartCm)}&nbsp;cm d’écart sont le record entre deux coéquipiers dans un même match.</p>
+
+      <h2>Peut-on marquer à ces tailles&nbsp;?</h2>
+      <p>À {m(seuils.petit)} ou moins, le meilleur marqueur de l’histoire est {mp[0].nom} ({m(mp[0].pouces)}), avec {n(mp[0].points)} points. À {m(seuils.grand)} ou plus, c’est {mg[0].nom} ({m(mg[0].pouces)}), avec {n(mg[0].points)}.</p>
+    </div>
+    <div>
+      <h2>Y a-t-il plus de joueurs de {m(seuils.sept_pieds)} qu’avant&nbsp;?</h2>
+      <p>Non. La NBA a compté jusqu’à <strong>{n(pic7.sept_pieds)}</strong> joueurs de {m(seuils.sept_pieds)} ou plus, en {saison(pic7.an)}. Ils sont {n(actuelle.sept_pieds)} pour l’instant en {enCours}. Les joueurs de moins de {m(seuils.six_pieds)} sont encore plus rares&nbsp;: {n(pic6.sous_six)} en {saison(pic6.an)}, {n(actuelle.sous_six)} cette saison.</p>
+      <TableauExtremes lang="fr" type="saisons" />
+      <p class="note">* Saison en cours, arrêtée au {date('fr', extremes.date, true)}. Tous les joueurs qui ont joué au moins un match de saison régulière.</p>
+      <p>Tu veux la liste complète à ta taille&nbsp;? <a href={adresse('taille', 'fr')}>Trouve les joueurs NBA qui font exactement ta taille</a>.</p>
+    </div>
+  </div>
+
+  <div class="liens-fiche">
+    <p class="note">Source&nbsp;: NBA.com, saisons régulières de 1946-47 au {date('fr', extremes.date, true)}, {n(extremes.joueurs)} joueurs dont la taille est connue. NBA.com garde une taille par joueur, la dernière, au pouce près (2,54&nbsp;cm). À taille égale, le meilleur marqueur en carrière passe devant.</p>
+    <Signature lang="fr" page="extremes" />
+  </div>
+</Page>
+<style>
+  .placer { margin-top: 36px; }
+  .parties h2 { margin-top: 32px; font-size: 28px; }
+  .parties > div { min-width: 0; }
+  @media (min-width: 1100px) {
+    .parties { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; align-items: start; }
+  }
+</style>

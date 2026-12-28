@@ -1,0 +1,122 @@
+---
+// La toise : les extrêmes de la NBA côte à côte, à l'échelle, et le lecteur au milieu (curseur).
+// Chaque colonne a son `order` d'après sa taille : la colonne du lecteur se range toute seule.
+// Le premier rendu est calculé au build : la figure se lit sans JavaScript.
+import extremes from '../data/extremes.json';
+import tailles from '../data/tailles.json';
+import { portrait } from '../profil';
+import { nombre, saison } from '../format';
+import { enCm, enPouces, metres, pieds } from '../tailles';
+import type { Lang } from '../site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const fr = lang === 'fr';
+const enCours = saison(extremes.saison_en_cours);
+const derniere = saison(tailles.derniere_saison);
+const haut = (j: { pouces: number }) => j.pouces;
+
+// Le plus grand marqueur de la saison parmi les plus grands, s'il n'est pas déjà le plus grand.
+const [grandActuel, ...autresGrands] = extremes.grands_actuels;
+const vedette = autresGrands.reduce((a, b) => (b.points > a.points ? b : a));
+const moyenne = enPouces(tailles.moyennes.at(-1)!.cm);
+const t = fr
+  ? { petit: 'Plus petit de l’histoire', petitActuel: `Plus petit en ${enCours}`, moyenne: 'Moyenne', roleMoyenne: `NBA ${derniere}`, vedette: `Star de ${enCours}`, grandActuel: `Plus grand en ${enCours}`, grand: 'Plus grand de l’histoire', toi: 'Toi', curseur: 'Ta taille :', legende: 'Les tailles officielles de NBA.com, à l’échelle.' }
+  : { petit: 'Shortest ever', petitActuel: `Shortest in ${enCours}`, moyenne: 'Average', roleMoyenne: `NBA ${derniere}`, vedette: `${enCours} star`, grandActuel: `Tallest in ${enCours}`, grand: 'Tallest ever', toi: 'You', curseur: 'Your height:', legende: 'Official NBA.com heights, to scale.' };
+const colonnes = [
+  { ...extremes.petits[0], role: t.petit },
+  { ...extremes.petits_actuels[0], role: t.petitActuel },
+  { id: 0, nom: t.moyenne, pouces: moyenne, role: t.roleMoyenne },
+  { ...vedette, role: t.vedette },
+  { ...grandActuel, role: t.grandActuel },
+  { ...extremes.grands[0], role: t.grand },
+];
+const DEPART = 69; // 1,75 m : la réponse affichée à l'ouverture
+const MIN = 140, MAX = 240; // curseur, en cm
+const ECHELLE = 240; // la colonne pleine hauteur, en cm
+const h = (pouces: number) => `${((100 * pouces * 2.54) / ECHELLE).toFixed(2)}%`;
+const texte = (pouces: number) => (fr ? metres(lang, enCm(pouces)) : pieds(pouces));
+const lignes = fr ? [150, 200].map((cm) => ({ cm, texte: metres(lang, cm) })) : [60, 72, 84].map((p) => ({ cm: p * 2.54, texte: pieds(p) }));
+const nomCourt = (nom: string) => nom.split(' ').slice(1).join(' ') || nom;
+---
+<figure class="toise" id="toise" data-lang={lang} data-echelle={ECHELLE}>
+  <div class="defile"><div class="piste">
+  <div class="scene">
+    {lignes.map((l) => <span class="ligne" style={`bottom:${((100 * l.cm) / ECHELLE).toFixed(2)}%`}><span>{l.texte}</span></span>)}
+    {colonnes.map((c) => (
+      <div class:list={['col', { moyenne: !c.id }]} style={`order:${haut(c)}`} data-pouces={c.pouces}>
+        <div class="barre" style={`height:${h(c.pouces)}`}>
+          {c.id ? <img src={portrait(c.id)} alt="" width="260" height="190" loading="lazy" /> : null}
+        </div>
+      </div>
+    ))}
+    <div class="col toi" style={`order:${DEPART}`} data-pouces={DEPART}>
+      <div class="barre" style={`height:${h(DEPART)}`}></div>
+    </div>
+  </div>
+  <div class="noms">
+    {colonnes.map((c) => (
+      <p style={`order:${haut(c)}`}><b>{c.id ? nomCourt(c.nom) : c.nom}</b> <span class="taille">{texte(c.pouces)}</span>{c.role ? <span class="role">{c.role}</span> : null}</p>
+    ))}
+    <p class="toi" style={`order:${DEPART}`}><b>{t.toi}</b> <span class="taille" data-toi>{texte(DEPART)}</span></p>
+  </div>
+  </div></div>
+  <label class="reglage">
+    <span>{t.curseur} <b data-toi>{texte(DEPART)}</b></span>
+    <input type="range" min={MIN} max={MAX} step="1" value={enCm(DEPART)} aria-valuetext={texte(DEPART)} />
+  </label>
+  <figcaption class="note">{t.legende}</figcaption>
+</figure>
+
+<script>
+  import { enPouces, metres, pieds } from '../tailles';
+  import type { Lang } from '../format';
+  const fig = document.getElementById('toise')!;
+  const lang = fig.dataset.lang as Lang;
+  const echelle = Number(fig.dataset.echelle);
+  const curseur = fig.querySelector<HTMLInputElement>('input[type=range]')!;
+  const col = fig.querySelector<HTMLElement>('.col.toi')!;
+  const nom = fig.querySelector<HTMLElement>('.noms .toi')!;
+  const textes = fig.querySelectorAll<HTMLElement>('[data-toi]');
+  fig.querySelectorAll<HTMLImageElement>('img').forEach((img) => img.addEventListener('error', () => { img.hidden = true; }));
+  curseur.addEventListener('input', () => {
+    const cm = Number(curseur.value);
+    const pouces = enPouces(cm);
+    const texte = lang === 'fr' ? metres(lang, cm) : pieds(pouces);
+    col.querySelector<HTMLElement>('.barre')!.style.height = `${((100 * cm) / echelle).toFixed(2)}%`;
+    // À taille égale, le lecteur passe après le joueur : même `order`, et il est écrit après dans le code.
+    col.style.order = nom.style.order = String(pouces);
+    textes.forEach((el) => { el.textContent = texte; });
+    curseur.setAttribute('aria-valuetext', texte);
+  });
+</script>
+
+<style>
+  .toise { margin: 24px 0 0; background: var(--surface); border: 1px solid var(--trait); border-radius: 12px; padding: 20px 20px 16px; }
+  .scene { position: relative; display: flex; align-items: flex-end; gap: 10px; height: 340px; border-bottom: 2px solid var(--encre); padding-left: 48px; }
+  .ligne { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--quadrillage); }
+  .ligne span { position: absolute; left: 0; top: -10px; font-size: 14px; color: var(--gris); background: var(--surface); padding-right: 6px; }
+  .col { flex: 1; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; position: relative; }
+  .barre { width: 100%; max-width: 76px; background: var(--bleu-plein); border-radius: 38px 38px 4px 4px; position: relative; transition: height 0.15s; }
+  .barre img { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); width: calc(100% - 8px); height: auto; aspect-ratio: 1; object-fit: cover; object-position: top; border-radius: 50%; background: var(--relief); }
+  .moyenne .barre { background: var(--gris); }
+  .toi .barre { background: var(--jaune); }
+  .noms { display: flex; gap: 10px; padding-left: 48px; margin-top: 8px; }
+  .noms p { flex: 1; min-width: 0; margin: 0; text-align: center; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+  .noms b { display: block; }
+  .noms .taille { display: block; font-variant-numeric: tabular-nums; }
+  .noms .role { display: block; color: var(--gris); font-size: 14px; }
+  .noms .toi b { background: var(--jaune); color: var(--encre-fixe); border-radius: 4px; display: inline-block; padding: 0 6px; }
+  .reglage { display: block; margin-top: 18px; font-size: 18px; }
+  .reglage input { display: block; width: 100%; margin-top: 8px; accent-color: var(--bleu); }
+  .toise .note { margin-top: 8px; }
+  @media (max-width: 620px) {
+    .toise { padding: 14px 10px 12px; }
+    /* Sur téléphone, la toise défile de côté : les noms restent entiers. */
+    .defile { overflow-x: auto; margin: 0 -10px; padding: 0 10px 6px; }
+    .piste { min-width: 520px; }
+    .scene { height: 280px; gap: 6px; padding-left: 40px; }
+    .noms { gap: 6px; padding-left: 40px; }
+    .noms p { font-size: 14px; overflow-wrap: normal; }
+    .barre img { width: calc(100% - 4px); top: 2px; }
+  }
+</style>
